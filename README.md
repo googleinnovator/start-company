@@ -80,6 +80,19 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skills/`를 읽어요.
 
+## ➕ 새 스킬 설치하기
+
+AI마다 스킬을 읽는 폴더가 달라요. 회사 폴더 안에 이렇게 넣어요.
+
+| AI | 스킬 폴더 |
+|---|---|
+| Claude (Code 탭, Claude Code) | `.claude/skills/<스킬 이름>/SKILL.md` |
+| ChatGPT Codex | `.agents/skills/<스킬 이름>/SKILL.md` |
+| 구글 안티그래비티 (Gemini) | `.agents/skills/<스킬 이름>/SKILL.md` (예전 판은 `.agent/skills`) |
+
+여러 AI를 같이 쓰면 `.claude/skills/`와 `.agents/skills/` **두 곳에 다** 넣어요.
+잘 모르겠으면 AI에게 스킬 파일이나 링크를 주고 **"이 스킬 설치해 줘"**(영어로 "install this skill")라고만 하면 돼요. 회사규칙집에 설치하는 법이 있어서 AI가 두 곳에 넣고, 한국어·영어 부르는 말도 붙이고, 업무일지에 적어요. 설치 뒤에는 새 대화를 열어야 보일 수 있어요.
+
 ## 📜 판 기록
 
 - **1.1** (2026-12-05)

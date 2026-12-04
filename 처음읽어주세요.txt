@@ -16,6 +16,7 @@ AI 직원 한 명에게 다 맡겨도 되지만, 업무별로 여러 팀을 두�
 
 어떤 AI로 하나요? (폴더 안 파일을 직접 고치며 일하는 AI여야 해요)
 ① 구글 안티그래비티 (Google Antigravity) — 구글 계정 무료로 가능 · 무료로 하려면 이걸 추천
+   (https://antigravity.google/download 에서 기본 앱, 윈도우는 보통 x64. IDE·CLI 말고요)
 ② Claude Code (클로드 코드)              — Claude 유료(Pro 이상) · 직원이 따로따로 일함
    (Claude 데스크톱 앱의 Cowork에서 이 폴더를 연결해도 돼요)
 ③ ChatGPT Codex (챗지피티 코덱스)        — ChatGPT Plus 이상 권장 (무료에선 안 돌아가는 경우가 있어요)
@@ -39,8 +40,11 @@ AI 직원 한 명에게 다 맡겨도 되지만, 업무별로 여러 팀을 두�
    (메뉴 이름은 앱 판에 따라 조금 다를 수 있어요. 2026년 12월 기준)
 
    ① 구글 안티그래비티 (무료로 하려면 추천)
+      - 받기: https://antigravity.google/download 에서 기본 앱(Antigravity)을 받아요. 윈도우는 보통 x64 버전.
+        ⚠️ IDE나 CLI는 받지 마세요.
       - 앱을 열고 구글 계정으로 로그인
-      - 왼쪽 Projects 옆 폴더(+) 아이콘 → New Project → This Computer → Add Folder → 압축 푼 폴더 고르기 → Next
+      - 위쪽 Workspace 메뉴 → Create a project → 압축 푼 폴더 고르기
+        (왼쪽 Projects 옆 폴더(+) 아이콘 → New Project → This Computer → Add Folder로 해도 돼요)
       - New Conversation을 누르고, 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"인지 확인
       - 모델은 Gemini Flash처럼 가벼운 것. 파일 고치기 권한을 물으면 허용해요.
    ② Claude (유료 Pro 이상)

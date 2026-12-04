@@ -47,7 +47,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 1. 위에서 zip을 받아 압축을 풀어요. 폴더 이름은 마음대로 바꿔도 돼요.
 2. 폴더 안 `index.html`을 더블클릭해서 띄워 둬요. "아직 빈 땅이에요"가 보이면 성공이에요.
 3. 쓰는 AI 앱에서 **이 폴더를 "프로젝트"로 만들고, 그 프로젝트에서 새 대화를 열어요.** 요즘 AI 앱은 폴더 하나 = 프로젝트 하나예요. (메뉴 이름은 앱 판에 따라 조금 다를 수 있어요. 2026년 12월 기준)
-   - **구글 안티그래비티** (무료로 하려면 추천): 앱 열고 구글 로그인 → 왼쪽 Projects 옆 폴더(+) 아이콘 → New Project → This Computer → Add Folder → 압축 푼 폴더 → Next → New Conversation. 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"이면 OK. 모델은 Gemini Flash처럼 가벼운 것.
+   - **구글 안티그래비티** (무료로 하려면 추천): [antigravity.google/download](https://antigravity.google/download)에서 **기본 앱**을 받아요(윈도우는 보통 x64, **IDE나 CLI는 받지 마세요**) → 앱 열고 구글 로그인 → 위쪽 **Workspace** 메뉴 → **Create a project** → 압축 푼 폴더 → New Conversation. 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"이면 OK. 모델은 Gemini Flash처럼 가벼운 것.
    - **Claude** (유료 Pro 이상): Claude 데스크톱 앱 → 위쪽 **Code** 탭(Chat 탭은 파일을 못 고쳐요) → 메시지 칸 아래 환경은 Local, 그 옆 폴더 버튼 → Open folder… → 압축 푼 폴더. 모델은 Sonnet. Cowork 탭을 쓴다면 메시지 칸에서 폴더 추가 → 편집 허용.
    - **ChatGPT Codex** (Plus 이상 권장): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
    - 파일 만들기·수정 권한을 물으면 허용해야 회사가 지어져요.

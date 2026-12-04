@@ -7,7 +7,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 | 판 | 내려받기 | 달라진 점 |
 |---|---|---|
-| **1.1 (최신)** | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 스킬 8개(한국어·영어로 부르기) |
+| **1.1 (최신)** | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 🧠 메모리(회사 위키), 스킬 16개(원본 + 한국어판, 한국어·영어로 부르기) |
 | 1.0 | [v1.0.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.0.zip) | 처음 배포판 (퍼스널 브랜딩 인터뷰 포함) |
 
 맨 위 초록색 **Code → Download ZIP**을 누르면 언제나 최신판을 받아요. 판별 설명은 [Releases](https://github.com/googleinnovator/start-company/releases)에 있어요.
@@ -37,6 +37,8 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 - **회사 화면 보기**: `index.html`을 열면 답할 때마다 간판이 서고 층이 올라가요. 완공 뒤에는 층마다 직원들이 대화하고 보고하는 모습이 보여요.
 - **비서에게 말로 일 시키기**: 비서가 받아 적고 알맞은 팀장에게 맡겨요. 결과는 팀 폴더에 남아요.
 - **기록이 쌓이는 회사**: 대화기록·업무일지·남은 일이 팀마다 따로 쌓여요. 화면에서 📌 남은 일을 체크하고 한 줄 메모도 남겨요(1.1).
+- **🧠 메모리(회사 위키)**: 팀마다 한 장으로 중요한 결정·남은 일·결과물을 모아요. 옵시디언으로 열면 그래프로 보여요(1.1).
+- **☀️ 출근 브리핑**: "출근"이라고 하면 모든 팀 기록을 읽고 오늘 할 일을 알려 줘요(1.1).
 - **AI 바꿔 쓰기**: Claude로 지은 회사에 나중에 코덱스나 안티그래비티로 일을 시켜도 돼요.
 - **회사 키우기**: "팀 늘리자", "직원 뽑자", "이사 가자", "성격 정하자"
 
@@ -56,17 +58,25 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 ## 🧰 함께 들어 있는 스킬 (1.1)
 
-한국어·영어 둘 다로 부를 수 있어요.
+한국어·영어 둘 다로 부를 수 있어요. 한국어로 하면 결과가 더 좋은 스킬은 **원본(영어로 부름)과 한국어판(한국어로 부름, 이름 끝 -ko)** 두 개로 나눴어요.
 
 | 스킬 | 이렇게 말하면 돼요 | 하는 일 |
 |---|---|---|
 | start-company | "회사 차리자" · "start a company" | 질문에 답하며 회사를 지어요 |
 | ponytail | "코드 짧게" · "simplest solution" | 코드를 꼭 필요한 만큼만 짧고 단순하게 만들게 해요 |
-| grill-me · grilling | "그릴미" · "grill me" | 만들기 전에 질문을 묶음으로 던지고 추천 답을 줘서 계획을 또렷하게 해요 (Matt Pocock 원본 그대로) |
+| grill-me-ko | "그릴미" · "질문해 줘" | 만들기 전에 질문을 하나씩, 추천 답과 함께 해서 계획을 또렷하게 해요 (초보자용 한국어판) |
+| grill-me · grilling | "grill me" | 같은 일을 하는 Matt Pocock 원본 그대로 |
 | humanize-korean-lite | "AI 티 없애 줘" · "humanize this" | AI가 쓴 한국어 글의 "AI 티"를 사람 글처럼 다듬어요 |
+| morning-briefing | "출근" · "브리핑 해 줘" · "morning briefing" | 모든 팀 업무일지·남은 일을 읽고 오늘 할 일을 브리핑해요 |
 | pptx | "PPT 만들어 줘" · "make slides" | 파워포인트 파일을 읽고 만들어요 |
-| copywriting | "카피 써 줘" · "write copy" | 홈페이지·소개 문구를 써요 |
-| social | "SNS 글 써 줘" · "social post" | 블로그·SNS 게시물을 만들어요 |
+| docx | "워드 문서 만들어 줘" · "make a Word doc" | 워드 보고서를 읽고 만들고 고쳐요 |
+| xlsx | "엑셀 만들어 줘" · "make a spreadsheet" | 엑셀 명단·성적표·계산표를 다뤄요 |
+| pdf | "PDF 합쳐 줘" · "merge these PDFs" | PDF 읽기·합치기·나누기·양식 채우기 |
+| skill-creator | "스킬 만들어 줘" · "create a skill" | 나만의 스킬을 만들고 고쳐요 |
+| copywriting-ko | "카피 써 줘" · "상세페이지 써 줘" | 한국 고객용 홈페이지·상세페이지·소개 문구 (한국어판) |
+| copywriting | "write copy" | 원본 그대로 |
+| social-ko | "SNS 글 써 줘" · "블로그 글 써 줘" | 네이버 블로그·인스타·스레드·카톡 채널 게시물 (한국어판) |
+| social | "social post" | 원본 그대로 (LinkedIn·X 등) |
 
 Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skills/`를 읽어요.
 
@@ -78,7 +88,8 @@ Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skil
   - 📌 남은 일 체크박스와 한 줄 메모
   - `AI별_할수있는일.md`: AI마다 할 수 있는 일을 먼저 말하고, 해 보기 전엔 "못 해요"라고 하지 않아요.
   - 회사규칙집은 회사의 헌법, 잡담은 비서가 바로 답하기, 대표 메모, 대표·직원 캐릭터 모습 묻기
-  - 스킬 추가: ponytail, grill-me·grilling, humanize-korean-lite, pptx, copywriting, social (모두 한국어·영어로 부를 수 있어요)
+  - 🧠 메모리 폴더(회사 위키): 팀별 한 장, 옵시디언 호환
+  - 스킬 추가: ponytail, humanize-korean-lite, morning-briefing(출근 브리핑), Anthropic 공개 스킬 pptx·docx·xlsx·pdf·skill-creator, 그리고 원본+한국어판 짝 grill-me / grill-me-ko, copywriting / copywriting-ko, social / social-ko
   - 퍼스널 브랜딩 인터뷰는 빼고, 다음에 "외부 전문가"로 다시 다뤄요(1.0에는 그대로 있어요).
 - **1.0** (2026-11): 처음 배포판
 
@@ -91,11 +102,12 @@ Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skil
 ## 📄 라이선스
 
 함께 넣은 스킬은 원저작자의 라이선스를 따르고, 원문은 `라이선스/` 폴더에 있어요.
-- grill-me, grilling: Matt Pocock (MIT), 원본 그대로 두고 한국어 부르는 말만 더함
+- grill-me, grilling: Matt Pocock (MIT), 원본 그대로. grill-me-ko는 이를 바탕으로 새로 쓴 한국어판
 - humanize-korean-lite: epoko77-ai (MIT), 가벼운 판으로 줄임
-- copywriting, social: Corey Haines (MIT)
+- copywriting, social: Corey Haines (MIT), 원본 그대로. copywriting-ko, social-ko는 이를 바탕으로 새로 쓴 한국어판
 - ponytail: DietrichGebert (MIT)
-- pptx: Apache License 2.0
+- pptx, docx, xlsx, pdf, skill-creator: Anthropic [anthropics/skills](https://github.com/anthropics/skills) (Apache License 2.0), 원본 그대로 두고 한국어 부르는 말만 더함
+- start-company, grill-me-ko, copywriting-ko, social-ko, morning-briefing: 김정준 코치(에듀벤처)
 
 ---
 이 자료는 에듀벤처 주식회사 김정준 코치(대표)가 배포합니다 · [www.edv.kr](https://www.edv.kr) · [강사카드](https://bit.ly/kimjj)

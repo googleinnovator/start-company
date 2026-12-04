@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: A relentless interview to sharpen a plan or design. 한국어로 "그릴미"라고 불러도 된다.
+description: A relentless interview to sharpen a plan or design. For requests in Korean, use grill-me-ko.
 disable-model-invocation: true
 ---
 

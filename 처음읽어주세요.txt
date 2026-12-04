@@ -74,15 +74,23 @@ AI 직원 한 명에게 다 맡겨도 되지만, 업무별로 여러 팀을 두�
 - .claude/               Claude Code 전용 설정 (스킬은 .claude/skills/)
 - .agents/skills/        코덱스·안티그래비티가 쓰는 스킬 (Claude와 같은 것)
 - 라이선스/              함께 넣은 스킬의 원저작자 라이선스(MIT·Apache 2.0)
-회사를 지으면 생기는 것: 회사규칙집.md(회사의 헌법), 직원/, 팀마다 폴더(팀규칙.md, 작업/ 안에 그 팀의 대화기록·업무일지·남은 일·결과물)
+회사를 지으면 생기는 것: 회사규칙집.md(회사의 헌법), 직원/, 팀마다 폴더(팀규칙.md, 작업/ 안에 그 팀의 대화기록·업무일지·남은 일·결과물), 메모리/(회사 위키: 팀마다 한 장, 옵시디언으로도 열려요)
 
 
 함께 들어 있는 스킬 (말만 하면 AI가 알아서 꺼내 써요. 한국어·영어 둘 다 돼요)
 - start-company        "회사 차리자"·"start a company" — 질문에 답하면 회사를 지어 줘요
 - ponytail             "코드 짧게"·"simplest solution" — 코드를 꼭 필요한 만큼만 짧고 단순하게 만들게 해요 (바이브코딩할 때)
-- grill-me·grilling    "그릴미"·"grill me" — 만들기 전에 질문을 묶음으로 던지고 추천 답을 줘서 계획을 또렷하게 해요 (Matt Pocock 원본)
+- grill-me-ko          "그릴미" — 만들기 전에 질문을 하나씩, 추천 답과 함께 해서 계획을 또렷하게 해요 (초보자용 한국어판)
+- grill-me·grilling    "grill me" — 같은 일을 하는 Matt Pocock 원본(영어)
 - humanize-korean-lite "AI 티 없애 줘"·"humanize this" — AI가 쓴 한국어 글을 사람 글처럼 다듬어요
+- morning-briefing     "출근"·"morning briefing" — 모든 팀 기록을 읽고 오늘 할 일을 브리핑해요
+- docx                 "워드 문서 만들어 줘" — 워드 보고서를 읽고 만들어요
+- xlsx                 "엑셀 만들어 줘" — 엑셀 명단·성적표·계산표를 다뤄요
+- pdf                  "PDF 합쳐 줘" — PDF 읽기·합치기·나누기·양식 채우기
+- skill-creator        "스킬 만들어 줘" — 나만의 스킬을 만들어요
 - pptx                 "PPT 만들어 줘"·"make slides" — 파워포인트 파일을 읽고 만들어요
-- copywriting          "카피 써 줘"·"write copy" — 홈페이지·소개 문구를 써요
-- social               "SNS 글 써 줘"·"social post" — 블로그·SNS 게시물을 만들어요
+- copywriting-ko       "카피 써 줘" — 한국 고객용 홈페이지·상세페이지·소개 문구를 써요 (한국어판)
+- copywriting          "write copy" — 원본(영어)
+- social-ko            "SNS 글 써 줘" — 네이버 블로그·인스타·스레드·카톡 채널 게시물을 만들어요 (한국어판)
+- social               "social post" — 원본(영어, LinkedIn·X 등)
 (한글 문서용 kordoc은 12/12 라이브에서 설치법과 함께 드려요.)

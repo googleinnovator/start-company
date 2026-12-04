@@ -25,5 +25,5 @@ for p in range(port, port + 20):
         continue
 else:
     sys.exit("빈 자리를 못 찾았어요")
-print(f"회사 화면: http://localhost:{p}/회사.html", flush=True)
+print(f"회사 화면: http://localhost:{p}/index.html", flush=True)
 srv.serve_forever()

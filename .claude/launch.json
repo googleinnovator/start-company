@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "회사 화면",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        ".claude/serve.py"
+      ],
+      "port": 8777
+    },
+    {
+      "name": "회사 화면 (파이썬 없을 때, 윈도우)",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        ".claude/serve.ps1"
+      ],
+      "port": 8777
+    }
+  ]
+}

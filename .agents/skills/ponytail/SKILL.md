@@ -6,6 +6,7 @@ description: >
   fixing, refactoring, reviewing, choosing dependencies) and when the user says
   "ponytail", "be lazy", "simplest solution", "yagni", or complains about
   over-engineering or bloat. Levels: lite, full (default), ultra.
+  한국어로 "포니테일", "코드 짧게", "간단하게 만들어 줘", "꼭 필요한 것만 만들어 줘"라고 해도 쓴다.
 argument-hint: "[lite|full|ultra|off]"
 license: MIT
 ---

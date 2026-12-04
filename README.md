@@ -7,7 +7,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 | 판 | 내려받기 | 달라진 점 |
 |---|---|---|
-| **1.1 (최신)** | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 스킬 7개 |
+| **1.1 (최신)** | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 스킬 8개(한국어·영어로 부르기) |
 | 1.0 | [v1.0.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.0.zip) | 처음 배포판 (퍼스널 브랜딩 인터뷰 포함) |
 
 맨 위 초록색 **Code → Download ZIP**을 누르면 언제나 최신판을 받아요. 판별 설명은 [Releases](https://github.com/googleinnovator/start-company/releases)에 있어요.
@@ -16,7 +16,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 회사를 다시 차릴 필요 없어요. 내 회사 이름·팀·직원·기록은 그대로 두고 틀만 바꿔요.
 1. 1.1 zip을 받아 압축을 풀고, 폴더 이름을 `AI회사만들기_1.1`로 바꿔 **내 회사 폴더 안에** 넣어요.
-2. 내 회사 폴더를 연 AI에게 말해요: **"AI회사만들기_1.1 폴더의 1.0에서_1.1로_업데이트.md 읽고 1.1로 업데이트해 줘"**
+2. 내 회사 폴더를 프로젝트로 연 AI에게 말해요: **"AI회사만들기_1.1 폴더의 1.0에서_1.1로_업데이트.md 읽고 1.1로 업데이트해 줘"**
 3. AI가 먼저 백업하고, 바뀐 점을 세 줄로 알려 줘요. 자세한 내용은 [1.0에서_1.1로_업데이트.md](1.0에서_1.1로_업데이트.md)에 있어요.
 
 ## 💡 왜 시작했을까?
@@ -44,10 +44,11 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 1. 위에서 zip을 받아 압축을 풀어요. 폴더 이름은 마음대로 바꿔도 돼요.
 2. 폴더 안 `index.html`을 더블클릭해서 띄워 둬요. "아직 빈 땅이에요"가 보이면 성공이에요.
-3. 아래 AI 중 하나에서 **이 폴더를 열어요**.
-   - 구글 안티그래비티: 무료로 시작하려면 추천
-   - Claude Code: Claude 유료(Pro 이상), 데스크톱 앱 Code 탭에서 폴더 열기
-   - ChatGPT Codex: ChatGPT Plus 이상 권장
+3. 쓰는 AI 앱에서 **이 폴더를 "프로젝트"로 만들고, 그 프로젝트에서 새 대화를 열어요.** 요즘 AI 앱은 폴더 하나 = 프로젝트 하나예요. (메뉴 이름은 앱 판에 따라 조금 다를 수 있어요. 2026년 12월 기준)
+   - **구글 안티그래비티** (무료로 하려면 추천): 앱 열고 구글 로그인 → 왼쪽 Projects 옆 폴더(+) 아이콘 → New Project → This Computer → Add Folder → 압축 푼 폴더 → Next → New Conversation. 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"이면 OK. 모델은 Gemini Flash처럼 가벼운 것.
+   - **Claude** (유료 Pro 이상): Claude 데스크톱 앱 → 위쪽 **Code** 탭(Chat 탭은 파일을 못 고쳐요) → 메시지 칸 아래 환경은 Local, 그 옆 폴더 버튼 → Open folder… → 압축 푼 폴더. 모델은 Sonnet. Cowork 탭을 쓴다면 메시지 칸에서 폴더 추가 → 편집 허용.
+   - **ChatGPT Codex** (Plus 이상 권장): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
+   - 파일 만들기·수정 권한을 물으면 허용해야 회사가 지어져요.
 4. **"회사 차리자"**라고 말해요. 질문마다 추천 답이 나와요. 모르면 "패스", 빨리 끝내려면 "이제 지어 줘".
 
 > ⚠️ Claude나 ChatGPT의 채팅 창만으로는 폴더 파일을 고칠 수 없어요. 위 세 가지 중 하나로 폴더를 열어 주세요.
@@ -55,26 +56,29 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 ## 🧰 함께 들어 있는 스킬 (1.1)
 
-| 스킬 | 하는 일 |
-|---|---|
-| start-company | "회사 차리자" 하면 질문에 답하며 회사를 지어요 |
-| ponytail | 코드를 꼭 필요한 만큼만 짧고 단순하게 만들게 해요 |
-| grill-me | "그릴미" 하면 만들기 전에 질문을 하나씩 해서 계획을 또렷하게 해요 |
-| humanize-korean-lite | AI가 쓴 한국어 글의 "AI 티"를 사람 글처럼 다듬어요 |
-| pptx | 파워포인트 파일을 읽고 만들어요 |
-| copywriting | 홈페이지·소개 문구를 써요 |
-| social | 블로그·SNS 게시물을 만들어요 |
+한국어·영어 둘 다로 부를 수 있어요.
+
+| 스킬 | 이렇게 말하면 돼요 | 하는 일 |
+|---|---|---|
+| start-company | "회사 차리자" · "start a company" | 질문에 답하며 회사를 지어요 |
+| ponytail | "코드 짧게" · "simplest solution" | 코드를 꼭 필요한 만큼만 짧고 단순하게 만들게 해요 |
+| grill-me · grilling | "그릴미" · "grill me" | 만들기 전에 질문을 묶음으로 던지고 추천 답을 줘서 계획을 또렷하게 해요 (Matt Pocock 원본 그대로) |
+| humanize-korean-lite | "AI 티 없애 줘" · "humanize this" | AI가 쓴 한국어 글의 "AI 티"를 사람 글처럼 다듬어요 |
+| pptx | "PPT 만들어 줘" · "make slides" | 파워포인트 파일을 읽고 만들어요 |
+| copywriting | "카피 써 줘" · "write copy" | 홈페이지·소개 문구를 써요 |
+| social | "SNS 글 써 줘" · "social post" | 블로그·SNS 게시물을 만들어요 |
 
 Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skills/`를 읽어요.
 
 ## 📜 판 기록
 
 - **1.1** (2026-12-05)
+  - AI별로 폴더를 프로젝트로 여는 법을 단계별로 적었어요.
   - 회사 화면 이름을 `회사.html` → `index.html`로 바꿨어요(회사뿐 아니라 연구실 등 어디에나 쓰도록).
   - 📌 남은 일 체크박스와 한 줄 메모
   - `AI별_할수있는일.md`: AI마다 할 수 있는 일을 먼저 말하고, 해 보기 전엔 "못 해요"라고 하지 않아요.
   - 회사규칙집은 회사의 헌법, 잡담은 비서가 바로 답하기, 대표 메모, 대표·직원 캐릭터 모습 묻기
-  - 스킬 6개 추가(ponytail, grill-me, humanize-korean-lite, pptx, copywriting, social)
+  - 스킬 추가: ponytail, grill-me·grilling, humanize-korean-lite, pptx, copywriting, social (모두 한국어·영어로 부를 수 있어요)
   - 퍼스널 브랜딩 인터뷰는 빼고, 다음에 "외부 전문가"로 다시 다뤄요(1.0에는 그대로 있어요).
 - **1.0** (2026-11): 처음 배포판
 
@@ -87,7 +91,7 @@ Claude Code는 `.claude/skills/`, 코덱스·안티그래비티는 `.agents/skil
 ## 📄 라이선스
 
 함께 넣은 스킬은 원저작자의 라이선스를 따르고, 원문은 `라이선스/` 폴더에 있어요.
-- grill-me: Matt Pocock (MIT), 한국어판으로 다듬음
+- grill-me, grilling: Matt Pocock (MIT), 원본 그대로 두고 한국어 부르는 말만 더함
 - humanize-korean-lite: epoko77-ai (MIT), 가벼운 판으로 줄임
 - copywriting, social: Corey Haines (MIT)
 - ponytail: DietrichGebert (MIT)

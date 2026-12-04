@@ -128,7 +128,7 @@
             <tr><td><b>Claude Code</b> (클로드 코드)</td><td>유료(Pro 이상) · 질문 20개</td></tr>
           </table>
           <ol>
-            <li>쓰는 AI 앱에서 <b>이 폴더를 열어요.</b> <small id="helloPath"></small></li>
+            <li>쓰는 AI 앱에서 <b>이 폴더를 프로젝트로 열어요.</b> <small id="helloPath"></small></li>
             <li>아무 말이나 걸어요. 예) <code>회사 차리자</code></li>
           </ol>
           현장 소장이 질문을 하나씩 하면, 답할 때마다 이 화면에 간판이 서고 층이 올라가요.<br>
@@ -570,7 +570,7 @@ function setTip() {
 // 공사 진행판
 function renderPanel() {
   const p = $('panel');
-  if (notStarted()) { p.innerHTML = '<div class="bar"><i style="width:0"></i></div><b>공사 진행 0%</b> <small>· 안티그래비티·Codex·Claude Code 중 하나로 이 폴더를 열고 "회사 차리자"라고 말하면 공사가 시작돼요.</small>'; return; }
+  if (notStarted()) { p.innerHTML = '<div class="bar"><i style="width:0"></i></div><b>공사 진행 0%</b> <small>· 안티그래비티·Codex·Claude Code 중 하나에서 이 폴더를 프로젝트로 열고 "회사 차리자"라고 말하면 공사가 시작돼요.</small>'; return; }
   if (!isDone()) {
     p.innerHTML = '<div class="bar"><i></i></div><b></b><div class="q"></div><small class="a"></small>';
     requestAnimationFrame(() => p.querySelector('i').style.width = Math.max(2, Math.min(100, C.진행 || 0)) + '%');

@@ -3,7 +3,7 @@
 **질문에 답만 하면, 내 컴퓨터 폴더 하나에 AI 직원들이 일하는 회사가 생겨요.** 코딩을 몰라도 돼요.
 클로드 · 챗GPT · 제미나이 중에서 쓰고 있는 AI로 일하고, 기록은 모두 내 컴퓨터에 남아요.
 
-### [⬇️ 최신판 1.2 내려받기 (zip)](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.2.zip)
+### [⬇️ 최신판 1.2 내려받기 (zip)](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.2.1.zip)
 
 ![AI 회사 화면: 3D 블록 사무실에서 팀마다 직원들이 일하고, 오른쪽에 달력과 대화 기록이 보여요](https://raw.githubusercontent.com/googleinnovator/start-company/main/.github/screen-1.2.png)
 
@@ -23,7 +23,7 @@
 |---|---|
 | 제미나이 (안티그래비티) | 구글 계정. 무료로 시작할 수 있어요 |
 | 클로드 | 유료 Pro 이상 |
-| 챗GPT (코덱스) | Plus 이상 권장 |
+| 챗GPT (코덱스) | 무료 계정도 가능(ChatGPT 데스크톱 앱, 양이 적어요). 회사 화면에서 바로 일을 시키려면 Plus 이상 권장 |
 
 맥용 `서버실행.command`도 들어 있지만 아직 실제 맥에서 시험하지 못했어요.
 
@@ -35,7 +35,7 @@
 3. 쓰는 AI 앱에서 **이 폴더를 "프로젝트"로 만들고, 그 프로젝트에서 새 대화를 열어요.** 요즘 AI 앱은 폴더 하나 = 프로젝트 하나예요. (메뉴 이름은 앱 판에 따라 조금 다를 수 있어요. 2026년 12월 기준)
    - **구글 안티그래비티** (무료로 하려면 추천): [antigravity.google/download](https://antigravity.google/download)에서 **기본 앱**을 받아요(윈도우는 보통 x64, 앱으로 할 때는 IDE·CLI 말고 기본 앱) → 앱 열고 구글 로그인 → 위쪽 **Workspace** 메뉴 → **Create a project** → 압축 푼 폴더 → New Conversation. 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"이면 OK. 모델은 Gemini Flash처럼 가벼운 것.
    - **Claude** (유료 Pro 이상): Claude 데스크톱 앱 → 위쪽 **Code** 탭(Chat 탭은 파일을 못 고쳐요) → 메시지 칸 아래 환경은 Local, 그 옆 폴더 버튼 → Open folder… → 압축 푼 폴더. 모델은 Sonnet. Cowork 탭을 쓴다면 메시지 칸에서 폴더 추가 → 편집 허용.
-   - **ChatGPT Codex** (Plus 이상 권장): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
+   - **ChatGPT Codex** (무료도 가능, 많이 쓰면 Plus 이상 권장. 무료는 차례로 열리는 중이라 메뉴가 아직 안 보일 수 있어요): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
    - 파일 만들기·수정 권한을 물으면 허용해야 회사가 지어져요.
 4. **"회사 차리자"**라고 말해요. 질문마다 추천 답이 나와요. 모르면 "패스", 빨리 끝내려면 "이제 지어 줘".
 
@@ -43,6 +43,8 @@
 > 자세한 안내는 폴더 안 `처음읽어주세요.txt`에 있어요.
 
 </details>
+
+> 💡 **챗GPT 무료 계정이라면** 위의 "AI 앱으로 시작하기"를 펼쳐 따라 하세요. OpenAI 안내에는 무료 계정의 코덱스가 데스크톱 앱에서만 된다고 나와요. 차례로 열리는 중이라 아직 안 보일 수도 있어요. (2026-12-31, [요금 안내](https://learn.chatgpt.com/docs/pricing))
 
 ## 🔧 1.0이나 1.1을 쓰고 있다면
 
@@ -136,13 +138,14 @@ AI마다 스킬을 읽는 폴더가 달라요. 회사 폴더 안에 이렇게 �
 
 | 판 | 내려받기 | 달라진 점 |
 |---|---|---|
-| **1.2 (최신)** | [v1.2.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.2.zip) | 더블클릭으로 켜는 회사 화면, 바로 명령, 머리 바꾸기, 3D 사무실, 결재함 |
-| 1.1 | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 남은 일 체크, 회사 위키, 스킬 16개 |
+| **1.2 (최신)** | [v1.2.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.2.1.zip) | 더블클릭으로 켜는 회사 화면, 바로 명령, 머리 바꾸기, 3D 사무실, 결재함 |
+| 1.1 | [v1.1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.1.zip) | 남은 일 체크, 회사 위키, 스킬 16개 |
 | 1.0 | [v1.0.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.0.zip) | 처음 배포판, 퍼스널 브랜딩 인터뷰 포함 |
 
 <details>
 <summary><b>자세한 판 기록</b></summary>
 
+- **1.2.1 · 1.1.1** (2026-12-31): 챗GPT 무료 계정도 코덱스를 쓸 수 있다고 안내 글을 고쳤어요. 기능은 그대로예요.
 - **1.2** (2026-12-31)
   - `서버실행` 더블클릭 한 번으로 회사 화면과 도우미가 켜지고, 화면에서 바로 회사를 차리고 명령해요.
   - 🧠 머리 바꾸기: 클로드·챗GPT·제미나이 설치 확인, 로그인 안내, 고르기, 한도가 차면 이어받기

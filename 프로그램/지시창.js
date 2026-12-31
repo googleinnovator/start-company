@@ -408,7 +408,7 @@
   // ── 🧠 머리 바꾸기: 깔린 AI와 로그인 확인, 설치하는 법, 회사 기본 머리 고르기
   const HOW = {
     클로드: { 이름: '클로드 (Claude Code)', 요금: '유료(Pro 이상)', 윈도우: 'irm https://claude.ai/install.ps1 | iex', 맥: 'curl -fsSL https://claude.ai/install.sh | bash', 로그인: 'claude auth login', 문서: 'https://code.claude.com/docs/en/setup' },
-    챗GPT: { 이름: '챗GPT (Codex)', 요금: 'Plus 이상', 윈도우: 'irm https://chatgpt.com/codex/install.ps1 | iex', 맥: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', 로그인: 'codex login', 문서: 'https://github.com/openai/codex' },
+    챗GPT: { 이름: '챗GPT (Codex)', 요금: 'Plus 이상 권장(무료는 ChatGPT 데스크톱 앱에서)', 윈도우: 'irm https://chatgpt.com/codex/install.ps1 | iex', 맥: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', 로그인: 'codex login', 문서: 'https://github.com/openai/codex' },
     제미나이: { 이름: '제미나이 (안티그래비티 CLI)', 요금: '구글 계정', 윈도우: 'irm https://antigravity.google/cli/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File .\\install.ps1; del install.ps1', 맥: '', 로그인: 'agy login', 문서: 'https://antigravity.google/docs/install/?tab=cli' }
   };
   window.aiteamBrains = async () => { try { const r = await fetch(API + 'brains', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };

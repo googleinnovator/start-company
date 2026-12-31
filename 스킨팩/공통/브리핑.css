@@ -1,0 +1,9 @@
+.brief-tasks{margin:8px 0 16px}.brief-tabs,.brief-task,.brief-task>div:last-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.brief-task{padding:10px 0;border-bottom:1px solid var(--line)}
+.brief-task input{width:21px;height:21px;accent-color:#36bd98;cursor:pointer}
+.brief-task>div:nth-child(2){flex:1;min-width:140px;display:block;overflow-wrap:anywhere}
+.brief-task input:checked+div{text-decoration:line-through;opacity:.68}
+.brief-tabs{margin-bottom:5px}
+.brief-tabs [aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.brief-tabs button,.brief-task button{font-size:13px;padding:6px 9px;border-radius:7px}
+@media(max-width:560px){.brief-task>div:nth-child(2){flex-basis:80%}.brief-task>div:nth-child(3){margin-left:34px}.brief.open{padding:10px;max-height:calc(100dvh - 145px)}}

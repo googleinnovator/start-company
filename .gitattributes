@@ -1,0 +1,4 @@
+# 줄바꿈을 바꾸지 않아요 (윈도우 .bat이 깨지지 않게)
+* -text
+.github export-ignore
+.gitattributes export-ignore

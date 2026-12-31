@@ -117,10 +117,10 @@
   <span class="fsize" title="글자 크기"><button id="fsDown" aria-label="글자 작게">가−</button><span id="fsNow"></span><button id="fsUp" aria-label="글자 크게">가+</button></span>
   <button id="followBtn" class="on" title="새 대화가 생기면 그 팀으로 따라가요">👀 따라가기</button>
   <button id="okBtn" title="AI가 쓴 메일 초안과 견적서를 보고 승인하거나 돌려보내요">✍️ 결재함 <b id="okN">0</b></button>
+  <button id="todoBtn" title="대표님이 ⭐로 골라 다시 챙기는 일만 보여요">⭐ 중요한 일 <b id="todoN">0</b></button>
   <button id="rtBtn" title="늘 하는 일이 정말 됐는지 결과로 확인해요">⏰ 정기 업무 <b id="rtN">0</b></button>
   <button id="lmBtn" title="팀마다 오늘 AI를 얼마나 썼는지 보고 하루 한도를 정해요. 숫자는 한도에 가까운 팀 수예요">🔋 팀별 한도 <b id="lmN">0</b></button>
   <button id="moBtn" title="달마다 한 일을 모아 보고, 못 끝낸 일을 챙겨요. 숫자는 마감이 지났는데 남은 일이에요">📅 월간 기록 <b id="moN">0</b></button>
-  <button id="todoBtn">📌 남은 일 <b id="todoN">0</b></button>
   <button id="filesBtn" style="display:none" title="모든 팀의 작업 폴더를 한눈에 봐요">🗂️ 작업 폴더 <b id="filesN">0</b></button>
   <button id="charBtn" title="캐릭터 모양 바꾸기">🎨 캐릭터</button>
   <button id="briefBtn" style="display:none" title="비서가 각 팀 업무일지를 보고 정리한 출근 브리핑">☀️ 출근 브리핑</button>
@@ -188,7 +188,7 @@
 <div class="fade" id="fade"></div>
 <div class="toast" id="toast"></div>
 
-<script src="회사설정.js"></script>
+<script src="메모리/회사설정.js"></script>
 <script src="프로그램/공휴일/공휴일.js"></script><!-- 공휴일·기념일 -->
 <script>
 // ───────────────────────── 기본 도구 ─────────────────────────
@@ -274,9 +274,9 @@ const isDone = () => C.단계 === '완공';
 const notStarted = () => !C.이름 && !C.지금질문 && !C.최근답 && !(C.진행 > 0) && !(C.팀 || []).length && C.단계 !== '공사 중' && !isDone();
 
 // ───────────────────────── 대화기록 ─────────────────────────
-// 기록은 폴더마다 따로 있다: 대표실·비서는 작업/, 팀은 <팀 폴더>/작업/. 화면은 전부 모아서 읽는다.
+// 기록은 폴더마다 따로 있다: 대표실·비서는 AI팀/비서실/작업/, 팀은 <팀 폴더>/작업/. 화면은 전부 모아서 읽는다.
 const LOG = []; let TODO = [];
-function recordDirs() { return [{ 팀: '대표실', dir: (C.대표실폴더 ? C.대표실폴더 + '/' : '') + '작업' }].concat((isDone() ? C.팀 || [] : []).filter(t => t && t.이름).map(t => ({ 팀: t.이름, dir: (t.폴더 || t.이름) + '/작업' }))); }
+function recordDirs() { return [{ 팀: '대표실', dir: (C.대표실폴더 || 'AI팀/비서실') + '/작업' }].concat((isDone() ? C.팀 || [] : []).filter(t => t && t.이름).map(t => ({ 팀: t.이름, dir: (t.폴더 || 'AI팀/' + t.이름) + '/작업' }))); }
 // 이전 형식의 "YYYY-MM-DD HH:MM" 기록도 날짜별로 표시한다.
 function normalizeChatLine(line) {
   if (!line || line.날짜) return line;
@@ -712,7 +712,7 @@ function placeOutLabels() {
 function showFtip(f) {
   floors.forEach(x => x.banner && x.banner.classList.toggle('hov', x === f));
   if (!f) { ftip.classList.remove('on'); return; }
-  const n = LOG.filter(m => lineFloor(m) === f.i).length, g = geom();
+  const n = (floorIx().at.get(f.i) || []).length, g = geom();
   ftip.innerHTML = '<b></b><span></span>'; ftip.querySelector('b').textContent = `${f.num} ${f.name}`;
   ftip.querySelector('span').textContent = f.desc + (n ? ` · 대화 ${n}개` : '') + ' · 누르면 들어가요';
   ftip.style.setProperty('--c', f.color); ftip.style.top = ((floorY(g, f.i) + g.fh) / OH * 100) + '%'; ftip.classList.add('on');
@@ -964,28 +964,47 @@ try { reverseLog = localStorage.getItem('logOrder') !== 'old'; } catch (e) {}
 let HIDE = {}; try { HIDE = JSON.parse(localStorage.getItem('logHide') || '{}'); } catch (e) {}
 const hkey = m => [m.날짜, m.시각, m.누가, m.누구에게, String(m.말 || '').slice(0, 60)].join('|');
 function setHide(m, v) { const k = hkey(m); if (v) HIDE[k] = v; else delete HIDE[k]; try { localStorage.setItem('logHide', JSON.stringify(HIDE)); } catch (e) {} renderLog(); }
-function latestDate() { const d = [...new Set(LOG.filter(m => lineFloor(m) === curFloor).map(m => m.날짜))].sort(); return d.length ? d[d.length - 1] : null; }
-function floorLines() { return LOG.filter(m => lineFloor(m) === curFloor); }
-function todays() { return floorLines().filter(m => m.날짜 === curDate).sort((a, b) => (a.시각 || '').localeCompare(b.시각 || '') || a._i - b._i); }
-// 날짜 칸: 전체 보기(모든 날짜의 대화를 이어서) · 달력 보기(날짜를 골라서). 대표님 2026-12-29
-let dateView = 'cal', allShown = 80; try { dateView = localStorage.getItem('dateView') || 'cal'; } catch (e) {}
+// 방별·날짜별 색인: 대화가 늘거나 회사 설정이 바뀔 때만 다시 만든다. 돌려주는 목록은 시간 순서이고 고쳐 쓰지 않는다
+let IX = null;
+function floorIx() {
+  if (!IX || IX.n !== LOG.length || IX.P !== P) {
+    const at = new Map(); LOG.forEach(m => { const f = lineFloor(m); if (!at.has(f)) at.set(f, []); at.get(f).push(m); });
+    IX = { n: LOG.length, P, at, day: new Map() };
+    const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    at.forEach(v => v.sort((a, b) => cmp(a.날짜 || '', b.날짜 || '') || cmp(a.시각 || '', b.시각 || '') || a._i - b._i));
+  }
+  if (!IX.day.has(curFloor)) { const d = new Map(); (IX.at.get(curFloor) || []).forEach(m => { if (!d.has(m.날짜)) d.set(m.날짜, []); d.get(m.날짜).push(m); }); IX.day.set(curFloor, d); }
+  return { at: IX.at, lines: IX.at.get(curFloor) || [], day: IX.day.get(curFloor) };
+}
+function latestDate() { return [...floorIx().day.keys()].filter(Boolean).sort().pop() || null; }
+function floorLines() { return floorIx().lines; }
+function todays() { return floorIx().day.get(curDate) || []; }
+// 날짜 칸: 하루 · 한 달 · 전체 보기. 전체 보기는 기억하지 않아서 화면을 새로 열면 하루나 한 달로 돌아온다
+let dateView = 'day', allShown = 80, datesN = -1; try { if (localStorage.getItem('dateView') === 'month') dateView = 'month'; } catch (e) {}
+const MANY = 1000; // 이보다 많으면 전체 보기 전에 묻는다
 const WEEK = '일월화수목금토';
 const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
 const offDay = d => window.HOLIDAYS?.[d]?.쉬는날?.join(', ') || '';
 const dueText = d => '마감 ' + d + (offDay(String(d).slice(0, 10)) ? ` (🔴 ${offDay(String(d).slice(0, 10))})` : ''); // 마감이 공휴일이면 같이 알려 준다
 const dayName = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일 (${WEEK[new Date(y, m - 1, n).getDay()]})` + (offDay(d) ? ' · 🔴 ' + offDay(d) : ''); };
-function setDateView(v) { dateView = v; allShown = 80; try { localStorage.setItem('dateView', v); } catch (e) {} renderDates(); renderLog(); $('log').scrollTop = 0; }
+function setDateView(v) {
+  const n = floorLines().length;
+  if (v === 'all' && dateView !== 'all' && n > MANY && !confirm(`이 방의 대화가 모두 ${n.toLocaleString()}개예요.\n전체 보기로 오래 내려 보면 컴퓨터가 느려질 수 있어요.\n「하루」나 「한 달」로 보시는 것이 좋아요.\n\n그래도 전체를 볼까요?`)) return;
+  dateView = v; allShown = 80; if (v === 'month' && curDate) curMonth = curDate.slice(0, 7);
+  if (v !== 'all') try { localStorage.setItem('dateView', v); } catch (e) {}
+  renderDates(); renderLog(); $('log').scrollTop = 0;
+}
 let memoOpen = false;
 function renderDates() {
-  const box = $('dates'); box.innerHTML = '';
+  const box = $('dates'); box.innerHTML = ''; datesN = LOG.length;
   const perDay = {};
-  floorLines().forEach(m => { if (isDay(m.날짜)) perDay[m.날짜] = (perDay[m.날짜] || 0) + 1; });
+  floorIx().day.forEach((v, d) => { if (isDay(d)) perDay[d] = v.length; });
   const ds = Object.keys(perDay).sort().reverse();
   if (!ds.length && dateView === 'all') curMonth = '';
   const add = (to, tag, cls, text, title) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; e.textContent = text; if (title) { e.title = title; e.setAttribute('aria-label', title); } to.appendChild(e); return e; };
 
   const bar = add(box, 'div', 'dbar', '');
-  [['all', '전체 보기'], ['cal', '📅 달력 보기']].forEach(([v, name]) => {
+  [['day', '하루'], ['month', '한 달'], ['all', '전체 보기']].forEach(([v, name]) => {
     const b = add(bar, 'button', 'dtab' + (dateView === v ? ' on' : ''), name);
     b.setAttribute('aria-pressed', String(dateView === v)); b.onclick = () => setDateView(v);
   });
@@ -999,10 +1018,10 @@ function renderDates() {
   // 달력 넘기기: 제목(연·월)을 누르면 열두 달, 거기서 연도를 누르면 연도 목록. 달을 옮겨도 보던 대화는 날짜를 누를 때까지 그대로
   if (!curDate) curDate = ds[0] || new Date().toLocaleDateString('sv');
   if (curDate !== calSeen) { calSeen = curDate; curMonth = curDate.slice(0, 7); calZoom = 'day'; }
-  const pick = d => { markAllRead(); curDate = d; calSeen = null; renderDates(); renderLog(); $('log').scrollTop = 0; };
+  const pick = d => { markAllRead(); curDate = d; calSeen = null; allShown = 80; if (dateView === 'month') { dateView = 'day'; try { localStorage.setItem('dateView', 'day'); } catch (e) {} } renderDates(); renderLog(); $('log').scrollTop = 0; };
   const n = new Date(), pad = x => String(x).padStart(2, '0'), today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   const [y, mo] = curMonth.split('-').map(Number), y0 = y - (y % 12);
-  const move = (dy, dm, zoom) => { const t = new Date(y + dy, mo - 1 + dm, 1); curMonth = `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; if (zoom) calZoom = zoom; renderDates(); };
+  const move = (dy, dm, zoom) => { const t = new Date(y + dy, mo - 1 + dm, 1); curMonth = `${t.getFullYear()}-${pad(t.getMonth() + 1)}`; if (zoom) calZoom = zoom; renderDates(); if (dateView === 'month') { allShown = 80; renderLog(); $('log').scrollTop = 0; } };
   const nav = add(box, 'div', 'cnav', ''), go = (text, title, dy, dm) => add(nav, 'button', '', text, title).onclick = () => move(dy, dm);
   const day = calZoom === 'day', mon = calZoom === 'month', step = mon ? 1 : 12;
   if (day) go('«', '이전 해', -1, 0);
@@ -1011,7 +1030,7 @@ function renderDates() {
   head.onclick = () => { calZoom = day ? 'month' : mon ? 'year' : 'day'; renderDates(); };
   go('›', day ? '다음 달' : mon ? '다음 해' : '뒤쪽 연도', day ? 0 : step, day ? 1 : 0);
   if (day) go('»', '다음 해', 1, 0);
-  add(nav, 'button', 'cnow', '오늘', '오늘로 가기').onclick = () => { curMonth = today.slice(0, 7); calZoom = 'day'; if (perDay[today]) pick(today); else renderDates(); };
+  add(nav, 'button', 'cnow', '오늘', '오늘로 가기').onclick = () => { curMonth = today.slice(0, 7); calZoom = 'day'; if (dateView === 'month') move(0, 0); else if (perDay[today]) pick(today); else renderDates(); };
   if (!day) {
     const grid = add(box, 'div', 'cal big', ''), sum = k => ds.reduce((a, d) => d.startsWith(k) ? a + perDay[d] : a, 0);
     for (let k = 0; k < 12; k++) {
@@ -1058,21 +1077,27 @@ function linkText(el, s, who) {
   el.append(s.slice(at));
 }
 window.linkText = linkText;
-$('log').addEventListener('scroll', e => { const b = e.target; if (b.querySelector('.more') && b.scrollTop + b.clientHeight > b.scrollHeight - 400) { allShown += 80; renderLog(nowAt); } });
+$('log').addEventListener('scroll', e => { const b = e.target; if (LV && LV.shown < LV.rows.length && b.scrollTop + b.clientHeight > b.scrollHeight - 400) drawRows(allShown = LV.shown + 80); });
+let LV = null; // 지금 그려 둔 목록 {rows, shown, all, active, lastDay, lastJob, nowRow}
 let nowAt = -1; // 지금 재생 중인 줄
 function renderLog(active = -1) {
-  const box = $('log'), all = dateView === 'all', top = box.scrollTop; nowAt = active; box.innerHTML = '';
+  const box = $('log'), all = dateView !== 'day', top = box.scrollTop; nowAt = active; box.innerHTML = ''; LV = null;
   if (all ? !floorLines().length : !curDate) { box.innerHTML = '<div class="empty">' + (floorLines().length ? '위에서 날짜를 골라 주세요' : '아직 이곳의 대화가 없어요.<br>AI에게 일을 시키면 여기서 직원들이 움직여요.') + '</div>'; return; }
-  let lastJob = null, nowRow = null;
   // 원래 번호를 유지해야 역순에서도 누른 대화와 재생 강조가 맞는다.
   const nth = {};
-  let rows = (all ? floorLines().sort((a, b) => (a.날짜 || '').localeCompare(b.날짜 || '') || (a.시각 || '').localeCompare(b.시각 || '') || a._i - b._i).map(m => ({ m, i: nth[m.날짜] = (nth[m.날짜] ?? -1) + 1 })) : todays().map((m, i) => ({ m, i }))).filter(({ m }) => { const h = HIDE[hkey(m)]; return showArch ? h === '보관' : !h; });
-  if (!rows.length) box.innerHTML = '<div class="empty">' + (showArch ? (all ? '보관한 대화가 없어요.' : '이 날 보관한 대화가 없어요.') : '보여줄 대화가 없어요.') + '</div>';
+  const from = dateView === 'month' ? floorLines().filter(m => (m.날짜 || '').startsWith(curMonth)) : all ? floorLines() : todays();
+  const rows = from.map(m => ({ m, i: nth[m.날짜] = (nth[m.날짜] ?? -1) + 1 })).filter(({ m }) => { const h = HIDE[hkey(m)]; return showArch ? h === '보관' : !h; });
+  if (!rows.length) box.innerHTML = '<div class="empty">' + (showArch ? (all ? '보관한 대화가 없어요.' : '이 날 보관한 대화가 없어요.') : dateView === 'month' ? '이 달에는 대화가 없어요.' : '보여줄 대화가 없어요.') + '</div>';
   if (reverseLog) rows.reverse();
-  // 전체 보기는 80줄씩만 그리고, 아래로 내리면 더 그린다
-  const total = rows.length; let lastDay = null;
-  if (all) { const at = active < 0 ? -1 : rows.findIndex(({ m, i }) => i === active && m.날짜 === curDate); if (at >= allShown) allShown = at + 40; rows = rows.slice(0, allShown); }
-  rows.forEach(({ m, i }) => {
+  const at = active < 0 ? -1 : rows.findIndex(({ m, i }) => i === active && m.날짜 === curDate); if (at >= allShown) allShown = at + 40;
+  LV = { rows, shown: 0, all, active, lastDay: null, lastJob: null, nowRow: null };
+  drawRows(allShown); box.scrollTop = top; if (LV.nowRow) LV.nowRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+// 이미 그린 줄은 그대로 두고 to번째 줄까지 이어 붙인다
+function drawRows(to) {
+  const box = $('log'), { rows, all, active } = LV; let { lastDay, lastJob, nowRow } = LV;
+  box.querySelector('.more')?.remove();
+  rows.slice(LV.shown, to).forEach(({ m, i }) => {
     const later = !all && active >= 0 && i > active, now = i === active && (!all || m.날짜 === curDate);
     if (all && m.날짜 !== lastDay) { const h = document.createElement('div'); h.className = 'dayhead'; h.textContent = isDay(m.날짜) ? dayName(m.날짜) : '날짜 없음'; box.appendChild(h); lastDay = m.날짜; lastJob = null; }
     if (m.일 && m.일 !== lastJob) { const j = document.createElement('div'); j.className = 'job' + (later ? ' later' : ''); j.textContent = m.일; box.appendChild(j); lastJob = m.일; }
@@ -1091,8 +1116,8 @@ function renderLog(active = -1) {
     r.onclick = () => { markAllRead(); curDate = m.날짜; playFrom(i, true); };
     box.appendChild(r); if (now) nowRow = r;
   });
-  if (total > rows.length) { const more = document.createElement('div'); more.className = 'empty more'; more.textContent = `아래로 내리면 더 보여요 (${total - rows.length}개 남음)`; box.appendChild(more); }
-  box.scrollTop = top; if (nowRow) nowRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  Object.assign(LV, { shown: Math.min(to, rows.length), lastDay, lastJob, nowRow });
+  if (rows.length > LV.shown) { const more = document.createElement('div'); more.className = 'empty more'; more.textContent = `아래로 내리면 더 보여요 (${rows.length - LV.shown}개 남음)`; box.appendChild(more); }
 }
 const setStatus = s => $('status').textContent = s;
 function homeAll() { for (const k in P) { const p = P[k]; p.tx = p.hx; p.ty = p.hy; } }
@@ -1208,7 +1233,11 @@ function md(src) {
   if (code !== null) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
   flush(); return MD_CSS + '<main>' + out.join('\n') + '</main>';
 }
-const teamPath = p => p === '회사.html' ? 'index.html' : p;
+const OLD = { '회사.html': 'index.html', '회사설정.js': '메모리/회사설정.js', '회사규칙집.md': '메모리/규칙/회사규칙집.md', 'AI별_할수있는일.md': '메모리/규칙/AI별_할수있는일.md', 작업: 'AI팀/비서실/작업', 직원: 'AI팀/직원', 캐릭터: '메모리/캐릭터', AI별안내: '프로그램/AI별안내' };
+const teamPath = p => { // 옛 기록에 적힌 경로(1.2까지)를 지금 자리로
+  const [h, ...r] = p.split('/'), to = OLD[h] || (r.length && (C.팀 || []).some(t => t && (t.폴더 || 'AI팀/' + t.이름) === 'AI팀/' + h) ? 'AI팀/' + h : '');
+  return to ? [to, ...r].join('/') : p;
+};
 let showList = [];
 function openShow(m, start) {
   const list = [].concat(m.보여줄 || []).filter(Boolean).map(teamPath); if (!list.length) return;
@@ -1249,25 +1278,29 @@ function setFollowBtn() { const b = $('followBtn'); b.classList.toggle('on', fol
 $('followBtn').onclick = () => { follow = !follow; try { localStorage.setItem('follow2', follow ? 'on' : 'off'); } catch (e) {} setFollowBtn(); };
 const setLive = (cls, text) => { $('live').className = 'live ' + cls; $('live').textContent = text; };
 function updateReadBtn() { const n = liveQ.length + (liveCur ? 1 : 0), b = $('readAll'); b.disabled = !n; b.textContent = n ? `✔ 모두 읽음 (${n})` : '✔ 모두 읽음'; }
-function markAllRead() { liveQ.length = 0; liveCur = null; stopPlay(); LOG.forEach(m => setSeen(stampOf(m))); if (liveOk) setLive('on', '🟢 실시간 보는 중'); updateReadBtn(); if (view === 'inside') renderLog(); }
+function markAllRead() { liveQ.length = 0; liveCur = null; stopPlay(); setSeen(LOG.reduce((a, m) => { const s = stampOf(m); return s > a ? s : a; }, '')); if (liveOk) setLive('on', '🟢 실시간 보는 중'); updateReadBtn(); if (view === 'inside') renderLog(); }
 $('readAll').onclick = markAllRead;
 const srcLen = {}; let pollingLog = false;
 const lineKeys = new Set(); // 비서실·팀 대화기록에 같은 줄이 함께 적혀 있어도 화면엔 한 번만
+// 화면에서 하나씩 재생하는 것은 방금 오간 말만. 서버가 늦게 켜졌거나 지난 기록이 한꺼번에 들어오면 목록에만 넣는다 (4,000개가 쌓여 멈춘 일)
+const LIVE_MAX = 10, LIVE_HOURS = 3;
+const stampAgo = min => new Date(Date.now() - min * 60000).toLocaleString('sv').slice(0, 16);
 async function pollLog(first) {
   if (pollingLog) return; pollingLog = true;
   let ok = false, added = 0; const before = LOG.length, dirs = recordDirs();
   const tags = await Promise.all(dirs.map(d => headTag(d.dir + '/대화기록.js')));
   for (const [k, d] of dirs.entries()) {
-    const src = d.dir + '/대화기록.js';
+    const src = d.dir + '/대화기록.js', cut = stampAgo(d.dir in srcLen ? LIVE_HOURS * 60 : 5);
     if (tags[k] && tags[k] === fileTag[src]) { ok = true; continue; }
     const arr = await loadVar(src, 'CHAT_LOG');
     if (!arr) continue; ok = true; fileTag[src] = tags[k];
     const have = srcLen[d.dir] || 0;
-    if (arr.length > have) { arr.slice(have).forEach(m => { if (!m || !m.말) return; const lk = [m.날짜, m.시각, m.누가, m.누구에게, String(m.말).trim()].join('|'); if (lineKeys.has(lk)) return; lineKeys.add(lk); m._i = LOG.length; m._src = d.dir; LOG.push(m); if (!first && (m.누가 === '대표' || m.누구에게 === '대표')) { liveQ.push(m); added++; } }); /* 실시간 재생은 대표님과 오간 말만(팀끼리 일은 대화기록에서 골라 보기) */ srcLen[d.dir] = arr.length; }
+    if (arr.length > have) { arr.slice(have).forEach(m => { if (!m || !m.말) return; const lk = [m.날짜, m.시각, m.누가, m.누구에게, String(m.말).trim()].join('|'); if (lineKeys.has(lk)) return; lineKeys.add(lk); m._i = LOG.length; m._src = d.dir; LOG.push(m); if (!first && (m.누가 === '대표' || m.누구에게 === '대표') && stampOf(m) >= cut) { liveQ.push(m); added++; } }); /* 실시간 재생은 대표님과 오간 말만(팀끼리 일은 대화기록에서 골라 보기) */ srcLen[d.dir] = arr.length; }
   }
   pollingLog = false;
   if (!ok) { setLive('', '⚪ 대화기록을 못 읽었어요'); return; }
   if (!liveOk) { liveOk = true; if (!liveBusy) setLive('on', '🟢 실시간 보는 중'); }
+  if (liveQ.length > LIVE_MAX) liveQ.splice(0, liveQ.length - LIVE_MAX); // 밀리면 가장 새 것만
   if (added) { updateReadBtn(); runLive(); }
   else if (!first && LOG.length > before && view === 'inside' && !$('play').classList.contains('on')) { renderDates(); renderLog(); } // 팀끼리 한 말도 바로 보이게
 }
@@ -1279,7 +1312,7 @@ async function runLive() {
     setLive('talk', `💬 새 대화 (${liveQ.length + 1}개)`);
     const f = lineFloor(m);
     if (f >= 0 && (view !== 'inside' || curFloor !== f)) { if (follow) await goFloor(f); else { newOn[f] = true; updateHeader(); } }
-    try { if (view === 'inside' && curFloor === f) { playId++; iBub.hide(); curDate = m.날짜; renderDates(); const k = todays().indexOf(m); if (k >= 0) await playFrom(k, true); } } catch (e) {}
+    try { if (view === 'inside' && curFloor === f) { playId++; iBub.hide(); if (curDate !== m.날짜 || datesN !== LOG.length) { curDate = m.날짜; renderDates(); } const k = todays().indexOf(m); if (k >= 0) await playFrom(k, true); } } catch (e) {}
     setSeen(stampOf(m)); liveCur = null; updateReadBtn(); await sleep(300);
   }
   liveBusy = false; liveCur = null; setLive('on', '🟢 실시간 보는 중'); updateReadBtn(); if (view === 'inside') renderLog();
@@ -1287,10 +1320,10 @@ async function runLive() {
 
 // 회사 설정 다시 읽기 (인터뷰 중 공사 현장이 바로 바뀐다)
 async function pollCompany() {
-  const tag = await headTag('회사설정.js');
+  const tag = await headTag('메모리/회사설정.js');
   if (tag && tag === fileTag.회사설정 && settingsOk) return;
   fileTag.회사설정 = tag;
-  loadScript('회사설정.js', () => {
+  loadScript('메모리/회사설정.js', () => {
     settingsOk = true;
     const nc = window.COMPANY || {}, js = JSON.stringify(nc);
     if (js === CJSON) return;
@@ -1482,12 +1515,13 @@ async function arrive() {
   await sleep(500); if (id !== playId) { me.tx = me.hx; me.ty = me.hy; return; }
   if (rep) {
     me.tx = rep.hx + 14; me.ty = rep.hy + 4; await reach(me); if (id !== playId) return; rep.face = 1;
-    if (TODO.length) {
-      if (!iStage.classList.contains('ty')) { todoAuto = true; setTodo(true); } iBub.show(rep, rep.label, `${me.label} 출근하셨어요. 아직 처리가 남은 일이 ${TODO.length}건 있어요.`); await sleep(2600); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; }
+    const star = TODO.filter(x => x.중요 && x.상태 !== '미룸'); // 인사 때는 ⭐ 중요한 일만 말한다
+    if (star.length) {
+      if (!iStage.classList.contains('ty')) { todoAuto = true; setTodo(true); } iBub.show(rep, rep.label, `${me.label} 출근하셨어요. 챙기실 중요한 일이 ${star.length}건 있어요.`); await sleep(2600); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; }
       setArrived();
-      for (let i = 0; i < TODO.length; i++) { renderTodo(i); iBub.show(rep, `${rep.label} · ${TODO[i].팀 || ''} (${i + 1}/${TODO.length})`, TODO[i].일); await sleep(1800 + TODO[i].일.length * 45); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; } }
+      for (let i = 0; i < star.length; i++) { renderTodo(TODO.indexOf(star[i])); iBub.show(rep, `${rep.label} · ${star[i].팀 || ''} (${i + 1}/${star.length})`, star[i].일); await sleep(1800 + star[i].일.length * 45); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; } }
       renderTodo(); if (todoAuto) setTodo(false); iBub.show(me, me.label, '알겠어요.'); await sleep(1200); if (id !== playId) return;
-    } else { iBub.show(rep, rep.label, `${me.label} 출근하셨어요. 남은 일은 없어요.`); await sleep(2200); if (id !== playId) return; }
+    } else { iBub.show(rep, rep.label, `${me.label} 출근하셨어요. ⭐로 골라 두신 중요한 일은 없어요.`); await sleep(2200); if (id !== playId) return; }
     iBub.hide();
   }
   setArrived(); greetId = 0;
@@ -1509,11 +1543,11 @@ if (flat()) { const i = roomNamed(Q.get('팀')); openOffice(i >= 0 ? i : bossF);
 requestAnimationFrame(loopMain);
 (async function start() {
   await pollLog(true); await pollTodo();
-  setInterval(pollCompany, 2000); setInterval(() => pollLog(false), 3000); setInterval(pollTodo, 5000);
+  setInterval(() => document.hidden || pollCompany(), 2000); setInterval(() => pollLog(false), 3000); setInterval(() => document.hidden || pollTodo(), 5000);
   // 열자마자 최근 5분 안에 오간 대화는 바로 재생 (화면을 늦게 열어도 놓치지 않게)
   const n = new Date(), pad = x => String(x).padStart(2, '0'), today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   const cut = n.getHours() * 60 + n.getMinutes() - 5, toMin = s => { const [h, m] = String(s || '').split(':').map(Number); return h * 60 + m; };
-  LOG.filter(m => stampOf(m) > getSeen() && m.날짜 === today && m.시각 && toMin(m.시각) >= cut).forEach(m => liveQ.push(m));
+  LOG.filter(m => stampOf(m) > getSeen() && m.날짜 === today && m.시각 && toMin(m.시각) >= cut).slice(-LIVE_MAX).forEach(m => liveQ.push(m));
   if (isDone() && Q.has('준공식')) { runCeremony(); return; }
   if (!isDone()) return;
   if (Q.get('층') === '연구소' && guestRoom) { goFloor(guestRoom.i); if (liveQ.length) runLive(); return; }
@@ -1556,8 +1590,8 @@ requestAnimationFrame(loopMain);
   }
   const cfg = () => (typeof C !== 'undefined' && C) || window.COMPANY || {};
   function rooms() {
-    const c = cfg(), boss = c.대표실폴더 || '';
-    return [{ 이름: '대표실·비서실', 폴더: boss, 색: '#b9a2ff' }].concat((c.팀 || []).filter(t => t && t.이름).map(t => ({ 이름: t.이름, 폴더: t.폴더 || t.이름, 색: t.색 || '#8a8ca0' })));
+    const c = cfg(), boss = c.대표실폴더 || 'AI팀/비서실';
+    return [{ 이름: '대표실·비서실', 폴더: boss, 색: '#b9a2ff' }].concat((c.팀 || []).filter(t => t && t.이름).map(t => ({ 이름: t.이름, 폴더: t.폴더 || 'AI팀/' + t.이름, 색: t.색 || '#8a8ca0' })));
   }
   const join = (...a) => a.filter(Boolean).join('/').replace(/\/+/g, '/');
   const href = p => encodeURI(p).replace(/#/g, '%23');
@@ -1566,7 +1600,7 @@ requestAnimationFrame(loopMain);
     if (cfg().단계 !== '완공') { btn.style.display = 'none'; return; }
     const out = [];
     for (const r of rooms()) out.push(Object.assign({ list: await load(join(r.폴더, '작업/프로젝트목록.js')) }, r));
-    // 🏁 최종본: 루트 _최종본/<팀 폴더>/ 의 바로가기 목록 (도우미가 읽어 줌, 대표님 2026-12-06)
+    // 🏁 최종본: 루트 _최종본/<팀 폴더>/ 의 바로가기 목록 (도우미가 읽어 줌)
     try { finals = await (await fetch(HELPER + 'final')).json(); } catch (e) { finals = []; }
     const js = JSON.stringify([out, finals]); btn.style.display = '';
     if (js === last) return; last = js; data = out;
@@ -1623,7 +1657,7 @@ requestAnimationFrame(loopMain);
       shown++;
       const base = join(r.폴더, '작업');
       const h = el('div', null, 'team'); h.style.background = r.색; h.appendChild(document.createTextNode(r.이름 + ` (${list.length})`)); h.appendChild(link('📂 작업 폴더 열기', href(base + '/'))); box.appendChild(h);
-      if (!onlyToday) { const boss = r.이름 === pick && r.폴더 === (cfg().대표실폴더 || ''); const fl = boss ? finals : finals.filter(f => f.팀 === r.폴더.split('/').pop()); if (fl.length || r.이름 === pick) box.appendChild(finalBox(fl, boss ? '🏁 최종본 (전체 팀)' : '🏁 최종본')); }
+      if (!onlyToday) { const boss = r.이름 === pick && r.폴더 === (cfg().대표실폴더 || 'AI팀/비서실'); const fl = boss ? finals : finals.filter(f => f.팀 === r.폴더.split('/').pop()); if (fl.length || r.이름 === pick) box.appendChild(finalBox(fl, boss ? '🏁 최종본 (전체 팀)' : '🏁 최종본')); }
       if (!list.length) { box.appendChild(el('small', '  아직 정리된 작업이 없어요.')); return; }
       list.slice().sort((a, b) => (!!a.곁일 - !!b.곁일) || (b.날짜 || '').localeCompare(a.날짜 || '')) /* 곁일: true 는 본업 아래로 */.forEach(p => {
         const d = el('div', null, 'proj'), dir = join(r.폴더, p.폴더 || '작업');
@@ -1641,7 +1675,7 @@ requestAnimationFrame(loopMain);
   ['todoBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { box.classList.remove('open'); btn.classList.remove('on'); }));
   document.addEventListener('click', e => { if (!e.target.isConnected) return; if (e.target.closest('.todoX') || (!e.target.closest('#files, #filesBtn') && box.classList.contains('open'))) { if (!e.target.closest('#files') || e.target.closest('.todoX')) { box.classList.remove('open'); btn.classList.remove('on'); } } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { box.classList.remove('open'); btn.classList.remove('on'); } });
-  setTimeout(poll, 1500); setInterval(poll, 5000);
+  setTimeout(poll, 1500); setInterval(() => document.hidden || poll(), 15000);
 })();
 </script>
 
@@ -1701,8 +1735,8 @@ requestAnimationFrame(loopMain);
   let cur = null, lastKey = '';
   function rooms() {
     const c = cfg();
-    const ts = (c.팀 || []).filter(t => t && t.이름).map(t => ({ 이름: t.이름, 폴더: t.폴더 || t.이름, 색: t.색 || '#8a8ca0' }));
-    return ts.concat([{ 이름: '대표실·비서실', 짧게: '대표실', 폴더: c.대표실폴더 || '', 색: '#b9a2ff', boss: true }]);
+    const ts = (c.팀 || []).filter(t => t && t.이름).map(t => ({ 이름: t.이름, 폴더: t.폴더 || 'AI팀/' + t.이름, 색: t.색 || '#8a8ca0' }));
+    return ts.concat([{ 이름: '대표실·비서실', 짧게: '대표실', 폴더: c.대표실폴더 || 'AI팀/비서실', 색: '#b9a2ff', boss: true }]);
   }
   function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
   function link(text, url) { const a = el('a', text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
@@ -1958,12 +1992,12 @@ requestAnimationFrame(loopMain);
 .brief .warn { padding:8px; border:1px dashed #ffd36e; border-radius:4px; }
 </style>
 <script>
-// ☀️ 출근 브리핑 (). 작업/브리핑/최근브리핑.js 의 window.BRIEFING 을 읽어 보여 준다. 읽기만 한다.
+// ☀️ 출근 브리핑 . AI팀/비서실/작업/브리핑/최근브리핑.js 의 window.BRIEFING 을 읽어 보여 준다. 읽기만 한다.
 (function () {
   const btn = document.getElementById('briefBtn'); if (!btn) return;
   const box = document.createElement('div'); box.className = 'brief'; box.id = 'briefing'; document.body.appendChild(box);
   const cfg = () => (typeof C !== 'undefined' && C) || window.COMPANY || {};
-  const SRC = () => ((cfg().대표실폴더 ? cfg().대표실폴더 + '/' : '') + '작업/브리핑/최근브리핑.js');
+  const SRC = () => ((cfg().대표실폴더 || 'AI팀/비서실') + '/작업/브리핑/최근브리핑.js');
   const KEY = 'briefSeen:' + location.pathname;
   let B = null, last = '';
   const pad = n => String(n).padStart(2, '0');
@@ -1999,7 +2033,7 @@ requestAnimationFrame(loopMain);
   btn.onclick = async e => { e.stopPropagation(); if (box.classList.contains('open')) { close(); return; } B = await load(); last = JSON.stringify(B); render(); box.classList.add('open'); btn.classList.add('on'); };
   document.addEventListener('click', e => { if (!e.target.isConnected) return; if (box.classList.contains('open') && !e.target.closest('#briefing, #briefBtn, #showBg')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('showBg').classList.contains('open')) close(); });
-  setTimeout(poll, 1200); setInterval(poll, 5000);
+  setTimeout(poll, 1200); setInterval(() => document.hidden || poll(), 15000);
 })();
 </script>
 <!-- 화면 정리: 층 버튼만 남김 · ⚙ 설정 메뉴 · 아이콘 줄 · 대화 한 줄 요약 · 안내 문장 숨김 · 라이트/다크 모드. 이전 판 _백업_2026-12-04_화면정리전/회사.html -->
@@ -2022,7 +2056,7 @@ requestAnimationFrame(loopMain);
   .dates button, body.light .dates button { box-shadow:none; border:1px solid var(--line); border-radius:6px; min-width:0; }
   .dates button.on { transform:none; box-shadow:none; }
   .dates .dbar { display:flex; gap:5px; width:100%; }
-  .dates .dbar button { padding:6px 8px; font-size:calc(15px * var(--k,1)); white-space:nowrap; } .dates .dbar .dtab { flex:1; font-weight:bold; }
+  .dates .dbar button { padding:6px 8px; font-size:calc(15px * var(--k,1)); white-space:nowrap; } .dates .dbar .dtab { flex:1; padding:6px 4px; font-weight:bold; }
   .dates .cnav { display:flex; gap:4px; width:100%; } .dates .cnav button { padding:3px 10px; font-size:calc(17px * var(--k,1)); line-height:1.25; }
   .dates .cnav .ctitle { flex:1; min-width:0; padding:3px 4px; font-weight:bold; white-space:nowrap; } .dates .cnav .cnow { font-size:calc(14px * var(--k,1)); white-space:nowrap; }
   .dates .cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; width:100%; }
@@ -2050,7 +2084,7 @@ requestAnimationFrame(loopMain);
   const $ = id => document.getElementById(id);
   const head = document.querySelector('header'); if (!head) return;
   // 3) 아이콘 줄: 글자는 빼고 아이콘 + 숫자만 (이름은 마우스를 올리면 보임)
-  [['okBtn', '✍️', '결재함'], ['rtBtn', '⏰', '정기 업무'], ['lmBtn', '🔋', '팀별 사용 한도'], ['moBtn', '📅', '월간 기록'], ['todoBtn', '📌', '남은 일'], ['filesBtn', '🗂️', '작업 폴더'], ['briefBtn', '☀️', '출근 브리핑']].forEach(([id, ic, name]) => {
+  [['okBtn', '✍️', '결재함'], ['todoBtn', '⭐', '중요한 일'], ['rtBtn', '⏰', '정기 업무'], ['lmBtn', '🔋', '팀별 사용 한도'], ['moBtn', '📅', '월간 기록'], ['filesBtn', '🗂️', '작업 폴더'], ['briefBtn', '☀️', '출근 브리핑']].forEach(([id, ic, name]) => {
     const b = $(id); if (!b) return;
     b.classList.add('ico'); b.title = name + (b.title && b.title !== name ? ' — ' + b.title : '');
     [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ic; });
@@ -2077,6 +2111,7 @@ requestAnimationFrame(loopMain);
   .todo li.td2 { border:1px solid var(--line); margin:0 0 8px; padding:6px 8px; border-radius:5px; }
   .todo li.td2.later { opacity:.55; } .todo li.td2 .st { color:var(--accent); font-size:.85em; }
   .todo li.td2 > span:not(.st) { cursor:pointer; } .todo li.td2 > span:not(.st):hover { text-decoration:underline; }
+  .todo .tdstar { padding:0 6px; border:0; background:none; box-shadow:none; color:var(--accent); font-size:1.15em; } .todo details.tdrest { margin-top:8px; } .todo .tdrest summary { cursor:pointer; padding:5px 0; font-weight:bold; }
   .todo .tdrow { display:flex; gap:4px; margin-top:5px; flex-wrap:wrap; }
   .todo .tdcmd { flex:1 1 180px; min-width:0; background:rgba(0,0,0,.2); color:inherit; border:1px solid var(--line); border-radius:4px; padding:4px 8px; font:inherit; font-size:.9em; }
   body.light .todo .tdcmd { background:#fff; }
@@ -2086,32 +2121,36 @@ requestAnimationFrame(loopMain);
 (function () {
   const API = 'http://127.0.0.1:8778/', box = document.getElementById('todo');
   if (!box || typeof TODO === 'undefined') return;
-  let msg = '', busy = false, undo = '';
+  let msg = '', busy = false, undo = '', restOpen = false; // restOpen: 직원들이 챙기는 일을 펴 두었는지
   const sel = new Set(), keyOf = x => x._dir + '|' + x.일; // 체크박스로 여러 개 고르기
   const past = x => /^\d{4}-\d\d-\d\d$/.test(x.마감 || '') && x.마감 < new Date().toLocaleDateString('sv') && !later(x);
   const later = x => x.상태 === '미룸';
   const say = t => { msg = t; const m = box.querySelector('.tdmsg'); if (m) m.textContent = t; };
   window.renderTodo = function (active = -1) {
-    const left = TODO.filter(x => !later(x)).length, held = TODO.length - left;
+    const star = TODO.filter(x => x.중요), left = star.filter(x => !later(x)).length, held = star.length - left, rest = TODO.length - star.length;
+    if (active >= 0 && !TODO[active]?.중요) restOpen = true;
     document.getElementById('todoN').textContent = left;
     const ae = document.activeElement;
     if (active < 0 && ae && box.contains(ae) && ae.classList.contains('tdcmd') && ae.value) return; // 명령 쓰는 중엔 다시 그리지 않음
     const top = box.scrollTop;
-    box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3></h3><ul class="tdlist"></ul><div class="tdbar"></div>';
-    box.querySelector('h3').textContent = `📌 남은 일 ${left}건` + (held ? ` · 보류 ${held}건` : '');
-    if (!TODO.length) box.querySelector('ul').outerHTML = '<small>지금 남은 일이 없어요.</small>';
+    box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3></h3><small></small><ul class="tdlist"></ul><details class="tdrest"><summary></summary><ul class="tdlist"></ul></details><div class="tdbar"></div>';
+    const [mine, others] = box.querySelectorAll('ul'), fold = box.querySelector('.tdrest');
+    box.querySelector('h3 + small').textContent = star.length ? '대표님이 ⭐로 고른 일이에요. ⭐를 다시 누르면 아래 목록으로 내려가요.' : '아직 고른 일이 없어요. 아래 목록에서 다시 챙길 일의 ☆를 눌러 주세요.';
+    fold.hidden = !rest; fold.open = restOpen; fold.ontoggle = () => { restOpen = fold.open; }; fold.querySelector('summary').textContent = `직원들이 챙기는 일 ${rest}건`;
+    box.querySelector('h3').textContent = `⭐ 중요한 일 ${left}건` + (held ? ` · 보류 ${held}건` : '');
     // 대표님이 코멘트(Enter)한 일은 검토한 것 → 맨 아래로, 먼저 검토한 것부터
     const order = TODO.map((x, i) => i).sort((a, b) => (!!TODO[a].검토 - !!TODO[b].검토) || String(TODO[a].검토 || '').localeCompare(String(TODO[b].검토 || '')) || a - b);
     order.forEach(i => { const x = TODO[i];
       const li = document.createElement('li'); li.className = 'td2' + (i === active ? ' now' : '') + (later(x) ? ' later' : ''); li.dataset.i = i;
-      li.innerHTML = '<label class="tdchk"><input type="checkbox" aria-label="고르기"></label><b></b> <span></span><br><small></small> <span class="st"></span><div class="tdrow"><input class="tdcmd" type="text" maxlength="500" placeholder="📝 이 일로 비서에게 명령 (Enter)">'
+      li.innerHTML = '<label class="tdchk"><input type="checkbox" aria-label="고르기"></label><button type="button" class="tdstar"></button><b></b> <span></span><br><small></small> <span class="st"></span><div class="tdrow"><input class="tdcmd" type="text" maxlength="500" placeholder="📝 이 일로 비서에게 명령 (Enter)">'
         + '<button class="tdmic" type="button" title="음성으로 입력 (크롬) — 다 말하면 Enter">🎤</button>'
         + '<button data-a="완료" title="끝났어요">✅ 완료</button>' + (later(x) ? '<button data-a="다시" title="다시 남은 일로">↩ 다시</button>' : '<button data-a="미룸" title="나중에">⏸ 보류</button>') + '<button data-a="중지" title="안 하기로">⛔ 중지</button></div>';
       li.querySelector('.tdchk input').checked = sel.has(keyOf(x));
+      const st = li.querySelector('.tdstar'); st.textContent = x.중요 ? '⭐' : '☆'; st.title = x.중요 ? '중요한 일에서 내리기 (할 일은 그대로 남아요)' : '중요한 일로 올리기'; st.setAttribute('aria-label', st.title);
       li.querySelector('b').textContent = '[' + (x.팀 || '') + ']'; li.querySelector('span').textContent = x.일;
       li.querySelector('small').textContent = [x.기다림 && '기다림: ' + x.기다림, x.마감 && dueText(x.마감), x.메모 && '메모: ' + x.메모].filter(Boolean).join(' · ');
       li.querySelector('.st').textContent = later(x) ? `⏸ 보류 (${x.미룬날 || ''})` : x.상태 === '명령함' ? `👀 검토함 · 📝 ${x.명령 || ''}` : '';
-      box.querySelector('ul').appendChild(li);
+      (x.중요 ? mine : others).appendChild(li);
     });
     const live = new Set(TODO.map(keyOf)); [...sel].forEach(k => live.has(k) || sel.delete(k));
     bar(); box.scrollTop = top;
@@ -2133,7 +2172,7 @@ requestAnimationFrame(loopMain);
       if (!('ok' in j) && a && list.length === 1) { busy = false; return act(TODO.findIndex(x => keyOf(x) === keyOf(list[0])), a, '', true); } // 예전 도우미: 한 줄은 예전 방식으로
       if (!('ok' in j)) say('⚠ 도우미가 예전 판이에요. 서버실행 을 한 번 더블클릭해 주세요.');
       else if (a) { if (j.되돌리기) undo = j.되돌리기; if (j.ok) list.forEach(x => sel.delete(keyOf(x)));
-        say((j.수 ? `${{ 완료: '✅ 완료', 미룸: '⏸ 보류', 중지: '⛔ 중지', 다시: '↩ 다시 할 일로' }[a]} ${j.수}건을 팀 할일목록에 저장했어요.` : '') + (j.ok && j.수 < list.length ? ` ${list.length - j.수}건은 이미 바뀌어 있었어요.` : '') + (j.ok ? '' : ' ⚠ ' + j.error)); }
+        say((j.수 ? `${{ 완료: '✅ 완료', 미룸: '⏸ 보류', 중지: '⛔ 중지', 다시: '↩ 다시 할 일로', 중요: '⭐ 중요한 일로', 보통: '☆ 직원들이 챙기는 일로' }[a]} ${j.수}건을 팀 할일목록에 저장했어요.` : '') + (j.ok && j.수 < list.length ? ` ${list.length - j.수}건은 이미 바뀌어 있었어요.` : '') + (j.ok ? '' : ' ⚠ ' + j.error)); }
       else { if (j.ok) undo = ''; say(j.ok ? '↩ 방금 처리를 되돌렸어요.' : '⚠ ' + j.error); }
     } catch (e) { say('⚠ 도우미가 꺼져 있어요. 서버실행 을 더블클릭해 주세요.'); }
     busy = false; if (typeof pollTodo === 'function') await pollTodo(); renderTodo();
@@ -2143,7 +2182,7 @@ requestAnimationFrame(loopMain);
     const b = e.target.closest('.tdbar button'); if (!b) return; e.stopPropagation();
     if (b.dataset.m) return many(TODO.filter(x => sel.has(keyOf(x))), b.dataset.m);
     if (b.dataset.p === 'undo') return many([], '');
-    if (b.dataset.p === 'none') sel.clear(); else TODO.filter(past).forEach(x => sel.add(keyOf(x)));
+    if (b.dataset.p === 'none') sel.clear(); else restOpen = true, TODO.filter(past).forEach(x => sel.add(keyOf(x)));
     renderTodo();
   }, true);
   async function act(i, a, words, old) {
@@ -2171,6 +2210,7 @@ requestAnimationFrame(loopMain);
     rec.onerror = ev => say('⚠ 음성 인식 오류: ' + ev.error);
     m.textContent = '⏹'; m.classList.add('mic-on'); inp.focus(); say('🎤 듣는 중… 말을 마치면 멈춰요.'); rec.start();
   }, true);
+  box.addEventListener('click', e => { const b = e.target.closest('.tdstar'); if (!b) return; e.stopPropagation(); const x = TODO[+b.closest('li').dataset.i]; many([x], x.중요 ? '보통' : '중요'); }, true);
   box.addEventListener('click', e => { const b = e.target.closest('.tdrow button[data-a]'); if (!b) return; e.stopPropagation(); const li = b.closest('li'); act(+li.dataset.i, b.dataset.a); }, true);
   // 할 일 글을 누르면 명령 칸을 채워 준다. Enter를 눌러야 보내진다
   box.addEventListener('click', e => { const s = e.target.closest('li.td2 > span:not(.st)'); if (!s) return; const c = s.parentElement.querySelector('.tdcmd'); if (!c.value) c.value = '지금 어디까지 됐는지 확인하고, 이어서 할 수 있는 일을 해 주세요.'; c.focus(); c.select(); });
@@ -2182,6 +2222,6 @@ requestAnimationFrame(loopMain);
 })();
 </script>
 <script>for(const f of ['지시창','업무판'])document.write('<script src="프로그램/'+f+'.js?v='+Date.now()+'"><\/script>')</script><!-- 명령 창·직원 두뇌 표시 -->
-<link rel="stylesheet" href="스킨팩/공통/브리핑.css"><script>for(const f of ['브리핑','라운지','연결'])document.write('<script src="스킨팩/공통/'+f+'.js?v='+Date.now()+'"><\/script>')</script><!-- 새로고침(F5)하면 늘 새 파일을 읽는다 -->
+<link rel="stylesheet" href="프로그램/스킨팩/공통/브리핑.css"><script>for(const f of ['브리핑','라운지','연결'])document.write('<script src="프로그램/스킨팩/공통/'+f+'.js?v='+Date.now()+'"><\/script>')</script><!-- 새로고침(F5)하면 늘 새 파일을 읽는다 -->
 </body>
 </html>

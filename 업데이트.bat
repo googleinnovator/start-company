@@ -1,5 +1,5 @@
 @echo off
-rem Update a 1.0 / 1.1 company folder to 1.2 (backup first). You may also drop the company folder on this file.
+rem Update a 1.0 / 1.1 / 1.2 company folder to 1.3 (backup first). You may also drop the company folder on this file.
 set "TARGET=%~1"
 cd /d "%~dp0"
 for /d %%d in (*) do if exist "%%d\update_company.py" set "PROG=%%d"

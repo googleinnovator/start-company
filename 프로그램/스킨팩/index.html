@@ -1,0 +1,8 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>우리 회사 · 3D 사무실</title>
+<script>document.write('<link rel="stylesheet" href="공통/ui.css?v='+Date.now()+'">')</script>
+<body><main><header><div id="motto"><small></small><strong></strong></div><span id="count"></span><select aria-label="화면" id="skin"><option value="3">3D 블록</option><option value="2">2D 평면도</option></select><button id="save" hidden>스킨팩 저장</button></header>
+<section id="view"><canvas id="scene"></canvas><div id="tags"></div><div id="flat" hidden></div><aside><button id="left">↶</button><button id="right">↷</button><button id="plus">＋</button><button id="minus">−</button><button id="home">⌂</button></aside><output></output></section>
+<footer><nav></nav><div id="info"></div></footer></main>
+<script>// 새로고침(F5)하면 늘 새 파일을 읽는다
+for(const f of ['../../메모리/회사설정','../../메모리/휴게','../공휴일/공휴일','공통/model','공통/시간','복셀/생활','평면/plan','복셀/office','공통/status','공통/app','공통/새해인사'])document.write('<script src="'+f+'.js?v='+Date.now()+'"><\/script>')</script>
+</body></html>

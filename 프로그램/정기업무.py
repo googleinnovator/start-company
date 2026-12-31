@@ -7,7 +7,7 @@ import 자리
 ROOT = 자리.ROOT
 LIST = os.path.join(자리.SET, "정기업무.json")
 START = {"설명": "회사 화면 ⏰ 정기 업무의 목록. 결과파일은 회사 폴더 기준 경로이고 {날짜}는 YYYY-MM-DD 로 바뀐다. 요일을 비우면 매일. "
-                 "예: {\"이름\": \"주간 매출 정리\", \"팀\": \"회계팀\", \"언제\": \"매주 월요일\", \"요일\": \"월\", \"시각\": \"09:00\", \"결과파일\": \"회계팀/작업/{날짜}_매출정리.md\", \"최소글자\": 100, \"명령\": \"이번 주 매출을 정리해 주세요\"}", "목록": []}
+                 "예: {\"이름\": \"주간 매출 정리\", \"팀\": \"회계팀\", \"언제\": \"매주 월요일\", \"요일\": \"월\", \"시각\": \"09:00\", \"결과파일\": \"AI팀/회계팀/작업/{날짜}_매출정리.md\", \"최소글자\": 100, \"명령\": \"이번 주 매출을 정리해 주세요\"}", "목록": []}
 DAYS = "월화수목금토일"
 
 
@@ -50,7 +50,7 @@ def look(x, path):
 
 def by_file(x, now):
     folder, pat = os.path.split(x["결과파일"])
-    folder = os.path.join(ROOT, *folder.split("/"))
+    folder = 자리.path(folder)
     rx = re.compile("^" + re.escape(pat).replace(re.escape("{날짜}"), r"(\d{4}-\d\d-\d\d)") + "$")
     have = {}
     for f in os.listdir(folder) if os.path.isdir(folder) else []:

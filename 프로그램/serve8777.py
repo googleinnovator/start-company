@@ -22,6 +22,11 @@ class H(SimpleHTTPRequestHandler):
         if "http://" + str(self.headers.get("Host")) not in OK:  # 다른 이름으로 몰래 들어오는 웹사이트를 막는다
             self.send_error(403)
             return None
+        if self.path.split("?")[0] == "/%ED%9A%8C%EC%82%AC.html":  # 1.0 때 즐겨찾기한 회사.html
+            self.send_response(302)
+            self.send_header("Location", "/index.html")
+            self.end_headers()
+            return None
         return super().send_head()
 
     def end_headers(self):

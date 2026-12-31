@@ -5,7 +5,7 @@ import datetime, difflib, json, os, re, threading
 import 자리
 
 ROOT = 자리.ROOT
-REL = "작업/월간기록"
+REL = 자리.boss_dir() + "/월간기록"
 DIR = os.path.join(ROOT, *REL.split("/"))
 SEEN = os.path.join(DIR, "할일처음본날.json")  # [{dir, 일, 처음}] 할 일에는 적은 날이 없어서, 처음 본 날을 따로 적어 둔다
 LINE = re.compile(r"\s*(?:[-*|]\s*)?\**(\d{4}-\d\d-\d\d)(?:\s+\d\d:\d\d)?\**\s*[·|:,]?\s*(.*)")

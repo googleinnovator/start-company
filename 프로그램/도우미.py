@@ -1,8 +1,8 @@
 # AI 회사 도우미: 웹페이지(index.html)의 '명령'을 받아
 # 비서가 빠르게 일을 나누고 → 맡은 직원이 자기 두뇌(메모리/두뇌설정.js)로 일한다.
 # 명령은 바로 시작하고, 동시에 돌리는 개수는 두뇌설정.js 의 "동시전체"(모두 합쳐, 기본 2개)와 "동시처리"(기본 AI마다 1개)로 정한다. 한 명령 안의 직원들은 앞 사람 결과를 이어받아 차례로 일한다.
-# 결과는 대표실 기록(작업/대화기록.js·업무일지.md, 맨 아래 덧붙이기)과 작업/명령기록/ 파일에 남긴다.
-# 오류 원문은 대화기록에 쓰지 않고 작업/오류기록.md 에만 남긴다. 한 AI가 실패하면 이 컴퓨터에 깔린 다른 AI가 대신한다.
+# 결과는 대표실 기록(AI팀/비서실/작업/대화기록.js·업무일지.md, 맨 아래 덧붙이기)과 AI팀/비서실/작업/명령기록/ 파일에 남긴다.
+# 오류 원문은 대화기록에 쓰지 않고 AI팀/비서실/작업/오류기록.md 에만 남긴다. 한 AI가 실패하면 이 컴퓨터에 깔린 다른 AI가 대신한다.
 # 이 PC 안(127.0.0.1)에서 온 요청만 받는다. 켜기: 회사 폴더 맨 위의 서버실행.bat
 import itertools, json, os, re, signal, subprocess, sys, tempfile, threading, time, datetime, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,19 +12,19 @@ sys.path.insert(0, HERE)
 import 결재함, 공휴일, 메모리정리, 스스로, 월간기록, 자리, 정기업무, 팀한도  # 같은 폴더의 .py 파일들
 from 자리 import sec as SEC
 ROOT = 자리.ROOT  # 회사 폴더
-WORK = os.path.join(ROOT, "작업", "명령기록")  # 명령마다 한 장
-ERRLOG = os.path.join(ROOT, "작업", "오류기록.md")
+WORK = os.path.join(os.path.dirname(자리.DATA), "명령기록")  # 명령마다 한 장
+ERRLOG = os.path.join(os.path.dirname(자리.DATA), "오류기록.md")
 BRAIN_FILE = os.path.join(자리.SET, "두뇌설정.js")
 PORT = 8778
 ALLOWED = {"null", "http://localhost:8777", "http://127.0.0.1:8777"}  # file:// 은 "null"
 AIS = set(자리.EXE)
 BLANK = {"모델": "", "노력": ""}  # 비우면 그 AI 프로그램의 기본 모델로 일한다
-SETUP = ("이 회사는 아직 차리는 중이다. `AI별안내/%s용/회사차리기.md`를 읽고 그대로 인터뷰한다(이미 답한 것은 회사설정.js 에 있다). "
+SETUP = ("이 회사는 아직 차리는 중이다. `프로그램/AI별안내/%s용/회사차리기.md`를 읽고 그대로 인터뷰한다(이미 답한 것은 메모리/회사설정.js 에 있다). "
          "여기는 회사 화면 안의 대화창이다. 화면 열기와 단추로 묻기(AskUserQuestion)는 하지 않고, 고르는 질문은 1) 2) 번호로 적는다. "
-         "대표님이 답할 때마다 먼저 회사설정.js 를 고쳐 저장하고, 그다음 질문 하나만 말한다. 파일을 고쳤다는 설명은 하지 않는다.\n")
+         "대표님이 답할 때마다 먼저 메모리/회사설정.js 를 고쳐 저장하고, 그다음 질문 하나만 말한다. 파일을 고쳤다는 설명은 하지 않는다.\n")
 GUIDE_DIR = {"클로드": "클로드", "챗GPT": "코덱스", "제미나이": "안티그래비티"}
 def RULES():
-    return (f"{자리.company().get('이름') or '이 회사'} 일이다. 너는 회사 화면(웹 서버)이 부른 AI다. 회사규칙집.md를 따르되, 회사 화면 열기, 다른 직원 부르기, 대화기록.js 적기는 프로그램이 대신하니 하지 않는다. "
+    return (f"{자리.company().get('이름') or '이 회사'} 일이다. 너는 회사 화면(웹 서버)이 부른 AI다. 메모리/규칙/회사규칙집.md를 따르되, 회사 화면 열기, 다른 직원 부르기, 대화기록.js 적기는 프로그램이 대신하니 하지 않는다. "
             "회사 폴더 안에서만 일하고, 기존 대화기록·업무일지는 고치지 않는다. "
             "메일·메시지 보내기, 인터넷에 올리기, 파일 지우기, 결제는 하지 말고 '대표님 확인 필요'로 남긴다. "
             "대표님 결정·확정·새 규칙이 나오면 `메모리/팀/<팀 이름>.md`(비서실은 대표실.md)의 '⭐ 중요한 것' 칸 맨 아래에 `- 날짜 · 누가 · 한 줄`로 덧붙인다. "
@@ -43,7 +43,7 @@ state = {"running": False, "orders": []}  # orders: 대표님 명령 목록
 working = {}                  # 지금 일하는 직원 {고유키: {"직원", "팀", "일", "시각"}}
 lock = threading.Lock()       # orders·working 보호
 file_lock = threading.Lock()  # 기록 파일 덧붙이기 보호
-busy = {"클로드": 0, "제미나이": 0, "챗GPT": 0, "대화": 0}  # AI마다 지금 돌고 있는 개수
+busy = {"클로드": 0, "제미나이": 0, "챗GPT": 0}  # AI마다 지금 돌고 있는 개수
 busy_cv = threading.Condition()
 TOTAL = 2                     # 모두 합쳐 한 번에 돌리는 개수의 처음 값. 화면의 "합쳐서"에서 바꾼다
 MIN_FREE = 2.0                # 남은 메모리(GB)가 이보다 적으면, 돌던 일이 끝날 때까지 새 일을 미룬다
@@ -141,8 +141,8 @@ def recent_files(text, room):
     dirs.sort(key=lambda d: d.split("/")[-2] != team)
     ls = lambda d: " · ".join(sorted(e.name for e in os.scandir(d) if e.is_dir() and e.name[0] not in "._"))
     out = "\n\n[회사 폴더 목록: 도우미가 방금 뽑음. 이름과 고친 때만 있으니 내용은 파일을 열어 확인한다]\n맨 위 폴더: " + ls(ROOT)
-    if HERE != ROOT:
-        out += f"\n{os.path.basename(HERE)} 안의 폴더: " + ls(HERE)
+    if os.path.isdir(os.path.join(ROOT, "AI팀")):
+        out += "\nAI팀 안의 폴더: " + ls(os.path.join(ROOT, "AI팀"))
     end = time.time() + 8  # 드라이브가 느려도 오래 붙잡지 않는다
     for d in dirs[:3]:
         got = []
@@ -268,8 +268,8 @@ def now():
     return datetime.datetime.now()
 
 
-HEAD = """// 직원 두뇌 설정. 회사 화면의 🧠 머리 바꾸기에서 바꾼다. 모델과 노력을 비우면 그 AI 프로그램의 기본값을 쓴다.
-// 정하는 차례: 직원 > 역할규칙 > 팀기본값 > 회사기본값. 역할규칙 예: {"말": "코딩|개발", "ai": "챗GPT", "모델": "", "노력": ""}
+HEAD = """// 직원 두뇌 설정. 회사 화면의 🧠 두뇌 바꾸기에서 바꾼다. 모델과 노력을 비우면 그 AI 프로그램의 기본값을 쓴다.
+// 정하는 차례: 직원 > 팀기본값 > 역할규칙 > 회사기본값. 역할규칙 예: {"말": "코딩|개발", "ai": "챗GPT", "모델": "", "노력": ""}
 """
 
 
@@ -298,13 +298,15 @@ def staff():
 
 
 def resolve(brain, name, team, role):
-    """직원 두뇌 정하기: 직접 > 역할규칙 > 팀기본값 > 회사기본값"""
+    """직원 두뇌 정하기: 직접 > 팀기본값 > 역할규칙 > 회사기본값"""
     if name in brain.get("직원", {}):
         return brain["직원"][name]
+    if brain.get("팀기본값", {}).get(team):  # 팀에 정한 것은 역할규칙보다 먼저
+        return brain["팀기본값"][team]
     for r in brain.get("역할규칙", []):
         if re.search(r["말"], role or ""):
             return r
-    return brain.get("팀기본값", {}).get(team) or brain["회사기본값"]
+    return brain["회사기본값"]
 
 
 def append_before_end(path, line):
@@ -489,21 +491,21 @@ def run_safe(title, who, b, prompt, plan_only=False, write=False, for_codex=""):
 
 
 def why(err):
-    """오류 원문을 대표님이 알아들을 한 줄로 (원문은 오류기록에만). 대표님 2026-12-08: 실패해도 대답은 꼭 한다."""
+    """오류 원문을 대표님이 알아들을 한 줄로 (원문은 오류기록에만). 실패해도 대답은 꼭 한다."""
     if "Not logged in" in err or "/login" in err:
-        return "AI 프로그램 로그인이 풀려 있어요. 화면의 🧠 머리 바꾸기에서 로그인하는 방법을 볼 수 있어요."
+        return "AI 프로그램 로그인이 풀려 있어요. 화면의 🧠 두뇌 바꾸기에서 로그인하는 방법을 볼 수 있어요."
     if err == "저장할 AI가 없음":
-        return "챗GPT가 내용은 다 썼는데 파일에 저장할 다른 AI가 없어요. 쓴 내용은 작업/명령기록/ 폴더의 오늘 기록에 있어요."
+        return "챗GPT가 내용은 다 썼는데 파일에 저장할 다른 AI가 없어요. 쓴 내용은 AI팀/비서실/작업/명령기록/ 폴더의 오늘 기록에 있어요."
     if "프로그램이 이 PC에 없음" in err:
-        return "일할 AI 프로그램이 이 컴퓨터에 없어요. 화면의 🧠 머리 바꾸기에서 설치하는 방법을 볼 수 있어요."
-    return "AI가 답을 못 줬어요. 자세한 건 작업/오류기록.md 에 있어요."
+        return "일할 AI 프로그램이 이 컴퓨터에 없어요. 화면의 🧠 두뇌 바꾸기에서 설치하는 방법을 볼 수 있어요."
+    return "AI가 답을 못 줬어요. 자세한 건 AI팀/비서실/작업/오류기록.md 에 있어요."
 
 
 def attach(paths):
     """파일을 직접 못 여는 AI에게 필요한 파일 내용을 붙여 준다."""
     out = ""
     for rel in (paths or [])[:5]:
-        fp = os.path.normpath(os.path.join(ROOT, str(rel)))
+        fp = os.path.normpath(자리.path(rel))
         if not fp.startswith(ROOT) or not os.path.isfile(fp):
             continue
         try:
@@ -582,7 +584,7 @@ def team_work(team):
 def approve(i, ver, act, words):
     """결재함 처리. 어떤 처리도 고객에게 보내지 않는다. 오류 문장 또는 ""."""
     go = {"승인": (("대기",), "준비완료"), "반려": (("대기",), "고치는중"), "보냄": (("준비완료",), "보냄"),
-          "내림": (("대기", "준비완료"), "내림"), "되돌리기": (("준비완료", "보냄", "내림"), "대기")}
+          "내림": (("대기", "준비완료"), "내림"), "완료": (("대기", "준비완료"), "완료"), "되돌리기": (("준비완료", "보냄", "내림", "완료"), "대기")}
     if act not in go:
         return "모르는 처리예요"
     if act == "반려" and not words:
@@ -593,7 +595,7 @@ def approve(i, ver, act, words):
             return "없는 건이에요"
         if x["상태"] not in go[act][0] or x["판"] != ver:
             return "그사이 바뀌었어요. 새 내용을 보고 다시 눌러 주세요"
-        x = 결재함.change(i, 상태=go[act][1], 처리때=결재함.stamp(), 메모="", **({"반려": words} if act == "반려" else {}))
+        x = 결재함.change(i, 상태=go[act][1], 처리때=결재함.stamp(), 메모="", **({"반려": words} if act == "반려" else {"완료메모": words if act == "완료" else ""}))
     if act == "반려":
         결재함.add_reason(x, words)
         who = x.get("직원") if x.get("직원") in staff() else SEC()
@@ -601,7 +603,7 @@ def approve(i, ver, act, words):
         add_order(f"{x['종류']} 「{x['제목']}」을 고쳐 주세요.\n이유: {words}", 결재=i, 판=x["판"], 계획={"계획": "대표님이 돌려보낸 초안을 고친다", "일": [{
             "직원": who, "파일": (x.get("근거") or []) + (x.get("파일") or []),
             "일": "아래 초안을 대표님 이유대로 고쳐서 [[결재]] 상자 하나로 다시 낸다. 제목은 되도록 그대로 두고, 이유와 상관없는 곳은 바꾸지 않는다. 초안을 저장한 파일이 있으면 그 파일도 같이 고친다.\n\n" + box}]})
-    mark = {"승인": "👍 승인 → 보낼 준비 완료(아직 보내지 않음)", "반려": f"↩ 돌려보냄: {words}", "보냄": "✅ 대표님이 직접 보냄", "내림": "⛔ 안 쓰기로 함", "되돌리기": "결재 대기로 되돌림"}[act]
+    mark = {"승인": "👍 승인 → 보낼 준비 완료(아직 보내지 않음)", "반려": f"↩ 돌려보냄: {words}", "보냄": "✅ 대표님이 직접 보냄", "내림": "⛔ 안 쓰기로 함", "완료": "☑ 이미 완료한 일로 끝냄" + (f": {words}" if words else ""), "되돌리기": "결재 대기로 되돌림"}[act]
     log_chat("결재함", "대표", SEC(), "전화", f"{x['종류']} 「{x['제목']}」 {mark}")
     todo_diary(team_work(x.get("팀", "")), [f"결재함 {x['종류']} 「{x['제목']}」 {mark}"])
     return ""
@@ -745,7 +747,7 @@ def job(o):
                 if not ok:
                     failed.append(who)
                     reason = why(out)
-                    report.append(f"## {who} — 끝내지 못함 (오류는 작업/오류기록.md)\n")
+                    report.append(f"## {who} — 끝내지 못함 (오류는 AI팀/비서실/작업/오류기록.md)\n")
                     continue
                 new.append({"누가": who, "ai": used.get("ai"), "답": out, "걸음": i})
                 report.append(f"## {who} 결과 [{brain_label(used)}]\n{out}\n")
@@ -842,13 +844,13 @@ def job(o):
     except Exception as e:  # 예상 못 한 오류는 오류기록에만
         failed.append("도우미")
         log_error(title, "도우미", {}, repr(e))
-        log_chat(title, SEC(), "대표", "전화", "일을 하다가 도우미에 문제가 생겨 끝내지 못했어요. 자세한 건 작업/오류기록.md 에 있어요.")
+        log_chat(title, SEC(), "대표", "전화", "일을 하다가 도우미에 문제가 생겨 끝내지 못했어요. 자세한 건 AI팀/비서실/작업/오류기록.md 에 있어요.")
     if o.get("결재") and not o.get("결재끝"):
         결재함.change(o["결재"], 상태="대기", 메모="고치다가 멈췄어요. 아래는 고치기 전 글이에요.")
     append_text(os.path.join(WORK, name), "\n".join(report))
     memory_rebuild()
     end = "멈춤" if stopped else "일부 실패" if failed else "끝"
-    append_text(자리.path(자리.boss_dir() + "/업무일지.md"), f"| {t:%Y-%m-%d} | 비서 | 명령 '{title}' — {(o['한도'] + ' 한도로 멈춤' if o.get('한도') else '대표님이 멈춤') if stopped else '일부 못 끝냄(' + ','.join(failed) + ')' if failed else '끝'}. `작업/명령기록/{name}` |\n")
+    append_text(자리.path(자리.boss_dir() + "/업무일지.md"), f"| {t:%Y-%m-%d} | 비서 | 명령 '{title}' — {(o['한도'] + ' 한도로 멈춤' if o.get('한도') else '대표님이 멈춤') if stopped else '일부 못 끝냄(' + ','.join(failed) + ')' if failed else '끝'}. `AI팀/비서실/작업/명령기록/{name}` |\n")
     if not stopped:  # 끝난 명령은 가볍게(이어할 일이 없다)
         for k in ("계획", "결과", "주소", "걸음", "결재끝"):
             o.pop(k, None)
@@ -1050,8 +1052,8 @@ def todo_diary(d, lines):
 
 
 def todo_many(items, act):
-    """items [{dir, 일}] 를 한 번에 완료·미룸·중지·다시. (처리한 수, 되돌리기 번호, 오류)"""
-    mark = {"완료": "✅ 완료", "중지": "⛔ 중지", "미룸": "⏸ 미룸", "다시": "↩ 다시 할 일로"}[act]
+    """items [{dir, 일}] 를 한 번에 완료·미룸·중지·다시·중요·보통. (처리한 수, 되돌리기 번호, 오류)"""
+    mark = {"완료": "✅ 완료", "중지": "⛔ 중지", "미룸": "⏸ 미룸", "다시": "↩ 다시 할 일로", "중요": "⭐ 중요한 일로 올림", "보통": "☆ 중요한 일에서 내림"}[act]
     boss, known, want, undo, errs = 자리.boss_dir(), todo_dirs(), {}, [], []
     for x in items:
         d, w = str(x.get("dir", "")), str(x.get("일", ""))
@@ -1073,6 +1075,10 @@ def todo_many(items, act):
                     new.append(todo_line({**x, "상태": "미룸", "미룬날": f"{now():%Y-%m-%d %H:%M}"}))
                 elif act == "다시":
                     new.append(todo_line({k: v for k, v in x.items() if k not in ("상태", "미룬날")}))
+                elif act == "중요":  # ⭐ 대표님이 고른 일만. 직원은 이 칸을 넣지 않는다
+                    new.append(todo_line({**x, "중요": f"{now():%Y-%m-%d %H:%M}"}))
+                elif act == "보통":
+                    new.append(todo_line({k: v for k, v in x.items() if k != "중요"}))
             return (new if back else None), back
         return todo_edit(d, fix)
 
@@ -1177,7 +1183,7 @@ def todo_act_(d, work, act, words):
 
 
 # ── 이어지는 대화(쓰레드): 그릴미처럼 여러 번 주고받는 일은 명령 창 말고 대화 창에서
-# 클로드면 대화마다 세션 하나를 이어 쓰고, 다른 AI면 지금까지 나눈 말을 함께 읽혀서 이어 간다. 기록은 작업/프로그램기록/대화/<번호>.json 에만
+# 클로드면 대화마다 세션 하나를 이어 쓰고, 다른 AI면 지금까지 나눈 말을 함께 읽혀서 이어 간다. 기록은 AI팀/비서실/작업/프로그램기록/대화/<번호>.json 에만
 CHATS = os.path.join(자리.DATA, "대화")
 partial = {}  # 대화 번호 → 지금 쓰고 있는 답(글자 나오는 대로)
 GRILL = re.compile(r"^\s*/?(grill[- ]?me|그릴\s?미)", re.I)
@@ -1255,9 +1261,12 @@ def chat_turn(cid, text):
     exe = 자리.exe("클로드")
     ok, out, err = False, "", ""
     partial[cid] = ""
+    with busy_cv:
+        if busy["클로드"]:
+            partial[cid] = "(클로드가 앞일을 하고 있어요. 끝나는 대로 바로 답할게요.)\n"
+    take_slot("클로드", {})  # 대화도 클로드 한 자리를 쓴다. 명령보다 먼저 차례가 온다
+    partial[cid] = ""
     p, used = None, 팀한도.begin("비서실", "클로드")
-    with busy_cv:  # 대화는 기다리지 않고 바로. 대신 한 자리로 세어서 새 일이 덜 겹치게 한다
-        busy["대화"] += 1
     try:
         p = subprocess.Popen([exe] + cmd[1:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT, text=True, encoding="utf-8", errors="replace", **QUIET)
         p.stdin.write(prompt); p.stdin.close()
@@ -1285,7 +1294,7 @@ def chat_turn(cid, text):
         if p:
             kill(p)  # 답이 끝났는데 안 꺼진 프로그램이 남지 않게
         with busy_cv:
-            busy["대화"] -= 1
+            busy["클로드"] -= 1
             busy_cv.notify_all()
         partial.pop(cid, None)
         팀한도.end(used)
@@ -1344,7 +1353,7 @@ def usage_check():
 
 
 def brains():
-    """🧠 머리 바꾸기 창: 이 컴퓨터에 깔려 있는지, 로그인했는지. 로그인 확인은 각 프로그램에 물어본다(열쇠를 읽지 않는다)."""
+    """🧠 두뇌 바꾸기 창: 이 컴퓨터에 깔려 있는지, 로그인했는지. 로그인 확인은 각 프로그램에 물어본다(열쇠를 읽지 않는다)."""
     ask = {"클로드": ["auth", "status"], "챗GPT": ["login", "status"], "제미나이": ["login", "--status"]}
     out = {}
 
@@ -1360,7 +1369,7 @@ def brains():
     ths = [threading.Thread(target=one, args=(ai,)) for ai in 자리.EXE]
     for t in ths: t.start()
     for t in ths: t.join()
-    return {"AI": out, "기본": read_brain()["회사기본값"], "윈도우": os.name == "nt"}
+    return {"AI": out, "기본": read_brain()["회사기본값"], "설정": read_brain(), "윈도우": os.name == "nt"}
 
 
 def usage_read():
@@ -1575,7 +1584,7 @@ class H(BaseHTTPRequestHandler):
                 log_error("팀별 한도", "도우미", {}, repr(e))
                 return self.reply(500, {"error": "저장하지 못했어요"})
             return self.reply(200, {"ok": True})
-        if self.path.startswith("/approval"):  # 결재함: {id, 판, 할것: 승인|반려|보냄|내림|되돌리기, 말}
+        if self.path.startswith("/approval"):  # 결재함: {id, 판, 할것: 승인|반려|보냄|내림|완료|되돌리기, 말}
             try:
                 err = approve(str(data.get("id", "")), data.get("판"), str(data.get("할것", "")), str(data.get("말", "")).strip()[:1000])
             except Exception as e:
@@ -1641,7 +1650,7 @@ class H(BaseHTTPRequestHandler):
                 if data.get("되돌리기"):
                     n, err = todo_undo(str(data["되돌리기"]))
                     out = {"ok": not err, "error": err}
-                elif data.get("할것") in ("완료", "미룸", "중지", "다시"):
+                elif data.get("할것") in ("완료", "미룸", "중지", "다시", "중요", "보통"):
                     n, uid, err = todo_many(list(data.get("줄") or [])[:500], data["할것"])
                     out = {"ok": not err, "수": n, "되돌리기": uid, "error": err}
                 else:

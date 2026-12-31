@@ -1,12 +1,12 @@
 # 자리: 회사 파일이 어디에 있는지, 회사설정.js 에 무엇이 적혀 있는지 알려 준다. 회사마다 다른 것은 모두 여기서 읽는다.
-#   회사 자료(회사설정.js, 회사규칙집.md, 직원/, 팀 폴더, 작업/, 메모리/)는 회사 폴더 맨 위에 있고, 이 프로그램 폴더는 새 판이 나오면 통째로 바꿔도 된다.
+#   AI팀/(팀 폴더, 비서실, 직원)와 메모리/(회사설정.js, 규칙/, 화면 설정)가 회사 자료다. 이 프로그램 폴더는 새 판이 나오면 통째로 바꿔도 된다.
 import json, os, re, shutil
+import 옛자리
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                         # 회사 폴더
 SET = os.path.join(ROOT, "메모리")                    # 화면에서 바꾸는 설정(두뇌, 한도, 정기 업무, 스스로 일하기)
-DATA = os.path.join(ROOT, "작업", "프로그램기록")       # 프로그램이 적는 기록(결재함, 대화, 명령상태, 사용기록, 스스로)
-CONFIG = os.path.join(ROOT, "회사설정.js")
+CONFIG = os.path.join(SET, "회사설정.js")
 PC = re.sub(r"[^\w-]", "_", os.environ.get("COMPUTERNAME") or "PC")
 SEC_TEAM = "비서실"
 
@@ -150,7 +150,7 @@ def done():
 
 def teams():
     """[{이름, 폴더, 직원}]"""
-    return [{**t, "폴더": str(t.get("폴더") or t["이름"]).strip("/"), "직원": [p for p in t.get("직원") or [] if isinstance(p, dict) and p.get("이름")]}
+    return [{**t, "폴더": str(t.get("폴더") or "AI팀/" + t["이름"]).strip("/"), "직원": [p for p in t.get("직원") or [] if isinstance(p, dict) and p.get("이름")]}
             for t in company().get("팀") or [] if isinstance(t, dict) and t.get("이름")]
 
 
@@ -178,12 +178,12 @@ def staff():
 
 
 def boss_dir():
-    b = str(company().get("대표실폴더") or "").strip("/")
-    return (b + "/" if b else "") + "작업"
+    b = str(company().get("대표실폴더") or "AI팀/비서실").strip("/")
+    return b + "/작업"
 
 
 def work_dirs():
-    """{작업 폴더: 팀 이름}. 대표실·비서 기록은 맨 위 작업/ 에 있다."""
+    """{작업 폴더: 팀 이름}. 대표실·비서 기록은 AI팀/비서실/작업/ 에 있다."""
     return {boss_dir(): SEC_TEAM, **{t["폴더"] + "/작업": t["이름"] for t in teams()}}
 
 
@@ -191,8 +191,21 @@ def team_of(d):
     return work_dirs().get(d, d.split("/")[-2] if "/" in d else SEC_TEAM)
 
 
+def now_at(rel):
+    """옛 기록에 적힌 경로면 새 자리로 바꾼다."""
+    rel = str(rel).replace("\\", "/")
+    head = rel.split("/")[0]
+    if not head or os.path.exists(os.path.join(ROOT, *rel.split("/"))):
+        return rel
+    team = {t["폴더"].split("/", 1)[1]: t["폴더"] for t in teams() if t["폴더"].startswith("AI팀/")}
+    return 옛자리.new_place(rel, {**옛자리.MOVES, **team})
+
+
 def path(rel):
-    return os.path.join(ROOT, *rel.split("/"))
+    return os.path.join(ROOT, *now_at(rel).split("/"))
+
+
+DATA = path(boss_dir() + "/프로그램기록")  # 프로그램이 적는 기록(결재함, 대화, 명령상태, 사용기록, 스스로)
 
 
 # ── 이 컴퓨터

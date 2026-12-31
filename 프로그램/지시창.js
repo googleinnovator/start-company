@@ -1,4 +1,4 @@
-// 명령 창 + 💬 대화 + 🧠 머리(AI) 바꾸기. index.html 에 한 줄로 붙는다.
+// 명령 창 + 💬 대화 + 🧠 두뇌(AI) 바꾸기. index.html 에 한 줄로 붙는다.
 // 보내기·저장은 이 컴퓨터의 도우미(프로그램/도우미.py, 127.0.0.1:8778)가 받는다. 설정은 메모리/두뇌설정.js 에 있다.
 (function () {
   const API = 'http://127.0.0.1:8778/';
@@ -16,7 +16,7 @@
   .aiteam-card{position:fixed;z-index:9999;display:none;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:#fff;color:#222;box-shadow:0 4px 20px #0004;font-size:14px;max-height:72vh;overflow:auto}
   #aiteam-box{right:18px;bottom:68px;width:390px;height:auto;max-height:380px}
   #aiteam-log{max-height:150px;overflow:auto}
-  #aiteam-edit{left:50%;top:50%;transform:translate(-50%,-50%);width:300px;z-index:10000}
+  #aiteam-edit{left:50%;top:50%;transform:translate(-50%,-50%);width:300px;z-index:10003}
   .aiteam-card>*{flex-shrink:0}
   .aiteam-card textarea{width:100%;height:80px;min-height:80px;resize:vertical;box-sizing:border-box;font:inherit;padding:6px}
   .aiteam-card button{padding:7px;border:0;border-radius:6px;background:#2b5cff;color:#fff;cursor:pointer}
@@ -38,8 +38,7 @@
       <div style="display:flex;align-items:center;gap:6px"><b>명령</b> <small style="flex:1">비서에게 · Enter 보내기 · Shift+Enter 줄바꿈</small><button id="aiteam-boxx" class="gray" style="padding:3px 8px">닫기</button></div>
       <textarea id="aiteam-text" placeholder="예: 이번 주 블로그 글 주제 세 개를 뽑아 줘"></textarea>
       <div style="display:flex;gap:6px"><button id="aiteam-mic" title="계속 듣기 켜기/끄기 (크롬 음성 인식)">🎤 말하기</button><button id="aiteam-send" style="flex:1">보내기</button></div>
-      <button id="aiteam-brainbtn" class="gray" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 골라요">🧠 머리 바꾸기</button>
-      <details><summary>⚙ 두뇌 기본값</summary><div id="aiteam-defaults"></div></details>
+      <button id="aiteam-brainbtn" class="gray" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 골라요">🧠 두뇌 바꾸기</button>
       <div id="aiteam-log"></div>
     </div>
     <div id="aiteam-edit" class="aiteam-card"></div>`);
@@ -48,7 +47,7 @@
   ['aiteam-box', 'aiteam-edit'].forEach(id => ['keydown', 'keyup', 'keypress'].forEach(t => $(id).addEventListener(t, e => e.stopPropagation())));
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // ── 두뇌 정하기: 직접 > 역할규칙 > 팀기본값 > 회사기본값 (도우미.py resolve 와 같은 규칙)
+  // ── 두뇌 정하기: 직접 > 팀기본값 > 역할규칙 > 회사기본값 (도우미.py resolve 와 같은 규칙)
   function people() {
     const m = {};
     (C().팀 || []).forEach(t => (t.직원 || []).forEach(e => m[e.이름] = { 팀: t.이름, 역할: e.역할 || '' }));
@@ -58,8 +57,8 @@
   function resolve(name) {
     const p = people()[name] || { 팀: '', 역할: '' };
     if (B.직원 && B.직원[name]) return [B.직원[name], '직접 정함'];
-    for (const r of B.역할규칙 || []) if (new RegExp(r.말).test(p.역할)) return [r, `역할 '${p.역할}' 규칙`];
     if (B.팀기본값 && B.팀기본값[p.팀]) return [B.팀기본값[p.팀], p.팀 + ' 기본값'];
+    for (const r of B.역할규칙 || []) if (new RegExp(r.말).test(p.역할)) return [r, `역할 '${p.역할}' 규칙`];
     return [B.회사기본값, '회사 기본값'];
   }
   const label = b => b ? [SHORT[b.ai] || b.ai, b.모델, b.노력].filter(Boolean).join('·') : '';
@@ -116,26 +115,12 @@
         const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind, key, value }) });
         const j = await r.json();
         if (!r.ok) return $('aiteam-msg').textContent = j.error;
-        B = j.brain; tagAll(); drawDefaults(); box.style.display = 'none';
+        B = j.brain; tagAll(); drawBrains(); box.style.display = 'none';
       } catch (e) { $('aiteam-msg').textContent = OFF; }
     };
     box.style.display = 'flex';
   }
 
-  function drawDefaults() {
-    if (!B) return;
-    const row = (kind, key, name, b, note) => `<div class="row" data-kind="${kind}" data-key="${esc(key)}"><span>${esc(name)}</span><small>${esc(label(b)) || '—'}${note ? ' · ' + note : ''}</small></div>`;
-    $('aiteam-defaults').innerHTML =
-      row('회사', '', '🏢 회사 기본값', B.회사기본값) +
-      (C().팀 || []).map(t => row('팀', t.이름, '👥 ' + t.이름, B.팀기본값[t.이름], B.팀기본값[t.이름] ? '' : '회사 기본값 따름')).join('') +
-      `<div class="row" style="cursor:default"><span>⚙ 한 번에 하는 일 수</span><small>합쳐서 <input type="number" min="1" max="9" data-ai="전체" value="${B.동시전체 || 2}" style="width:3em"> 안에서 ${Object.keys(AIS).map(a => `${SHORT[a]} <input type="number" min="1" max="5" data-ai="${a}" value="${(B.동시처리 || {})[a] || 1}" style="width:3em">`).join(' ')}</small></div>` +
-      `<div><small>역할 자동 배정 규칙: ${(B.역할규칙 || []).map(r => `'${esc(r.말)}' → ${esc(label(r))}`).join(' / ')}<br>규칙은 메모리/두뇌설정.js에서 바꿔요. 직원은 이름표를 눌러 바꿔요.</small></div>`;
-    $('aiteam-defaults').querySelectorAll('.row[data-kind]').forEach(r => r.onclick = () => edit(r.dataset.kind, r.dataset.key));
-    $('aiteam-defaults').querySelectorAll('input[data-ai]').forEach(inp => inp.onchange = async () => {
-      const value = {}; $('aiteam-defaults').querySelectorAll('input[data-ai]').forEach(x => value[x.dataset.ai] = +x.value || 1);
-      try { const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind: '동시', value }) }); B = (await r.json()).brain || B; } catch (e) { show(OFF); }
-    });
-  }
 
   // ── 지시 보내기·진행 보기
   const OFF = '도우미가 꺼져 있어요. 회사 폴더의 서버실행을 더블클릭해 주세요.';
@@ -238,7 +223,7 @@
     clearTimeout(timer);
     try {
       const s = await (await fetch(API)).json();
-      B = s.brain; HAVE = s.설치; tagAll(); drawDefaults();
+      B = s.brain; HAVE = s.설치; tagAll();
       // 대표님 명령만 보여 준다(일하는 과정은 건물 화면과 기록에서 본다)
       const mark = { 대기: '⏳ 대기', '하는 중': '🔄 하는 중', 끝: '✅ 끝', '일부 실패': '⚠ 일부 실패', '멈추는 중': '⏹ 멈추는 중', 멈춤: '⏹ 멈춤', 끊김: '🔌 도우미가 꺼져서 끊김' };
       const act = x => !x.id ? '' : ['대기', '하는 중'].includes(x.상태) ? ` <button class="gray ord" data-do="stop" data-id="${esc(x.id)}">⏹ 멈춤</button>` : ['멈춤', '끊김'].includes(x.상태) ? ` <button class="ord" data-do="resume" data-id="${esc(x.id)}">${x.한도 ? '▶ 이번만 넘겨서 이어하기' : '▶ 이어하기'}</button>` : '';
@@ -335,7 +320,7 @@
       const k = btn.dataset.ai, value = Object.assign({ 클로드: 1, 제미나이: 1, 챗GPT: 1 }, (B && B.동시처리) || {}, { 전체: total() });
       value[k] = Math.max(1, Math.min(k === '전체' ? 9 : 5, (value[k] || 1) + +btn.dataset.d));
       try { const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind: '동시', value }) }); B = (await r.json()).brain || B; } catch (x) { }
-      drawMon(); drawDefaults(); if (box !== mon) box.querySelector('.total').textContent = total() + '개';
+      drawMon(); if (box !== mon) box.querySelector('.total').textContent = total() + '개';
     });
   }
   function drawMon() {
@@ -361,7 +346,7 @@
       `<div><small>${esc(U.확인시각)} 확인 · 코덱스는 마지막 작업 때 값 · 클로드 남은 %는 터미널에서 claude → /usage</small></div>`;
     if (U) box.insertAdjacentHTML('beforeend', `<div class="row" style="cursor:default"><span>⚙ 모두 합쳐 한 번에 하는 일</span><small><button data-ai="전체" data-d="-1">−</button> <b class="total">${total()}개</b> <button data-ai="전체" data-d="1">+</button></small></div>`);
     concButtons(box);
-    box.insertAdjacentHTML('beforeend', '<button id="aiteam-usage-brain">🧠 머리 바꾸기</button><button id="aiteam-usage-close" class="gray">닫기</button>');
+    box.insertAdjacentHTML('beforeend', '<button id="aiteam-usage-brain">🧠 두뇌 바꾸기</button><button id="aiteam-usage-close" class="gray">닫기</button>');
     $('aiteam-usage-brain').onclick = () => { box.style.display = 'none'; openBrains(); };
     $('aiteam-usage-close').onclick = () => box.style.display = 'none';
     box.style.display = 'flex';
@@ -405,37 +390,74 @@
   setInterval(() => { if (mon.style.display === 'block') loadUsage(); }, 5 * 60 * 1000);
   setInterval(() => { if (workMon.style.display === 'block') loadWork(); }, 2500);
 
-  // ── 🧠 머리 바꾸기: 깔린 AI와 로그인 확인, 설치하는 법, 회사 기본 머리 고르기
+  // ── 🧠 두뇌 바꾸기: 깔린 AI와 로그인 확인, 설치하는 법, 회사 기본 두뇌 고르기
   const HOW = {
     클로드: { 이름: '클로드 (Claude Code)', 요금: '유료(Pro 이상)', 윈도우: 'irm https://claude.ai/install.ps1 | iex', 맥: 'curl -fsSL https://claude.ai/install.sh | bash', 로그인: 'claude auth login', 문서: 'https://code.claude.com/docs/en/setup' },
     챗GPT: { 이름: '챗GPT (Codex)', 요금: 'Plus 이상 권장(무료는 ChatGPT 데스크톱 앱에서)', 윈도우: 'irm https://chatgpt.com/codex/install.ps1 | iex', 맥: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', 로그인: 'codex login', 문서: 'https://github.com/openai/codex' },
     제미나이: { 이름: '제미나이 (안티그래비티 CLI)', 요금: '구글 계정', 윈도우: 'irm https://antigravity.google/cli/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File .\\install.ps1; del install.ps1', 맥: '', 로그인: 'agy login', 문서: 'https://antigravity.google/docs/install/?tab=cli' }
   };
   window.aiteamBrains = async () => { try { const r = await fetch(API + 'brains', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  document.body.insertAdjacentHTML('beforeend', '<div id="aiteam-brains" class="aiteam-card" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;z-index:10002"></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="aiteam-brains" class="aiteam-card" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));box-sizing:border-box;z-index:10002"></div>');
   const bx = $('aiteam-brains');
   ['keydown', 'keyup', 'keypress'].forEach(t => bx.addEventListener(t, e => e.stopPropagation()));
+  // 누가 어떤 두뇌로 일할지: 회사 전체 → 팀 → 직원. 고르면 바로 저장된다
+  const WORD = { low: '낮음', medium: '보통', high: '높음', xhigh: '아주 높음', max: '최대' }, openTeams = new Set();
+  const inName = m => /(?:-(low|medium|high|xhigh)$|orchestrator)/.test(m || ''); // 모델 이름에 노력이 들어 있으면 따로 주지 않는다
+  function brainRow(kind, key, name, depth) {
+    const own = kind === '회사' ? B.회사기본값 : (kind === '팀' ? B.팀기본값 : B.직원)[key];
+    const [b, why] = kind === '직원' ? resolve(key) : own ? [own, ''] : [B.회사기본값, (B.역할규칙 || []).length ? '' : '회사 기본값'];
+    const mixed = kind === '팀' && !own && (B.역할규칙 || []).length ? '<option value="-" selected disabled>직원마다</option>' : ''; // 팀을 안 정했고 역할 규칙이 있으면 직원마다 다르다
+    const opt = (v, t, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(t)}</option>`;
+    const models = [...new Set([...(AIS[b.ai] || ['']), b.모델 || ''])], eff = [...new Set([...(EFF[b.ai] || ['']), '', b.노력 || ''])];
+    return `<div class="bw" data-kind="${kind}" data-key="${esc(key)}" style="padding-left:${depth * 14}px"><span class="bn">${name}</span>
+      <select data-f="ai" aria-label="AI">${kind === '회사' ? '' : opt('', '↑ ' + (own ? '위 설정 따르기' : why ? `${why} (${SHORT[b.ai] || b.ai})` : '직원 역할대로'), !own)}${Object.keys(AIS).map(a => opt(a, SHORT[a] + (HAVE && !HAVE.includes(a) ? ' (아직 없음)' : ''), own && a === b.ai)).join('')}</select>
+      <select data-f="모델" aria-label="모델">${mixed}${models.map(m => opt(m, m || '기본 모델', !mixed && m === (b.모델 || ''))).join('')}${opt('*', '직접 적기…')}</select>
+      <select data-f="노력" aria-label="노력 정도" ${inName(b.모델) ? 'disabled title="모델 이름에 노력 정도가 들어 있어요"' : ''}>${mixed}${eff.map(e => opt(e, '노력 ' + (e ? WORD[e] || e : '기본'), !mixed && e === (b.노력 || ''))).join('')}</select></div>`;
+  }
+  function drawBrains() {
+    const el = $('aiteam-who'); if (!el || !B) return;
+    const sec = C().비서 && C().비서.이름;
+    el.innerHTML = brainRow('회사', '', '🏢 회사 전체', 0) + (sec ? brainRow('직원', sec, '🙋 ' + esc(sec), 0) : '') + (people().AI코더 ? brainRow('직원', 'AI코더', '💻 AI코더', 0) : '') + (C().팀 || []).map(t => {
+      const st = t.직원 || [], n = st.filter(e => B.직원[e.이름]).length, on = openTeams.has(t.이름);
+      return brainRow('팀', t.이름, `<button class="gray" data-team="${esc(t.이름)}" aria-expanded="${on}" title="직원 ${on ? '접기' : '펼치기'}">${on ? '▾' : '▸'}</button> ${esc(t.이름)}${n ? ` <small>따로 ${n}명</small>` : ''}`, 0) + (on ? st.map(e => brainRow('직원', e.이름, esc(e.이름) + (e.팀장 ? ' <small>팀장</small>' : ''), 1)).join('') : '');
+    }).join('');
+    el.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { const t = b.dataset.team; openTeams.has(t) ? openTeams.delete(t) : openTeams.add(t); drawBrains(); });
+    el.querySelectorAll('.bw select').forEach(s => s.onchange = async () => {
+      const row = s.closest('.bw'), { kind, key } = row.dataset, f = s.dataset.f;
+      const now = kind === '회사' ? B.회사기본값 : kind === '팀' ? B.팀기본값[key] || B.회사기본값 : resolve(key)[0];
+      let value = { ai: now.ai, 모델: now.모델 || '', 노력: now.노력 || '' };
+      if (f === '모델' && s.value === '*') { drawBrains(); return edit(kind, key); }
+      if (f === 'ai') value = s.value ? { ai: s.value, 모델: AIS[s.value][0] || '', 노력: '' } : null; else value[f] = s.value;
+      if (value && inName(value.모델)) value.노력 = '';
+      const say = $('aiteam-who-msg');
+      try {
+        const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind, key, value }) }), j = await r.json();
+        if (!r.ok) throw Error(j.error);
+        B = j.brain; tagAll(); say.textContent = `저장했어요: ${key || '회사 전체'} → ${value ? label(value) : '위 설정 따르기'}`;
+      } catch (e) { say.textContent = e instanceof TypeError ? OFF : e.message; }
+      drawBrains();
+    });
+  }
+  document.head.insertAdjacentHTML('beforeend', `<style>#aiteam-who .bw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;padding:4px 0;border-bottom:1px solid #eee}#aiteam-who .bn{overflow-wrap:anywhere}#aiteam-who .bn button{padding:1px 7px}#aiteam-who select{min-width:0}@media(max-width:480px){#aiteam-who .bw{grid-template-columns:1fr 1fr}}</style>`);
   async function openBrains() {
-    bx.style.display = 'flex'; bx.innerHTML = '<div><b>🧠 머리 바꾸기</b></div><div>깔린 AI와 로그인을 확인하는 중이에요…</div>';
+    bx.style.display = 'flex'; bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b></div><div>깔린 AI와 로그인을 확인하는 중이에요…</div>';
     const s = await window.aiteamBrains();
     const cmd = t => `<div style="display:flex;gap:6px"><code style="flex:1;min-width:0;overflow-wrap:anywhere;background:#f0f0f3;padding:6px;border-radius:6px">${esc(t)}</code><button class="gray" data-copy="${esc(t)}">복사</button></div>`;
-    bx.innerHTML = '<div><b>🧠 머리 바꾸기</b><br><small>회사 기록은 그대로 두고, 일하는 AI만 바꿔요. 한도가 차면 깔려 있는 다른 AI가 이어받아요.</small></div>' + (!s ? `<div>${esc(OFF)}</div>` : Object.entries(HOW).map(([a, h]) => {
+    bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b><br><small>회사 기록은 그대로 두고, 일하는 AI만 바꿔요. 한도가 차면 깔려 있는 다른 AI가 이어받아요.</small></div>' + (s ? '<div><b>누가 어떤 두뇌로 일할까요</b><br><small>직원에게 정한 것이 먼저, 그다음 팀, 그다음 회사 전체예요. ▸를 누르면 직원이 나와요. 노력이 높을수록 꼼꼼하지만 느리고 사용량을 더 써요.</small></div><div id="aiteam-who"></div><small id="aiteam-who-msg" role="status"></small><b>이 컴퓨터의 AI</b>' : '') + (!s ? `<div>${esc(OFF)}</div>` : Object.entries(HOW).map(([a, h]) => {
       const v = s.AI[a] || {}, now = s.기본.ai === a, step = s.윈도우 ? '시작 메뉴에서 PowerShell을 열고' : '터미널을 열고';
-      return `<div style="border:1px solid ${now ? '#2b5cff' : '#ddd'};border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px"><div><b>${esc(h.이름)}</b> <small>${esc(h.요금)} · ${!v.설치 ? '⚪ 아직 없음' : v.로그인 === false ? '🟡 로그인이 필요해요' : v.로그인 ? '🟢 쓸 수 있어요' : '🟢 설치됨(로그인은 확인 못 함)'}${now ? ' · 지금 회사 머리' : ''}</small></div>` +
+      return `<div style="border:1px solid ${now ? '#2b5cff' : '#ddd'};border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px"><div><b>${esc(h.이름)}</b> <small>${esc(h.요금)} · ${!v.설치 ? '⚪ 아직 없음' : v.로그인 === false ? '🟡 로그인이 필요해요' : v.로그인 ? '🟢 쓸 수 있어요' : '🟢 설치됨(로그인은 확인 못 함)'}${now ? ' · 회사 전체 두뇌' : ''}</small></div>` +
         (!v.설치 ? (s.윈도우 || h.맥 ? `<small>1. ${step} 붙여 넣기</small>${cmd(s.윈도우 ? h.윈도우 : h.맥)}` : '<small>1. 아래 공식 안내대로 설치하기</small>') + `<small>2. 창을 새로 열고 로그인하기</small>${cmd(h.로그인)}<small>3. 서버실행을 다시 더블클릭하기 · <a href="${h.문서}" target="_blank" rel="noopener">공식 설치 안내</a></small>`
-          : (v.로그인 === false ? `<small>${step} 로그인하기</small>${cmd(h.로그인)}` : '') + (now ? '' : `<button data-ai="${a}">이 머리로 일하기</button>`)) + '</div>';
-    }).join('')) + '<div><small>직원마다 다른 머리를 쓰려면 명령 창의 ⚙ 두뇌 기본값이나 직원 이름표를 누르세요.</small></div><div style="display:flex;gap:6px"><button id="aiteam-brains-re" style="flex:1">다시 확인</button><button id="aiteam-brains-x" class="gray" style="flex:1">닫기</button></div>';
+          : (v.로그인 === false ? `<small>${step} 로그인하기</small>${cmd(h.로그인)}` : '') + '') + '</div>';
+    }).join('')) + '<div style="display:flex;gap:6px"><button id="aiteam-brains-re" style="flex:1">다시 확인</button><button id="aiteam-brains-x" class="gray" style="flex:1">닫기</button></div>';
+    if (s) { B = s.설정 || B; HAVE = Object.keys(s.AI).filter(a => s.AI[a].설치); tagAll(); drawBrains(); }
     $('aiteam-brains-x').onclick = () => bx.style.display = 'none'; $('aiteam-brains-re').onclick = openBrains;
     bx.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch (e) { b.textContent = '직접 복사해 주세요'; } });
-    bx.querySelectorAll('[data-ai]').forEach(b => b.onclick = async () => {
-      try { const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind: '회사', value: { ai: b.dataset.ai, 모델: '', 노력: '' } }) }), j = await r.json(); if (!r.ok) throw Error(j.error); B = j.brain; tagAll(); drawDefaults(); openBrains(); } catch (e) { b.textContent = '바꾸지 못했어요. 도우미가 켜져 있는지 봐 주세요'; }
-    });
   }
   window.openBrains = openBrains; $('aiteam-brainbtn').onclick = openBrains;
 
   // 처음: 두뇌설정.js 를 읽어 이름표에 표시 (도우미가 꺼져 있어도 보인다)
   const sc = document.createElement('script');
   sc.src = '메모리/두뇌설정.js?t=' + Date.now();
-  sc.onload = () => { B = Object.assign({ 팀기본값: {}, 직원: {}, 역할규칙: [], 회사기본값: { ai: '자동', 모델: '', 노력: '' } }, window.BRAIN); tagAll(); drawDefaults(); };
+  sc.onload = () => { B = Object.assign({ 팀기본값: {}, 직원: {}, 역할규칙: [], 회사기본값: { ai: '자동', 모델: '', 노력: '' } }, window.BRAIN); tagAll(); };
   document.head.appendChild(sc);
 })();

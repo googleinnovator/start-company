@@ -23,7 +23,7 @@
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const btn = (text, fn, cls) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b; };
   const get = async p => { const r = await fetch(API + p, { cache: 'no-store' }), j = await r.json(); if (!r.ok) throw Error(j.error || ''); return j; };
-  const file = p => { // 회사 폴더 안 파일은 화면에서, 인터넷 주소는 새 창에서 연다
+  const file = p => { p = teamPath(p); // 회사 폴더 안 파일은 화면에서, 인터넷 주소는 새 창에서 연다
     const web = /^https:\/\//.test(p), a = el('a', (web ? '🔗 ' : '📄 ') + p);
     if (!web && /^[a-z][a-z\d+.-]*:|^[/\\]|\.\./i.test(p)) return el('span', p);
     a.href = web ? p : p.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/'); a.target = '_blank'; a.rel = 'noopener';
@@ -48,8 +48,8 @@
   }
 
   // ── ✍️ 결재함
-  const NAME = { 대기: '결재를 기다려요', 고치는중: '✏️ 고치는 중', 준비완료: '👍 보낼 준비 완료 (아직 안 보냄)', 보냄: '✅ 보냄', 내림: '⛔ 안 쓰기로 함', 못읽음: '⚠ 파일을 읽지 못했어요' };
-  let items = null, okMsg = '', busy = false, rejecting = null; // rejecting = {id, 말}: 이유를 쓰는 동안 다시 그려도 글이 남게
+  const NAME = { 대기: '결재를 기다려요', 고치는중: '✏️ 고치는 중', 준비완료: '👍 보낼 준비 완료 (아직 안 보냄)', 보냄: '✅ 보냄', 내림: '⛔ 안 쓰기로 함', 완료: '☑ 이미 완료한 일', 못읽음: '⚠ 파일을 읽지 못했어요' };
+  let items = null, okMsg = '', busy = false, rejecting = null; // rejecting = {id, 말, 할것: 반려|완료}: 이유나 메모를 쓰는 동안 다시 그려도 글이 남게
   async function loadOk(force) {
     let next; try { next = await get('approvals'); if (!Array.isArray(next)) next = null; } catch (e) { next = null; }
     const same = JSON.stringify(next) === JSON.stringify(items); items = next;
@@ -60,7 +60,7 @@
     if (busy) return; busy = true;
     try {
       const r = await fetch(API + 'approval', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: x.id, 판: x.판, 할것: what, 말: words || '' }) }), j = await r.json();
-      okMsg = r.ok ? { 승인: '👍 보낼 준비가 됐어요. 아직 보내지 않았어요. 복사해서 직접 보내 주세요.', 반려: `↩ ${x.직원 || '비서'}에게 돌려보냈어요. 이유는 다음 일에도 기억해요.`, 보냄: '✅ 보낸 것으로 적었어요.', 내림: '⛔ 안 쓰기로 적었어요.', 되돌리기: '↩ 결재 대기로 되돌렸어요.' }[what] : '⚠ ' + j.error;
+      okMsg = r.ok ? { 승인: '👍 보낼 준비가 됐어요. 아직 보내지 않았어요. 복사해서 직접 보내 주세요.', 반려: `↩ ${x.직원 || '비서'}에게 돌려보냈어요. 이유는 다음 일에도 기억해요.`, 보냄: '✅ 보낸 것으로 적었어요.', 내림: '⛔ 안 쓰기로 적었어요.', 완료: '☑ 이미 완료한 일로 끝냈어요. 메모는 업무일지에도 남겼어요.', 되돌리기: '↩ 결재 대기로 되돌렸어요.' }[what] : '⚠ ' + j.error;
       if (r.ok) rejecting = null;
     } catch (e) { okMsg = '⚠ ' + OFF; }
     busy = false; await loadOk(true);
@@ -87,20 +87,24 @@
     if (x.경고) c.append(el('p', '⚠ ' + x.경고, 'warn'));
     if (x.금액) c.append(el('p', '금액: ' + x.금액));
     if (x.반려 && x.상태 !== '보냄') c.append(el('p', '돌려보낸 이유: ' + x.반려));
-    if (x.상태 === '보냄' || x.상태 === '내림') { b.append(btn('되돌리기', () => act(x, '되돌리기'))); c.append(b); return c; }
+    if (x.완료메모) c.append(el('p', '메모: ' + x.완료메모));
+    if (['보냄', '내림', '완료'].includes(x.상태)) { b.append(btn('되돌리기', () => act(x, '되돌리기'))); c.append(b); return c; }
     c.append(el('pre', x.내용));
     if ((x.파일 || []).length) c.append(line('파일', x.파일));
     if ((x.근거 || []).length) c.append(line('확인한 원본', x.근거));
     c.append(checkBox(x.검수));
-    if (wait && rejecting?.id === x.id) {
-      const t = el('textarea'); t.placeholder = '왜 돌려보내는지 적어 주세요. 예: 금액에 부가세를 넣고, 인사말은 두 줄로 줄여 주세요.'; t.value = rejecting.말; t.oninput = () => rejecting.말 = t.value;
-      b.append(btn('↩ 이유와 함께 돌려보내기', () => { if (t.value.trim()) act(x, '반려', t.value.trim()); else t.focus(); }, 'main'), btn('취소', () => { rejecting = null; drawOk(); }));
+    const ask = 할것 => { rejecting = { id: x.id, 말: '', 할것 }; drawOk(); }, finish = () => btn('☑ 이미 완료', () => ask('완료'));
+    if (rejecting?.id === x.id && (wait || (x.상태 === '준비완료' && rejecting.할것 === '완료'))) {
+      const fin = rejecting.할것 === '완료', t = el('textarea'); t.placeholder = fin ? '어떻게 끝났는지 적어 주세요. 비워 두어도 돼요. 예: 어제 전화로 안내하고 끝냈어요.' : '왜 돌려보내는지 적어 주세요. 예: 금액에 부가세를 넣고, 인사말은 두 줄로 줄여 주세요.'; t.value = rejecting.말; t.oninput = () => rejecting.말 = t.value;
+      if (fin) b.append(btn('☑ 메모 남기고 완료', () => act(x, '완료', t.value.trim()), 'main'));
+      else b.append(btn('↩ 이유와 함께 돌려보내기', () => { if (t.value.trim()) act(x, '반려', t.value.trim()); else t.focus(); }, 'main'));
+      b.append(btn('취소', () => { rejecting = null; drawOk(); }));
       c.append(t, b); setTimeout(() => t.focus());
-    } else if (wait) b.append(btn('👍 승인', () => act(x, '승인'), 'main'), btn('↩ 돌려보내기', () => { rejecting = { id: x.id, 말: '' }; drawOk(); }), btn('⛔ 안 쓰기', () => act(x, '내림')));
+    } else if (wait) b.append(btn('👍 승인', () => act(x, '승인'), 'main'), btn('↩ 돌려보내기', () => ask('반려')), finish(), btn('⛔ 안 쓰기', () => act(x, '내림')));
     else if (x.상태 === '준비완료') {
       const mail = (x.받는사람 || '').match(/[\w.%+-]+@[\w.-]+\w/g);
       if (mail) b.append(btn('📋 주소', e => copy(e.currentTarget, mail.join(', '))));
-      b.append(btn('📋 제목', e => copy(e.currentTarget, x.제목)), btn('📋 내용', e => copy(e.currentTarget, x.내용)), btn('✅ 제가 보냈어요', () => act(x, '보냄'), 'main'), btn('되돌리기', () => act(x, '되돌리기')));
+      b.append(btn('📋 제목', e => copy(e.currentTarget, x.제목)), btn('📋 내용', e => copy(e.currentTarget, x.내용)), btn('✅ 제가 보냈어요', () => act(x, '보냄'), 'main'), finish(), btn('되돌리기', () => act(x, '되돌리기')));
     }
     c.append(b); return c;
   }
@@ -108,7 +112,7 @@
     const box = $('okBox'), top = box.scrollTop;
     head(box, '✍️ 결재함', '승인해도 바로 보내지 않아요. 보낼 준비만 해 두고, 보내기는 대표님이 직접 하세요.', okMsg);
     if (!items) return box.append(el('p', OFF));
-    const done = x => ['보냄', '내림'].includes(x.상태), order = ['대기', '못읽음', '준비완료', '고치는중'];
+    const done = x => ['보냄', '내림', '완료'].includes(x.상태), order = ['대기', '못읽음', '준비완료', '고치는중'];
     items.filter(x => !done(x)).sort((a, b) => order.indexOf(a.상태) - order.indexOf(b.상태)).forEach(x => box.append(card(x)));
     if (!items.some(x => !done(x))) box.append(el('p', '지금 결재할 것이 없어요. 명령으로 메일 초안이나 견적서를 시키면 여기로 올라와요.'));
     const old = items.filter(done);

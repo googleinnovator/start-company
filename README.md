@@ -7,7 +7,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 | 판 | 내려받기 | 달라진 점 |
 |---|---|---|
-| **1.1 (최신)** | [v1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 🧠 메모리(회사 위키), 스킬 16개(원본 + 한국어판, 한국어·영어로 부르기) |
+| **1.1 (최신)** | [v1.1.1.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.1.1.zip) | 화면 이름 index.html, 남은 일 체크·메모, AI별 할 수 있는 일, 🧠 메모리(회사 위키), 스킬 16개(원본 + 한국어판, 한국어·영어로 부르기) |
 | 1.0 | [v1.0.zip](https://github.com/googleinnovator/start-company/archive/refs/tags/v1.0.zip) | 처음 배포판 (퍼스널 브랜딩 인터뷰 포함) |
 
 맨 위 초록색 **Code → Download ZIP**을 누르면 언제나 최신판을 받아요. 판별 설명은 [Releases](https://github.com/googleinnovator/start-company/releases)에 있어요.
@@ -28,7 +28,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 
 **2. 저장소는 내 컴퓨터, 두뇌는 갈아 끼우기**
 - 🤝 여러 사람이 같이 쓰고, 무료 사용자도 쉽게 시작하면 좋겠다고 생각했어요.
-- 🆓 코덱스·클로드 코드는 유료라, 구글 안티그래비티 무료판에서 출발할 수 있게 했어요.
+- 🆓 돈을 내지 않아도 구글 안티그래비티나 챗GPT 코덱스(데스크톱 앱, 양이 적어요)로 출발할 수 있게 했어요. 클로드 코드는 유료예요.
 - 🧠 나중에 클로드·ChatGPT 유료를 쓰게 되면 **두뇌(AI)만 바꿔 끼우면** 돼요. 회사 폴더(기록)는 내 컴퓨터에 그대로 남아요.
 
 ## 🏢 이걸로 할 수 있는 것
@@ -49,7 +49,7 @@ Claude Code · ChatGPT Codex · 구글 안티그래비티에서 모두 쓸 수 �
 3. 쓰는 AI 앱에서 **이 폴더를 "프로젝트"로 만들고, 그 프로젝트에서 새 대화를 열어요.** 요즘 AI 앱은 폴더 하나 = 프로젝트 하나예요. (메뉴 이름은 앱 판에 따라 조금 다를 수 있어요. 2026년 12월 기준)
    - **구글 안티그래비티** (무료로 하려면 추천): [antigravity.google/download](https://antigravity.google/download)에서 **기본 앱**을 받아요(윈도우는 보통 x64, **IDE나 CLI는 받지 마세요**) → 앱 열고 구글 로그인 → 위쪽 **Workspace** 메뉴 → **Create a project** → 압축 푼 폴더 → New Conversation. 메시지 칸 위가 "This Computer · (내 폴더 이름) · Local Checkout"이면 OK. 모델은 Gemini Flash처럼 가벼운 것.
    - **Claude** (유료 Pro 이상): Claude 데스크톱 앱 → 위쪽 **Code** 탭(Chat 탭은 파일을 못 고쳐요) → 메시지 칸 아래 환경은 Local, 그 옆 폴더 버튼 → Open folder… → 압축 푼 폴더. 모델은 Sonnet. Cowork 탭을 쓴다면 메시지 칸에서 폴더 추가 → 편집 허용.
-   - **ChatGPT Codex** (Plus 이상 권장): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
+   - **ChatGPT Codex** (무료도 가능, 많이 쓰면 Plus 이상 권장. 무료는 차례로 열리는 중이라 메뉴가 아직 안 보일 수 있어요): ChatGPT 데스크톱 앱 → 왼쪽 Codex → 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 → 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음".
    - 파일 만들기·수정 권한을 물으면 허용해야 회사가 지어져요.
 4. **"회사 차리자"**라고 말해요. 질문마다 추천 답이 나와요. 모르면 "패스", 빨리 끝내려면 "이제 지어 줘".
 

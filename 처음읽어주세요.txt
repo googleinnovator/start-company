@@ -19,7 +19,7 @@ AI 직원 한 명에게 다 맡겨도 되지만, 업무별로 여러 팀을 두�
    (https://antigravity.google/download 에서 기본 앱, 윈도우는 보통 x64. IDE·CLI 말고요)
 ② Claude Code (클로드 코드)              — Claude 유료(Pro 이상) · 직원이 따로따로 일함
    (Claude 데스크톱 앱의 Cowork에서 이 폴더를 연결해도 돼요)
-③ ChatGPT Codex (챗지피티 코덱스)        — ChatGPT Plus 이상 권장 (무료에선 안 돌아가는 경우가 있어요)
+③ ChatGPT Codex (챗지피티 코덱스)        — ChatGPT 무료 계정도 데스크톱 앱에서 가능 (양이 적어요. 많이 쓰면 Plus 이상 권장)
 
 ⚠️ Claude나 ChatGPT의 "채팅 창"만으로는 이 폴더의 파일을 고칠 수 없어요. 위 셋 중 하나로 폴더를 열어 주세요.
    AI마다 할 수 있는 일·없는 일은 "AI별_할수있는일.md"에 정리돼 있어요.
@@ -52,7 +52,8 @@ AI 직원 한 명에게 다 맡겨도 되지만, 업무별로 여러 팀을 두�
       - 메시지 칸 아래에서 환경은 Local, 그 옆 폴더 버튼 → Open folder… → 압축 푼 폴더 고르기
       - 모델은 Sonnet. 파일 수정을 물으면 허용해요.
       - Cowork 탭을 쓴다면: 메시지 칸에서 폴더 추가 → 이 폴더 편집 허용
-   ③ ChatGPT Codex (Plus 이상 권장)
+   ③ ChatGPT Codex (무료도 가능 · 많이 쓰면 Plus 이상 권장)
+      - 무료는 차례로 열리는 중이라 Codex 메뉴가 아직 안 보일 수 있어요. 그땐 ①로 시작하세요.
       - ChatGPT 데스크톱 앱 → 왼쪽 Codex
       - 프로젝트 추가(+) 또는 폴더 열기 → 압축 푼 폴더 고르기 (폴더 이름이 프로젝트로 보이면 OK)
       - 그 프로젝트에서 New chat. 모델은 mini, 추론 수준 "낮음". 파일 만들기·수정 권한을 물으면 허용해요.

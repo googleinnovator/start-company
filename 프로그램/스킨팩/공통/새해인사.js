@@ -2,7 +2,7 @@
 // 버튼은 12/20~2/10에 보이고, 1/1~1/7에는 하루에 한 번 화면을 열 때 저절로 나온다.
 newYear=(()=>{
  const button=document.createElement('button'),sign=document.createElement('div'),LONG=10.5,span=Math.ceil((total-1)/3)*1.38+1.2; // span: 석 줄로 섰을 때 한 줄 너비
- button.id='new-year';button.textContent='🎊 새해 인사';button.title='직원 모두가 정면을 보고 새해 인사를 해요';
+ button.id='new-year';button.textContent='🎊 새해 인사';button.title='직원 모두가 정면을 보고 새해 인사를 합니다';
  sign.id='new-year-sign';sign.hidden=true;
  document.querySelector('header').append(button);document.querySelector('#view').append(sign);
  const show={active:false,t:0,tilt:.4};

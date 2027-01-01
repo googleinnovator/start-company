@@ -1,5 +1,5 @@
 #!/bin/bash
-# 맥용 (아직 실제 맥에서 시험하지 못했어요)
+# 맥용 (아직 실제 맥에서 시험하지 못했습니다)
 cd "$(dirname "$0")/.." || exit 1
 export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 python3 -c 'import sys;sys.exit(sys.version_info<(3,9))' 2>/dev/null || { open python_help.html; exit 1; }

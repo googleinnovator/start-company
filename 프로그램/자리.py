@@ -37,7 +37,7 @@ class _Read:
         while True:
             c = self.s[self.i:self.i + 1]
             if not c or (c == "\n" and q != "`"):
-                self.bad("따옴표가 닫히지 않았어요")
+                self.bad("따옴표가 닫히지 않았습니다")
             self.i += 1
             if c == q:
                 return "".join(out)
@@ -62,7 +62,7 @@ class _Read:
             while self.peek() == "+":  # "앞" + "뒤"
                 self.i += 1
                 if self.peek() not in ("'", '"', "`"):
-                    self.bad("글을 잇는 곳을 읽지 못했어요")
+                    self.bad("글을 잇는 곳을 읽지 못했습니다")
                 v += self.text()
             return v.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
         m = NUM.match(self.s, self.i)
@@ -74,7 +74,7 @@ class _Read:
         if m and m[0] in ("true", "false", "null", "undefined"):
             self.i = m.end()
             return {"true": True, "false": False}.get(m[0])
-        self.bad("읽지 못하는 값이 있어요")
+        self.bad("읽지 못하는 값이 있습니다")
 
     def box(self, c):
         self.i += 1
@@ -90,29 +90,29 @@ class _Read:
                 if c and c in "\"'":
                     k = self.text()
                 else:
-                    m = IDENT.match(self.s, self.i) or NUM.match(self.s, self.i) or self.bad("이름을 읽지 못했어요")
+                    m = IDENT.match(self.s, self.i) or NUM.match(self.s, self.i) or self.bad("이름을 읽지 못했습니다")
                     k, self.i = m[0], m.end()
                 if self.peek() != ":":
-                    self.bad(f"'{k}' 뒤에 : 가 없어요")
+                    self.bad(f"'{k}' 뒤에 : 가 없습니다")
                 self.i += 1
                 out[k] = self.value()
             c = self.peek()
             if c == ",":
                 self.i += 1
             elif c != end:
-                self.bad("쉼표가 빠졌거나 괄호가 닫히지 않았어요")
+                self.bad("쉼표가 빠졌거나 괄호가 닫히지 않았습니다")
 
 
 def js_text(s, name):
     m = re.search(r"(?m)^[ \t]*(?:window\.|const |let |var )" + re.escape(name) + r"\s*=\s*", s)
     if not m:
-        raise ValueError(f"{name} 이 없어요")
+        raise ValueError(f"{name} 이 없습니다")
     r = _Read(s, m.end())
     v = r.value()
     if r.peek() == ";":
         r.i += 1
     if r.peek():  # 목록이 끝난 뒤에 남은 글이 있으면 잘못 붙인 줄이다
-        r.bad("목록이 끝난 뒤에 다른 글이 있어요")
+        r.bad("목록이 끝난 뒤에 다른 글이 있습니다")
     return v
 
 

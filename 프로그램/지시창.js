@@ -37,12 +37,12 @@
     <button id="aiteam-chatbtn" title="그릴미처럼 여러 번 주고받는 대화">💬 대화</button>
     <div id="aiteam-box" class="aiteam-card">
       <div style="display:flex;align-items:center;gap:6px"><b>명령</b> <small style="flex:1">비서에게 · Enter 보내기 · Shift+Enter 줄바꿈</small><button id="aiteam-boxx" class="gray" style="padding:3px 8px">닫기</button></div>
-      <div id="aiteam-restart" style="display:none;padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐어요. <b>서버실행</b>을 다시 실행해 주세요.</div>
+      <div id="aiteam-restart" style="display:none;padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐습니다. <b>서버실행</b>을 다시 실행해 주십시오.</div>
       <textarea id="aiteam-text" placeholder="예: 이번 주 블로그 글 주제 세 개를 뽑아 줘"></textarea>
-      <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer" title="큰 일일 때 임시 전문가 2~3명을 동시에 불러 빨리 끝내고 바로 해산해요"><input type="checkbox" id="aiteam-crunch" style="width:auto"> 🔥 알바 고용 (크런치 모드)</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer" title="큰 일일 때 임시 전문가 2~3명을 동시에 불러 빨리 끝내고 바로 해산합니다"><input type="checkbox" id="aiteam-crunch" style="width:auto"> 🔥 알바 고용 (크런치 모드)</label>
       <div style="display:flex;gap:6px"><button id="aiteam-mic" title="계속 듣기 켜기/끄기 (크롬 음성 인식)">🎤 말하기</button><button id="aiteam-send" style="flex:1">보내기</button></div>
-      <div style="display:flex;gap:6px"><button id="aiteam-brainbtn" class="gray" style="flex:1" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 골라요">🧠 두뇌 바꾸기</button><button id="aiteam-featbtn" class="gray" style="flex:1" title="구글 시트·드라이브·문서·슬라이드 등 연결 기능을 켜고 꺼요">🔧 기능·권한</button></div>
-      <button id="aiteam-flowbtn" class="gray" title="카드와 화살표로 업무 흐름을 그려 순서·병렬 실행해요">🔀 업무흐름도</button>
+      <div style="display:flex;gap:6px"><button id="aiteam-brainbtn" class="gray" style="flex:1" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 고릅니다">🧠 두뇌 바꾸기</button><button id="aiteam-featbtn" class="gray" style="flex:1" title="구글 시트·드라이브·문서·슬라이드 등 연결 기능을 켜고 끕니다">🔧 기능·권한</button></div>
+      <button id="aiteam-flowbtn" class="gray" title="카드와 화살표로 업무 흐름을 그려 순서·병렬 실행합니다">🔀 업무흐름도</button>
       <div id="aiteam-log"></div>
     </div>
     <div id="aiteam-edit" class="aiteam-card"></div>`);
@@ -130,7 +130,7 @@
 
 
   // ── 지시 보내기·진행 보기
-  const OFF = '도우미가 꺼져 있어요. 회사 폴더의 서버실행을 더블클릭해 주세요.';
+  const OFF = '도우미가 꺼져 있습니다. 회사 폴더의 서버실행을 더블클릭해 주십시오.';
   let timer, stopBoxMic = () => {}, stopChatMic = () => {};
   function openBox(showOn) {
     const b = $('aiteam-box');
@@ -171,7 +171,7 @@
   // 🎤 크롬 음성 인식(계속 대기 모드): 한 번 켜면 끄기 전까지 계속 들으며 말한 내용을 칸에 채운다
   function setupMic(btnId, taId, onErr) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = $(btnId), ta = $(taId);
-    if (!SR) { btn.disabled = true; btn.title = '이 브라우저는 음성 인식이 안 돼요(크롬에서 열어 주세요)'; return () => {}; }
+    if (!SR) { btn.disabled = true; btn.title = '이 브라우저는 음성 인식이 안 됩니다(크롬에서 열어 주십시오)'; return () => {}; }
     let on = false, rec = null, interim = '', restartTimer = null;
     const resetBtn = () => { btn.textContent = '🎤 말하기'; btn.classList.remove('mic-on'); };
     const stop = () => {
@@ -199,8 +199,8 @@
       rec.onerror = e => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         const msg = e.error === 'not-allowed' || e.error === 'service-not-allowed'
-          ? '마이크가 막혀 있어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요.'
-          : '음성 인식이 멈췄어요 (' + e.error + ').';
+          ? '마이크가 막혀 있습니다. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주십시오.'
+          : '음성 인식이 멈췄습니다 (' + e.error + ').';
         stop(); onErr(msg);
       };
       rec.onend = () => {
@@ -238,7 +238,7 @@
       const mark = { 대기: '⏳ 대기', '하는 중': '🔄 하는 중', 끝: '✅ 끝', '일부 실패': '⚠ 일부 실패', '멈추는 중': '⏹ 멈추는 중', 멈춤: '⏹ 멈춤', 끊김: '🔌 도우미가 꺼져서 끊김' };
       const act = x => !x.id ? '' : ['대기', '하는 중'].includes(x.상태) ? ` <button class="gray ord" data-do="stop" data-id="${esc(x.id)}">⏹ 멈춤</button>` : ['멈춤', '끊김'].includes(x.상태) ? ` <button class="ord" data-do="resume" data-id="${esc(x.id)}">${x.한도 ? '▶ 이번만 넘겨서 이어하기' : '▶ 이어하기'}</button>` : '';
       const day = x => (x.크런치 ? '🔥 ' : '') + (x.스스로 ? '🌅 ' : '') + (x.날짜 && x.날짜 !== new Date().toLocaleDateString('sv') ? x.날짜.slice(5).replace('-', '/') + ' ' : '');
-      $('aiteam-log').innerHTML = (s.orders || []).slice().sort((a, b) => ((a.날짜 || '') + a.at).localeCompare((b.날짜 || '') + b.at)).reverse().map(x => `<div><small>${esc(day(x) + x.at)} · ${x.한도 ? '🔋 ' + esc(x.한도) + ' 오늘 한도를 다 써서 멈춤' : x.기다림 && x.상태 === '하는 중' ? '⏳ ' + esc(x.기다림) : mark[x.상태] || esc(x.상태)}${x.검수 ? ' · 🔍 ' + esc(x.검수) : ''}</small>${act(x)}\n${esc(x.text)}</div>`).join('<hr>') || '아직 보낸 명령이 없어요.';
+      $('aiteam-log').innerHTML = (s.orders || []).slice().sort((a, b) => ((a.날짜 || '') + a.at).localeCompare((b.날짜 || '') + b.at)).reverse().map(x => `<div><small>${esc(day(x) + x.at)} · ${x.한도 ? '🔋 ' + esc(x.한도) + ' 오늘 한도를 다 써서 멈춤' : x.기다림 && x.상태 === '하는 중' ? '⏳ ' + esc(x.기다림) : mark[x.상태] || esc(x.상태)}${x.검수 ? ' · 🔍 ' + esc(x.검수) : ''}</small>${act(x)}\n${esc(x.text)}</div>`).join('<hr>') || '아직 보낸 명령이 없습니다.';
       if (s.running) timer = setTimeout(poll, 3000);
     } catch (e) { show(OFF); }
   }
@@ -272,7 +272,7 @@
   async function drawMsgs() {
     clearTimeout(ctimer);
     const box = $('aiteam-msgs'); $('aiteam-say').placeholder = done() ? SEC() + '에게 말하기 · Enter 보내기 (예: 그릴미, 새 상품 계획)' : '여기에 답하기 · Enter 보내기 (모르면 패스)';
-    if (!cur) { box.innerHTML = `<small style="color:#888">${done() ? '새 대화를 시작해요. 첫 말에 "그릴미"를 넣으면 질문을 하나씩 받아요.' : '"회사 차리자"라고 말하면 현장 소장이 질문을 하나씩 해요. 차리던 중이면 "이어서 하자"라고 하세요.'}</small>`; return; }
+    if (!cur) { box.innerHTML = `<small style="color:#888">${done() ? '새 대화를 시작합니다. 첫 말에 "그릴미"를 넣으면 질문을 하나씩 받습니다.' : '"회사 차리자"라고 말하면 현장 소장이 질문을 하나씩 합니다. 차리던 중이면 "이어서 하자"라고 하십시오.'}</small>`; return; }
     try {
       const c = await (await fetch(API + 'chat?id=' + cur)).json();
       const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
@@ -367,7 +367,7 @@
     let ok = false;
     try { ok = (await fetch(location.origin + '/start-helper', { method: 'POST' })).ok; } catch (e) { }
     for (let i = 0; ok && i < 15 && !U; i++) { await new Promise(r => setTimeout(r, 2000)); await loadUsage(); }
-    box.innerHTML = U ? '<div>도우미가 켜졌어요.</div>' : '<div>자동으로 못 켰어요. ' + OFF + '</div>';
+    box.innerHTML = U ? '<div>도우미가 켜졌습니다.</div>' : '<div>자동으로 못 켰습니다. ' + OFF + '</div>';
     box.insertAdjacentHTML('beforeend', '<button id="aiteam-usage-close">닫기</button>');
     $('aiteam-usage-close').onclick = () => box.style.display = 'none';
     if (U) setTimeout(() => box.style.display = 'none', 1500);
@@ -385,7 +385,7 @@
     if (W === null) { workMon.innerHTML = '🖥 일하는 중<br><small>도우미 꺼짐<br>눌러서 켜기</small>'; return; }
     workMon.innerHTML = `🖥 일하는 중 (${W.length})` + (W.length
       ? W.map(w => `<div class="wm-row"><b>${esc(w.직원)}</b> <small>${esc(w.팀)}</small><br>${esc(workText(w))}</div>`).join('')
-      : '<br><small>지금 일하는 직원이 없어요</small>');
+      : '<br><small>지금 일하는 직원이 없습니다</small>');
   }
   async function loadWork() {
     try { const s = await (await fetch(API)).json(); W = s.working || []; workOrders = s.orders || []; if (String(HAVE) !== String(s.설치)) { HAVE = s.설치; drawMon(); } } catch (e) { W = null; }
@@ -430,7 +430,7 @@
     return `<div class="bw" data-kind="${kind}" data-key="${esc(key)}" style="padding-left:${depth * 14}px"><span class="bn">${name}</span>
       <select data-f="ai" aria-label="AI">${kind === '회사' ? '' : opt('', '↑ ' + (own ? '위 설정 따르기' : why ? `${why} (${SHORT[b.ai] || b.ai})` : '직원 역할대로'), !own)}${Object.keys(AIS).map(a => opt(a, SHORT[a] + (HAVE && !HAVE.includes(a) ? ' (아직 없음)' : ''), own && a === b.ai)).join('')}</select>
       <select data-f="모델" aria-label="모델">${mixed}${models.map(m => opt(m, m || '기본 모델', !mixed && m === (b.모델 || ''))).join('')}${opt('*', '직접 적기…')}</select>
-      <select data-f="노력" aria-label="노력 정도" ${inName(b.모델) ? 'disabled title="모델 이름에 노력 정도가 들어 있어요"' : ''}>${mixed}${eff.map(e => opt(e, '노력 ' + (e ? WORD[e] || e : '기본'), !mixed && e === (b.노력 || ''))).join('')}</select></div>`;
+      <select data-f="노력" aria-label="노력 정도" ${inName(b.모델) ? 'disabled title="모델 이름에 노력 정도가 들어 있습니다"' : ''}>${mixed}${eff.map(e => opt(e, '노력 ' + (e ? WORD[e] || e : '기본'), !mixed && e === (b.노력 || ''))).join('')}</select></div>`;
   }
   function drawBrains() {
     const el = $('aiteam-who'); if (!el || !B) return;
@@ -451,49 +451,49 @@
       try {
         const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind, key, value }) }), j = await r.json();
         if (!r.ok) throw Error(j.error);
-        B = j.brain; tagAll(); say.textContent = `저장했어요: ${key || '회사 전체'} → ${value ? label(value) : '위 설정 따르기'}`;
+        B = j.brain; tagAll(); say.textContent = `저장했습니다: ${key || '회사 전체'} → ${value ? label(value) : '위 설정 따르기'}`;
       } catch (e) { say.textContent = e instanceof TypeError ? OFF : e.message; }
       drawBrains();
     });
   }
   document.head.insertAdjacentHTML('beforeend', `<style>#aiteam-who .bw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;padding:4px 0;border-bottom:1px solid #eee}#aiteam-who .bn{overflow-wrap:anywhere}#aiteam-who .bn button{padding:1px 7px}#aiteam-who select{min-width:0}@media(max-width:480px){#aiteam-who .bw{grid-template-columns:1fr 1fr}}</style>`);
   async function openBrains() {
-    bx.style.display = 'flex'; bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b></div><div>깔린 AI와 로그인을 확인하는 중이에요…</div>';
+    bx.style.display = 'flex'; bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b></div><div>깔린 AI와 로그인을 확인하는 중입니다…</div>';
     const s = await window.aiteamBrains();
     const cmd = t => `<div style="display:flex;gap:6px"><code style="flex:1;min-width:0;overflow-wrap:anywhere;background:#f0f0f3;padding:6px;border-radius:6px">${esc(t)}</code><button class="gray" data-copy="${esc(t)}">복사</button></div>`;
-    bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b><br><small>회사 기록은 그대로 두고, 일하는 AI만 바꿔요. 한도가 차면 깔려 있는 다른 AI가 이어받아요.</small></div>' + (s ? '<div><b>누가 어떤 두뇌로 일할까요</b><br><small>직원에게 정한 것이 먼저, 그다음 팀, 그다음 회사 전체예요. ▸를 누르면 직원이 나와요. 노력이 높을수록 꼼꼼하지만 느리고 사용량을 더 써요.</small></div><div id="aiteam-who"></div><small id="aiteam-who-msg" role="status"></small><b>이 컴퓨터의 AI</b>' : '') + (!s ? `<div>${esc(OFF)}</div>` : Object.entries(HOW).map(([a, h]) => {
+    bx.innerHTML = '<div><b>🧠 두뇌 바꾸기</b><br><small>회사 기록은 그대로 두고, 일하는 AI만 바꿉니다. 한도가 차면 깔려 있는 다른 AI가 이어받습니다.</small></div>' + (s ? '<div><b>누가 어떤 두뇌로 일할지 정합니다</b><br><small>직원에게 정한 것이 먼저, 그다음 팀, 그다음 회사 전체입니다. ▸를 누르면 직원이 나옵니다. 노력이 높을수록 꼼꼼하지만 느리고 사용량을 더 씁니다.</small></div><div id="aiteam-who"></div><small id="aiteam-who-msg" role="status"></small><b>이 컴퓨터의 AI</b>' : '') + (!s ? `<div>${esc(OFF)}</div>` : Object.entries(HOW).map(([a, h]) => {
       const v = s.AI[a] || {}, now = s.기본.ai === a, step = s.윈도우 ? '시작 메뉴에서 PowerShell을 열고' : '터미널을 열고';
-      return `<div style="border:1px solid ${now ? '#2b5cff' : '#ddd'};border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px"><div><b>${esc(h.이름)}</b> <small>${esc(h.요금)} · ${!v.설치 ? '⚪ 아직 없음' : v.로그인 === false ? '🟡 로그인이 필요해요' : v.로그인 ? '🟢 쓸 수 있어요' : '🟢 설치됨(로그인은 확인 못 함)'}${now ? ' · 회사 전체 두뇌' : ''}</small></div>` +
+      return `<div style="border:1px solid ${now ? '#2b5cff' : '#ddd'};border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px"><div><b>${esc(h.이름)}</b> <small>${esc(h.요금)} · ${!v.설치 ? '⚪ 아직 없음' : v.로그인 === false ? '🟡 로그인이 필요합니다' : v.로그인 ? '🟢 쓸 수 있습니다' : '🟢 설치됨(로그인은 확인 못 함)'}${now ? ' · 회사 전체 두뇌' : ''}</small></div>` +
         (!v.설치 ? (s.윈도우 || h.맥 ? `<small>1. ${step} 붙여 넣기</small>${cmd(s.윈도우 ? h.윈도우 : h.맥)}` : '<small>1. 아래 공식 안내대로 설치하기</small>') + `<small>2. 창을 새로 열고 로그인하기</small>${cmd(h.로그인)}<small>3. 서버실행을 다시 더블클릭하기 · <a href="${h.문서}" target="_blank" rel="noopener">공식 설치 안내</a></small>`
           : (v.로그인 === false ? `<small>${step} 로그인하기</small>${cmd(h.로그인)}` : '') + '') + '</div>';
     }).join('')) + '<div style="display:flex;gap:6px"><button id="aiteam-brains-re" style="flex:1">다시 확인</button><button id="aiteam-brains-x" class="gray" style="flex:1">닫기</button></div>';
     if (s) { B = s.설정 || B; HAVE = Object.keys(s.AI).filter(a => s.AI[a].설치); tagAll(); drawBrains(); }
     $('aiteam-brains-x').onclick = () => bx.style.display = 'none'; $('aiteam-brains-re').onclick = openBrains;
-    bx.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch (e) { b.textContent = '직접 복사해 주세요'; } });
+    bx.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했습니다'; } catch (e) { b.textContent = '직접 복사해 주십시오'; } });
   }
   window.openBrains = openBrains; $('aiteam-brainbtn').onclick = openBrains;
 
   // ── 🔧 기능·권한 설정: 홈페이지에서 구글 시트·드라이브·문서·슬라이드 등 기능을 바로 켜고 끈다
   const FEAT_INFO = [
-    ['구글시트', '📊 구글 시트 읽기·쓰기', '클로드·제미나이 직원이 시트를 읽고 행 추가·수정·수식을 입력해요(일괄 삭제는 차단).'],
-    ['구글드라이브', '📁 구글 드라이브 읽기·쓰기', '파일 검색·읽기·새 파일 생성·수정을 허용해요(휴지통 삭제·공유 변경은 차단).'],
-    ['구글문서', '📄 구글 문서 읽기·쓰기', '구글 문서(Docs)를 읽고 내용을 고칠 수 있어요.'],
-    ['구글슬라이드', '🎞️ 구글 슬라이드 읽기·쓰기', '구글 슬라이드(Slides)를 읽고 편집할 수 있어요.'],
-    ['제미나이_구글CLI', '✨ 제미나이(agy) 구글 CLI 허용', '제미나이 직원이 gsheets·gdrive·gdocs·gslides 명령을 배경 모드에서 직접 써요.'],
-    ['챗GPT_구글자동위임', '🔁 챗GPT 구글 쓰기 자동 위임', '읽기 전용인 챗GPT에게 구글 시트·드라이브 쓰기를 시키면 클로드가 대신 처리해요.'],
-    ['카카오조회', '🗺️ 카카오 PlayMCP 조회', '지도·기차·조달·유튜브 등 조회 도구를 허용해요(카톡 발송은 차단).'],
+    ['구글시트', '📊 구글 시트 읽기·쓰기', '클로드·제미나이 직원이 시트를 읽고 행 추가·수정·수식을 입력합니다(일괄 삭제는 차단).'],
+    ['구글드라이브', '📁 구글 드라이브 읽기·쓰기', '파일 검색·읽기·새 파일 생성·수정을 허용합니다(휴지통 삭제·공유 변경은 차단).'],
+    ['구글문서', '📄 구글 문서 읽기·쓰기', '구글 문서(Docs)를 읽고 내용을 고칠 수 있습니다.'],
+    ['구글슬라이드', '🎞️ 구글 슬라이드 읽기·쓰기', '구글 슬라이드(Slides)를 읽고 편집할 수 있습니다.'],
+    ['제미나이_구글CLI', '✨ 제미나이(agy) 구글 CLI 허용', '제미나이 직원이 gsheets·gdrive·gdocs·gslides 명령을 배경 모드에서 직접 씁니다.'],
+    ['챗GPT_구글자동위임', '🔁 챗GPT 구글 쓰기 자동 위임', '읽기 전용인 챗GPT에게 구글 시트·드라이브 쓰기를 시키면 클로드가 대신 처리합니다.'],
+    ['카카오조회', '🗺️ 카카오 PlayMCP 조회', '지도·기차·조달·유튜브 등 조회 도구를 허용합니다(카톡 발송은 차단).'],
   ];
   document.body.insertAdjacentHTML('beforeend', '<div id="aiteam-feats" class="aiteam-card" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));box-sizing:border-box;z-index:10002"></div>');
   const fx = $('aiteam-feats');
   ['keydown', 'keyup', 'keypress'].forEach(t => fx.addEventListener(t, e => e.stopPropagation()));
   async function openFeats() {
     fx.style.display = 'flex';
-    fx.innerHTML = '<div><b>🔧 기능·권한 설정</b></div><div>설정을 불러오는 중이에요…</div>';
+    fx.innerHTML = '<div><b>🔧 기능·권한 설정</b></div><div>설정을 불러오는 중입니다…</div>';
     try {
       const s = await (await fetch(API)).json();
       const f = s.features || {};
-      const restartNote = s.needRestart ? '<div style="padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐어요. <b>서버실행</b>을 다시 실행해 주세요.</div>' : '';
-      fx.innerHTML = `<div><b>🔧 기능·권한 설정</b><br><small>켜고 끄면 서버 재시작 없이 다음 명령부터 바로 적용돼요. 메일 발송·파일 삭제·공유 변경은 늘 차단돼요.</small></div>${restartNote}` +
+      const restartNote = s.needRestart ? '<div style="padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐습니다. <b>서버실행</b>을 다시 실행해 주십시오.</div>' : '';
+      fx.innerHTML = `<div><b>🔧 기능·권한 설정</b><br><small>켜고 끄면 서버 재시작 없이 다음 명령부터 바로 적용됩니다. 메일 발송·파일 삭제·공유 변경은 늘 차단됩니다.</small></div>${restartNote}` +
         FEAT_INFO.map(([k, title, desc]) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eee;cursor:pointer"><input type="checkbox" data-feat="${k}" style="width:auto;margin-top:3px" ${f[k] !== false ? 'checked' : ''}><span><b>${title}</b><br><small>${desc}</small></span></label>`).join('') +
         '<small id="aiteam-feat-msg" role="status"></small><button id="aiteam-feats-x" class="gray">닫기</button>';
       $('aiteam-feats-x').onclick = () => fx.style.display = 'none';
@@ -504,7 +504,7 @@
           const j = await r.json();
           if (!r.ok) throw Error(j.error);
           B = j.brain || B;
-          msg.textContent = `✅ 저장했어요: ${cb.dataset.feat} → ${cb.checked ? '켬' : '끔'} (바로 적용돼요)`;
+          msg.textContent = `✅ 저장했습니다: ${cb.dataset.feat} → ${cb.checked ? '켬' : '끔'} (바로 적용됩니다)`;
         } catch (e) { cb.checked = !cb.checked; msg.textContent = e instanceof TypeError ? OFF : '⚠ ' + e.message; }
       });
     } catch (e) {

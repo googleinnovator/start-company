@@ -68,7 +68,7 @@ const staffStatus=(()=>{
   const support=dayCycle.support?.get(p.name);
   const status=support|| (dayCycle.all&&!job?'전원 출근':called?'호출 대기':p.action|| (job?'작업 중':!jobs?'상태 미확인':p.atDesk?'대기 중':'휴식 중'));
   const caption=p.name+' · '+status+'';
-  const message=support?(support==='브리핑 지원'?'팀 기록을 확인할 수 있도록 대기 중이에요.':'담당 업무가 시작되면 여기에 표시됩니다.'):dayCycle.all&&!job&&!suggestion?'출근했습니다. 업무 배정을 기다리고 있어요.':called?'대표님, 부르셨나요? 출근 브리핑을 확인해 주세요.':job?job.task||'업무 진행 중':suggestion?suggestion[1]+' · '+suggestion[2]:!jobs?'도우미 연결을 확인해 주세요.':p.atDesk?'지금은 배정된 일이 없어요.':'잠시 라운지에 다녀올게요.';
+  const message=support?(support==='브리핑 지원'?'팀 기록을 확인할 수 있도록 대기 중입니다.':'담당 업무가 시작되면 여기에 표시됩니다.'):dayCycle.all&&!job&&!suggestion?'출근했습니다. 업무 배정을 기다리고 있습니다.':called?'대표님, 부르셨습니까? 출근 브리핑을 확인해 주십시오.':job?job.task||'업무 진행 중':suggestion?suggestion[1]+' · '+suggestion[2]:!jobs?'도우미 연결을 확인해 주십시오.':p.atDesk?'지금은 배정된 일이 없습니다.':'잠시 라운지에 다녀올게요.';
   const actionable=parent!==window&&!job&&!called&&!support&&suggestion&&['해 보고 싶은 일','대표 제안'].includes(suggestion[1]);
   const changed=head.textContent!==caption||line.textContent!==message||!!draft!==!!actionable;
   if(changed){

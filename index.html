@@ -65,6 +65,16 @@
   .hello code { background:#2a2218; color:#ffd36e; padding:0 .5em; border-radius:3px; }
   .hello small { color:#6a5a40; }
   .hello .go { display:block; width:100%; margin:.8cqw 0; padding:.6em; font:inherit; font-size:1.15em; font-weight:bold; background:#2b5cff; color:#fff; border:0; border-radius:8px; cursor:pointer; }
+  .hello .start { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:.8cqw 0; }
+  .hello .start button { font:inherit; font-size:.84em; line-height:1.35; text-align:left; padding:8px; background:#fff; color:#4a3a22; border:2px solid #b9a57a; border-radius:8px; cursor:pointer; }
+  .hello .start b { display:block; font-size:1.15em; color:#2a2218; }
+  .hello [aria-pressed=true] { border-color:#2b5cff !important; background:#e3eaff !important; }
+  .hello .slots { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; background:#cbb98f; padding:6px; border-radius:8px; }
+  .hello .slots button { grid-column:span 2; font:inherit; font-size:.8em; padding:7px 2px; background:#fff; color:#2a2218; border:2px solid #b9a57a; border-radius:5px; cursor:pointer; }
+  .hello .slots span { grid-column:1/-1; text-align:center; font-size:.72em; color:#4a3a22; }
+  .hello .slots i { font:600 .62em/1.2 system-ui; background:#ff9f6b; border-radius:5px; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; }
+  .hello .slots i.g { background:#9fcf9a; }
+  @media (max-width:600px) { .hello .start { grid-template-columns:1fr; } }
   .hello summary { cursor:pointer; margin:.6cqw 0; font-weight:bold; }
   body.building header .ico, body.building #aiteam-btn, body.building #filesBtn, body.building #briefBtn { display:none !important; }
   .office-pane > .panel { margin:0 0 8px; }
@@ -113,15 +123,15 @@
   <select id="floorSel" class="navsel" title="팀 고르기" aria-label="층이나 팀 고르기" style="display:none"></select>
   <span id="floorBtns"></span>
   <select id="teamSel" class="navsel" title="팀 고르기" aria-label="팀 고르기" style="display:none"></select>
-  <span id="teamBtns" title="팀 이름을 누르면 그 팀으로 바로 가요"></span>
+  <span id="teamBtns" title="팀 이름을 누르면 그 팀으로 바로 이동합니다"></span>
   <span class="fsize" title="글자 크기"><button id="fsDown" aria-label="글자 작게">가−</button><span id="fsNow"></span><button id="fsUp" aria-label="글자 크게">가+</button></span>
-  <button id="followBtn" class="on" title="새 대화가 생기면 그 팀으로 따라가요">👀 따라가기</button>
-  <button id="okBtn" title="AI가 쓴 메일 초안과 견적서를 보고 승인하거나 돌려보내요">✍️ 결재함 <b id="okN">0</b></button>
-  <button id="todoBtn" title="대표님이 ⭐로 골라 다시 챙기는 일만 보여요">⭐ 중요한 일 <b id="todoN">0</b></button>
-  <button id="rtBtn" title="늘 하는 일이 정말 됐는지 결과로 확인해요">⏰ 정기 업무 <b id="rtN">0</b></button>
-  <button id="lmBtn" title="팀마다 오늘 AI를 얼마나 썼는지 보고 하루 한도를 정해요. 숫자는 한도에 가까운 팀 수예요">🔋 팀별 한도 <b id="lmN">0</b></button>
-  <button id="moBtn" title="달마다 한 일을 모아 보고, 못 끝낸 일을 챙겨요. 숫자는 마감이 지났는데 남은 일이에요">📅 월간 기록 <b id="moN">0</b></button>
-  <button id="filesBtn" style="display:none" title="모든 팀의 작업 폴더를 한눈에 봐요">🗂️ 작업 폴더 <b id="filesN">0</b></button>
+  <button id="followBtn" class="on" title="새 대화가 생기면 그 팀으로 따라갑니다">👀 따라가기</button>
+  <button id="okBtn" title="AI가 쓴 메일 초안과 견적서를 보고 승인하거나 돌려보냅니다">✍️ 결재함 <b id="okN">0</b></button>
+  <button id="todoBtn" title="대표님이 ⭐로 골라 다시 챙기는 일만 보입니다">⭐ 중요한 일 <b id="todoN">0</b></button>
+  <button id="rtBtn" title="늘 하는 일이 정말 됐는지 결과로 확인합니다">⏰ 정기 업무 <b id="rtN">0</b></button>
+  <button id="lmBtn" title="팀마다 오늘 AI를 얼마나 썼는지 보고 하루 한도를 정합니다. 숫자는 한도에 가까운 팀 수입니다">🔋 팀별 한도 <b id="lmN">0</b></button>
+  <button id="moBtn" title="달마다 한 일을 모아 보고, 못 끝낸 일을 챙깁니다. 숫자는 마감이 지났는데 남은 일입니다">📅 월간 기록 <b id="moN">0</b></button>
+  <button id="filesBtn" style="display:none" title="모든 팀의 작업 폴더를 한눈에 봅니다">🗂️ 작업 폴더 <b id="filesN">0</b></button>
   <button id="charBtn" title="캐릭터 모양 바꾸기">🎨 캐릭터</button>
   <button id="briefBtn" style="display:none" title="비서가 각 팀 업무일지를 보고 정리한 출근 브리핑">☀️ 출근 브리핑</button>
   <span class="live" id="live">⚪ 준비 중</span>
@@ -140,8 +150,14 @@
       <div class="tip" id="tip"></div>
       <div class="hello" id="hello">
         <div class="card">
-          <h2>🏗️ 아직 빈 땅이에요</h2>
-          여기에 내 일을 맡아 줄 AI 회사를 지어요. 질문에 답하면 방과 직원이 하나씩 생겨요.
+          <h2>🏗️ 아직 빈 땅입니다</h2>
+          여기에 내 일을 맡아 줄 AI 회사를 짓습니다. 질문에 답하면 방과 직원이 하나씩 생깁니다.
+          <div class="start" id="helloStart" role="group" aria-label="시작 화면 고르기">
+            <button type="button" data-s="건물"><b>🏢 건물</b>팀을 나눠 팀마다 한 층씩 짓습니다</button>
+            <button type="button" data-s="평면도"><b>📋 평면도</b>한 층 사무실에서 직원 여러 명과 바로 일합니다. 가장 가볍습니다</button>
+            <button type="button" data-s="3D"><b>🧱 3D</b>빈 건물에서 칸 하나를 빌려 시작합니다</button>
+          </div>
+          <div id="helloSlots" hidden><small>들어갈 칸을 고르십시오. 사람이 늘면 옆 칸을 더 빌립니다.</small><div class="slots"></div></div>
           <button class="go" id="helloGo" type="button">💬 여기서 회사 차리기</button>
           <div id="helloBrain"></div>
           <details><summary>AI 앱에서 차리기 (서버 없이)</summary>
@@ -151,13 +167,13 @@
             <tr><td><b>Claude Code</b> (클로드 코드)</td><td>유료(Pro 이상) · 질문 19개</td></tr>
           </table>
           <ol>
-            <li>쓰는 AI 앱에서 <b>이 폴더를 열어요.</b> <small id="helloPath"></small></li>
-            <li>아무 말이나 걸어요. 예) <code>회사 차리자</code></li>
+            <li>쓰는 AI 앱에서 <b>이 폴더를 엽니다.</b> <small id="helloPath"></small></li>
+            <li>아무 말이나 입력합니다. 예) <code>회사 차리자</code></li>
           </ol>
-          현장 소장이 질문을 하나씩 하면, 답할 때마다 이 화면이 바뀌어요.
+          현장 소장이 질문을 하나씩 하면, 답할 때마다 이 화면이 바뀝니다.
           </details>
-          <div class="warn">⚠️ 무료로도 할 수 있지만 사용량 제한에 걸릴 수 있어요. 처음 테스트할 때는 <b>가벼운 모델</b>(예: Gemini Flash, GPT mini, Claude Sonnet)과 <b>낮은 사용량(생각 수준) 설정</b>을 골라 주세요.</div>
-          <small>이 화면은 열어 둔 채로 두세요. 인터뷰가 시작되면 이 안내판은 저절로 사라져요.</small>
+          <div class="warn">⚠️ 무료로도 할 수 있지만 사용량 제한에 걸릴 수 있습니다. 처음 테스트할 때는 <b>가벼운 모델</b>(예: Gemini Flash, GPT mini, Claude Sonnet)과 <b>낮은 사용량(생각 수준) 설정</b>을 골라 주십시오.</div>
+          <small>이 화면은 열어 둔 채로 두십시오. 인터뷰가 시작되면 이 안내판은 저절로 사라집니다.</small>
           <div class="credit">이 자료는 에듀벤처 주식회사 김정준 코치(대표)가 배포합니다<br>홈페이지 <a href="https://www.edv.kr" target="_blank" style="color:inherit">www.edv.kr</a> · 전화 070-7561-2661</div>
         </div>
       </div>
@@ -180,7 +196,7 @@
 <footer>이 자료는 에듀벤처 주식회사 김정준 코치(대표)가 배포합니다 <br>홈페이지 <a href="https://www.edv.kr" target="_blank" style="color:inherit">www.edv.kr</a> · 전화 070-7561-2661</footer>
 <div class="show-bg" id="showBg">
   <div class="show">
-    <div class="show-head"><span class="t" id="showTitle">📺 띄워 드릴게요</span><a id="showNew" target="_blank">새 탭에서 열기 ↗</a><button id="showClose">닫기 ✕</button></div>
+    <div class="show-head"><span class="t" id="showTitle">📺 띄워 드리겠습니다</span><a id="showNew" target="_blank">새 탭에서 열기 ↗</a><button id="showClose">닫기 ✕</button></div>
     <div class="show-tabs" id="showTabs"></div>
     <iframe id="showFrame" title="결과 보기"></iframe>
   </div>
@@ -208,12 +224,23 @@ let C = window.COMPANY || {}, CJSON = JSON.stringify(C), settingsOk = !!window.C
 let floors = [], P = {}, teamFloor = {}, bossF = -1, guestRoom = null;
 const roomAt = fi => floors[fi] || (guestRoom && guestRoom.i === fi ? guestRoom : null);
 // 3D 블록·2D 평면도는 한 층에 모든 방이 있다. 그때는 층 대신 방(팀)마다 한 칸으로 센다. 2D 도트만 층 건물이다
-let oneFloor = true; try { oneFloor = localStorage.getItem('edv.office.skin.v3') !== '1'; } catch (e) {}
+// 시작 화면(건물·평면도·3D)은 처음에 고른다. 이 브라우저에서 바꾼 것이 먼저, 그다음 회사설정.js 의 시작화면
+const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const startScreen = () => C.시작화면 || C.단계 !== '완공' && keep('edv.office.start') || ''; // 같은 주소로 여는 다른 회사에는 영향을 주지 않는다
+window.officeSkin = () => { const s = keep('edv.office.skin.v3'); return ['1', '2', '3'].includes(s) ? s : { 건물: '1', 평면도: '2', '3D': '3' }[startScreen()] || '3'; };
+// 배치: 'one' = 사무실 하나에 모두, 'split' = 건물은 팀마다 한 층, 평면도·3D는 팀마다 방 하나
+window.officeLayout = (building, v) => {
+  const k = (building ? 'edv.office.floors:' : 'edv.office.rooms:') + C.이름; if (v) keep(k, v);
+  const s = keep(k); if (s === 'one' || s === 'split') return s;
+  return ['평면도', '3D'].includes(startScreen()) || building && (C.규모 || '').includes('작은') ? 'one' : 'split';
+};
+let oneFloor = officeSkin() !== '1';
+const oneOffice = () => officeLayout(!oneFloor) === 'one';
 const flat = () => oneFloor && !notStarted();
 const roomNamed = nm => floors.findIndex(f => f.boss ? /대표|비서/.test(nm || '') : f.teams.some(t => t.이름 === nm));
 function floorCount() {
   const n = (C.팀 || []).length, s = C.규모 || '';
-  if (s.includes('작은')) return 1;
+  if (oneOffice()) return n || isDone() ? 1 : 0;
   if (s.startsWith('2')) return 2;
   if (s.startsWith('3')) return 3;
   // 팀에 `층`(1부터)이 있으면 그 층에 둔다. 대표실은 맨 위층.
@@ -226,17 +253,18 @@ function buildModel() {
   const teams = (C.팀 || []).filter(t => t && t.이름);
   const n = floorCount();
   floors = Array.from({ length: n }, (_, i) => ({ i, num: (i + 1) + 'F', teams: [], boss: false }));
-  if (flat()) floors = [...teams.map((t, i) => ({ i, num: '', teams: [t], boss: false })), { i: teams.length, num: '', teams: [], boss: true }];
+  if (flat() && oneOffice()) floors = [{ i: 0, num: '', teams: teams.slice(), boss: true }];
+  else if (flat()) floors = [...teams.map((t, i) => ({ i, num: '', teams: [t], boss: false })), { i: teams.length, num: '', teams: [], boss: true }];
   else if (n === 1) { floors[0].boss = true; floors[0].teams = teams.slice(); }
   else if (n > 1) {
     floors[n - 1].boss = true; const m = n - 1;
     teams.forEach((t, i) => { const w = +t.층; floors[w >= 1 && w <= m ? w - 1 : (teams.length <= m ? i : Math.floor(i * m / teams.length))].teams.push(t); });
   }
   floors.forEach(f => {
-    f.name = n === 1 && !flat() ? '사무실' : f.boss ? '대표실' + (secName() ? '·비서실' : '') : f.teams.length ? f.teams.map(t => t.이름).join('·') : '빈 층';
+    f.name = floors.length === 1 && oneOffice() ? '사무실' : f.boss ? '대표실' + (secName() ? '·비서실' : '') : f.teams.length ? f.teams.map(t => t.이름).join('·') : '빈 층';
     f.color = f.boss && floors.length > 1 ? '#b9a2ff' : (f.teams[0] && f.teams[0].색) || (n === 1 ? '#ffd36e' : '#8a8ca0');
     f.empty = !f.boss && !f.teams.length;
-    f.desc = f.boss && floors.length > 1 ? `${C.대표 || '대표님'}` + (secName() ? `과 비서 ${secName()}` : '') + '의 방' : f.teams.map(t => `${t.이름}: ${t.하는일 || ''} (${(t.직원 || []).map(e => e.이름).join(', ')})`).join(' / ') || '새 팀이 들어올 자리예요';
+    f.desc = f.boss && floors.length > 1 ? `${C.대표 || '대표님'}` + (secName() ? `과 비서 ${secName()}` : '') + '의 방' : f.teams.map(t => `${t.이름}: ${t.하는일 || ''} (${(t.직원 || []).map(e => e.이름).join(', ')})`).join(' / ') || '새 팀이 들어올 자리입니다';
   });
   bossF = floors.findIndex(f => f.boss);
   teamFloor = {};
@@ -255,7 +283,9 @@ function buildModel() {
   teams.forEach(t => (t.직원 || []).forEach(e => add(e.이름, { label: e.이름 + (e.팀장 ? '(팀장)' : ''), lead: !!e.팀장, team: t.이름, floor: teamFloor[t.이름] ?? -1, 성격: e.성격, 옷: e.옷, 머리: e.머리 })));
   // 손님: 브랜딩 전문가. 초대면 엘리베이터로 오는 손님, 방문이면 옆 건물 연구소에 있다.
   guestRoom = null;
-  const B = C.브랜딩, ex = B && B.전문가 && B.전문가.이름;
+  // 입점한 외부 전문가는 건물 화면에서 옆 건물 연구소로 보인다 (평면도·3D는 스킨팩이 연구소 방을 그린다)
+  const E = (C.외부전문가 || []).find(e => e && e.이름), live = C.브랜딩 && C.브랜딩.단계 !== '끝';
+  const B = live ? C.브랜딩 : E && !oneFloor ? { 전문가: E, 연구소: E.회사, 방식: '방문' } : null, ex = B && B.전문가 && B.전문가.이름;
   if (ex && B.단계 !== '끝') {
     if (B.방식 === '방문' && floors.length) guestRoom = { i: floors.length, num: '옆 건물', name: B.연구소 || (ex + ' 브랜딩 연구소'), guest: true, teams: [], color: '#ff9f6b', desc: '브랜딩 전문가의 연구소' };
     add(ex, { label: ex + '(브랜딩 전문가)', guestP: true, floor: guestRoom ? guestRoom.i : -1, 옷: B.전문가.옷 || '#1f2a44', 머리: B.전문가.머리 || '#111111' });
@@ -716,7 +746,7 @@ function showFtip(f) {
   if (!f) { ftip.classList.remove('on'); return; }
   const n = (floorIx().at.get(f.i) || []).length, g = geom();
   ftip.innerHTML = '<b></b><span></span>'; ftip.querySelector('b').textContent = `${f.num} ${f.name}`;
-  ftip.querySelector('span').textContent = f.desc + (n ? ` · 대화 ${n}개` : '') + ' · 누르면 들어가요';
+  ftip.querySelector('span').textContent = f.desc + (n ? ` · 대화 ${n}개` : '') + ' · 누르면 들어갑니다';
   ftip.style.setProperty('--c', f.color); ftip.style.top = ((floorY(g, f.i) + g.fh) / OH * 100) + '%'; ftip.classList.add('on');
 }
 function hitFloor(e) {
@@ -736,14 +766,14 @@ function setTip() {
   if (notStarted()) { el.style.display = 'none'; return; }
   el.style.display = '';
   if (busyOut) return;
-  el.textContent = isSite() ? (ceremony ? '🎉 준공식 중!' : '🏗️ 공사 중 · 질문에 답할 때마다 지어져요') : hover ? `${hover.num} ${hover.name} — 눌러서 들어가기` : '층을 눌러 보세요';
+  el.textContent = isSite() ? (ceremony ? '🎉 준공식 중!' : '🏗️ 공사 중 · 질문에 답할 때마다 지어집니다') : hover ? `${hover.num} ${hover.name} — 눌러서 들어가기` : '층을 눌러 보십시오';
 }
 
 // 공사 진행판
 function renderPanel() {
   const p = $('panel'), home = flat() && !isDone() ? iStage.parentElement : $('outside');
   if (p.parentElement !== home) { if (home === iStage.parentElement) home.prepend(p); else home.append(p); }
-  if (notStarted()) { p.innerHTML = '<div class="bar"><i style="width:0"></i></div><b>공사 진행 0%</b> <small>· 위의 「여기서 회사 차리기」를 누르면 공사가 시작돼요.</small>'; return; }
+  if (notStarted()) { p.innerHTML = '<div class="bar"><i style="width:0"></i></div><b>공사 진행 0%</b> <small>· 위의 「여기서 회사 차리기」를 누르면 공사가 시작됩니다.</small>'; return; }
   if (!isDone()) {
     p.innerHTML = '<div class="bar"><i></i></div><b></b><div class="q"></div><small class="a"></small>';
     requestAnimationFrame(() => p.querySelector('i').style.width = Math.max(2, Math.min(100, C.진행 || 0)) + '%');
@@ -755,7 +785,7 @@ function renderPanel() {
   const staff = staffNames().length;
   p.innerHTML = '<b></b> <small></small>';
   p.querySelector('b').textContent = `🏢 ${C.이름} · 팀 ${(C.팀 || []).length}개 · 직원 ${staff}명`;
-  p.querySelector('small').textContent = (C.하는일 ? '· ' + C.하는일 + ' ' : '') + '· 층을 누르면 들어가요. 일을 시키면 그 층으로 따라가요.';
+  p.querySelector('small').textContent = (C.하는일 ? '· ' + C.하는일 + ' ' : '') + '· 층을 누르면 들어갑니다. 일을 시키면 그 층으로 따라갑니다.';
 }
 function updateSiteBubbles() {
   if (!isSite() || ceremony) { oBub.hide('q'); oBub.hide('a'); return; }
@@ -771,7 +801,7 @@ function showAnswer() {
 
 // ───────────────────────── 준공식 ─────────────────────────
 async function runCeremony() {
-  if (flat()) { buildModel(); openOffice(bossF); updateHeader(); renderPanel(); toast(`🎉 ${C.이름 || '우리 회사'} 문을 열었어요!`); arrive(); return; }
+  if (flat()) { buildModel(); openOffice(bossF); updateHeader(); renderPanel(); toast(`🎉 ${C.이름 || '우리 회사'} 문을 열었습니다!`); arrive(); return; }
   if (ceremony) return; ceremony = true; setView('outside'); oBub.hide();
   rebuildOutLabels(); setTip();
   const ban = $('banner'); ban.textContent = `🎊 ${C.이름 || '우리 회사'} 준공식`; ban.classList.add('on');
@@ -779,7 +809,7 @@ async function runCeremony() {
   craneOff = 999; ribbon = 1;
   boss.show = true; boss.tx = OW / 2 + 14; chief.tx = OW / 2 - 22;
   await Promise.all([reach(boss), reach(chief)]); boss.face = -1; chief.face = 1;
-  oBub.show(chief, '👷 현장 소장', '대표님, 테이프를 잘라 주세요!'); await sleep(1800);
+  oBub.show(chief, '👷 현장 소장', '대표님, 테이프를 잘라 주십시오!'); await sleep(1800);
   oBub.show(boss, '✂️ ' + (C.대표 || '대표님'), '싹둑!'); ribbon = 2;
   for (let i = 0; i < 8; i++) { ribbonDrop = i; await sleep(40); }
   for (let k = 0; k < 6; k++) burst(60 + Math.random() * 200, 20 + Math.random() * 60, 44);
@@ -898,7 +928,7 @@ function updateHeader() {
   const name = C.이름 || (notStarted() ? '아직 빈 땅' : '이름 짓는 중');
   document.title = (C.이름 || '우리 회사') + (view === 'inside' && f ? ` · ${f.num ? f.num + ' ' : ''}${f.name}` : '');
   $('title').textContent = view === 'inside' && f && f.guest ? `🏷️ ${f.name} (${name} 옆 건물)` : view === 'inside' && f ? `${floors.length === 1 ? '🏪' : '🏢'} ${name} · ${floors.length > 1 && f.num ? f.num + ' ' : ''}${f.name}` : `${isDone() ? '🏢' : '🏗️'} ${name}`;
-  $('sub').textContent = !isDone() ? (notStarted() ? '' : '공사 중 · 답할 때마다 방과 직원이 생겨요') : view === 'inside' ? '날짜를 고르고 ▶ 재생을 누르면 직원들이 걸어가서 대화해요' : '';
+  $('sub').textContent = !isDone() ? (notStarted() ? '' : '공사 중 · 답할 때마다 방과 직원이 생깁니다') : view === 'inside' ? '날짜를 고르고 ▶ 재생을 누르면 직원들이 걸어가서 대화합니다' : '';
   $('toBuilding').style.display = view === 'inside' && !flat() ? '' : 'none';
   document.body.classList.toggle('flat', flat()); document.body.classList.toggle('building', !isDone());
   const fb = $('floorBtns'); fb.innerHTML = '';
@@ -928,8 +958,8 @@ function openOffice(fi) {
   curFloor = fi; layoutFloor(fi); setView('inside'); curDate = latestDate(); calSeen = null; renderDates(); renderLog();
 }
 // 스킨을 바꾸면 층 건물 ↔ 한 층 사무실로 방을 다시 나누고, 보던 방을 그대로 보여 준다 (스킨팩/공통/연결.js 가 부른다)
-window.setOneFloor = on => {
-  if (on === oneFloor) return;
+window.setOneFloor = (on, again) => {
+  if (on === oneFloor && !again) return;
   const was = roomAt(curFloor), name = was && (was.boss ? '대표실' : (was.teams[0] || {}).이름), marks = floors.filter(f => newOn[f.i]).map(f => f.boss ? '대표실' : (f.teams[0] || {}).이름);
   stopPlay(); oneFloor = on; buildModel();
   Object.keys(newOn).forEach(k => delete newOn[k]); marks.forEach(m => { const i = roomNamed(m); if (i >= 0) newOn[i] = true; });
@@ -992,7 +1022,7 @@ const dueText = d => '마감 ' + d + (offDay(String(d).slice(0, 10)) ? ` (🔴 $
 const dayName = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일 (${WEEK[new Date(y, m - 1, n).getDay()]})` + (offDay(d) ? ' · 🔴 ' + offDay(d) : ''); };
 function setDateView(v) {
   const n = floorLines().length;
-  if (v === 'all' && dateView !== 'all' && n > MANY && !confirm(`이 방의 대화가 모두 ${n.toLocaleString()}개예요.\n전체 보기로 오래 내려 보면 컴퓨터가 느려질 수 있어요.\n「하루」나 「한 달」로 보시는 것이 좋아요.\n\n그래도 전체를 볼까요?`)) return;
+  if (v === 'all' && dateView !== 'all' && n > MANY && !confirm(`이 방의 대화가 모두 ${n.toLocaleString()}개입니다.\n전체 보기로 오래 내려 보면 컴퓨터가 느려질 수 있습니다.\n「하루」나 「한 달」로 보시는 것이 좋습니다.\n\n그래도 전체를 보시겠습니까?`)) return;
   dateView = v; allShown = 80; if (v === 'month' && curDate) curMonth = curDate.slice(0, 7);
   if (v !== 'all') try { localStorage.setItem('dateView', v); } catch (e) {}
   renderDates(); renderLog(); $('log').scrollTop = 0;
@@ -1012,7 +1042,7 @@ function renderDates() {
     b.setAttribute('aria-pressed', String(dateView === v)); b.onclick = () => setDateView(v);
   });
   const nArch = Object.values(HIDE).filter(v => v === '보관').length;
-  add(bar, 'button', '', reverseLog ? '↓ 최신순' : '↑ 오래된순', '순서 바꾸기 (목록 순서만 바뀌고 재생은 시간 순서대로예요)').onclick = () => {
+  add(bar, 'button', '', reverseLog ? '↓ 최신순' : '↑ 오래된순', '순서 바꾸기 (목록 순서만 바뀌고 재생은 시간 순서대로입니다)').onclick = () => {
     stopPlay(); reverseLog = !reverseLog; try { localStorage.setItem('logOrder', reverseLog ? 'new' : 'old'); } catch (e) {} renderDates(); renderLog(); $('log').scrollTop = 0;
   };
   add(bar, 'button', showArch ? 'on' : '', '🗄 ' + nArch, showArch ? '보관함 닫기' : '보관함 열기').onclick = () => { showArch = !showArch; renderDates(); renderLog(); };
@@ -1085,12 +1115,12 @@ let LV = null; // 지금 그려 둔 목록 {rows, shown, all, active, lastDay, l
 let nowAt = -1; // 지금 재생 중인 줄
 function renderLog(active = -1) {
   const box = $('log'), all = dateView !== 'day', top = box.scrollTop; nowAt = active; box.innerHTML = ''; LV = null;
-  if (all ? !floorLines().length : !curDate) { box.innerHTML = '<div class="empty">' + (floorLines().length ? '위에서 날짜를 골라 주세요' : '아직 이곳의 대화가 없어요.<br>AI에게 일을 시키면 여기서 직원들이 움직여요.') + '</div>'; return; }
+  if (all ? !floorLines().length : !curDate) { box.innerHTML = '<div class="empty">' + (floorLines().length ? '위에서 날짜를 골라 주십시오' : '아직 이곳의 대화가 없습니다.<br>AI에게 일을 시키면 여기서 직원들이 움직입니다.') + '</div>'; return; }
   // 원래 번호를 유지해야 역순에서도 누른 대화와 재생 강조가 맞는다.
   const nth = {};
   const from = dateView === 'month' ? floorLines().filter(m => (m.날짜 || '').startsWith(curMonth)) : all ? floorLines() : todays();
   const rows = from.map(m => ({ m, i: nth[m.날짜] = (nth[m.날짜] ?? -1) + 1 })).filter(({ m }) => { const h = HIDE[hkey(m)]; return showArch ? h === '보관' : !h; });
-  if (!rows.length) box.innerHTML = '<div class="empty">' + (showArch ? (all ? '보관한 대화가 없어요.' : '이 날 보관한 대화가 없어요.') : dateView === 'month' ? '이 달에는 대화가 없어요.' : '보여줄 대화가 없어요.') + '</div>';
+  if (!rows.length) box.innerHTML = '<div class="empty">' + (showArch ? (all ? '보관한 대화가 없습니다.' : '이 날 보관한 대화가 없습니다.') : dateView === 'month' ? '이 달에는 대화가 없습니다.' : '보여줄 대화가 없습니다.') + '</div>';
   if (reverseLog) rows.reverse();
   const at = active < 0 ? -1 : rows.findIndex(({ m, i }) => i === active && m.날짜 === curDate); if (at >= allShown) allShown = at + 40;
   LV = { rows, shown: 0, all, active, lastDay: null, lastJob: null, nowRow: null };
@@ -1111,16 +1141,16 @@ function drawRows(to) {
     if (m.종류) { const tg = document.createElement('span'); tg.className = 'tag ' + m.종류; tg.textContent = ({ 확인: '⚠ 확인 필요', 검수: '✔ 검수', 전화: '📞 전화', 방문: '🚶 방문', 보고: '📋 보고' })[m.종류] || m.종류; r.querySelector('.meta').appendChild(tg); }
     if (m.보여줄) { const tg = document.createElement('span'); tg.className = 'tag 창'; tg.textContent = '📺 창 보기'; tg.onclick = e => { e.stopPropagation(); openShow(m); }; r.querySelector('.meta').appendChild(tg); }
     const hb = document.createElement('span'); hb.className = 'hidebtns';
-    hb.innerHTML = showArch ? '<button type="button" data-h="" title="다시 보이기">↩</button>' : '<button type="button" data-h="메모리" title="🧠 메모리로 보내기 (메모리/팀 파일의 ⭐ 중요한 것 칸에 저장)">🧠</button><button type="button" data-h="보관" title="보관 (보관함에서 다시 볼 수 있어요)">🗄</button><button type="button" data-h="삭제" title="삭제 (화면에서 지움, 원본 기록 파일은 남아요)">🗑</button>';
-    hb.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.h === '메모리') { b.disabled = true; fetch('http://127.0.0.1:8778/memory', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ dir: m._src || '', 줄: { 날짜: m.날짜, 시각: m.시각, 누가: m.누가, 누구에게: m.누구에게, 말: m.말 } }) }).then(x => x.json()).then(j => { b.textContent = j.ok ? '✅' : '⚠'; b.title = j.ok ? '메모리에 넣었어요' : (j.error || '못 넣었어요'); }).catch(() => { b.textContent = '⚠'; b.title = '도우미가 꺼져 있어요'; }); return; }
-    if (b.dataset.h === '삭제' && !confirm('이 대화를 지울까요?\n(화면에서만 지워지고, 원본 대화기록 파일은 그대로 남아요)\n\n' + String(m.말 || '').slice(0, 80))) return; setHide(m, b.dataset.h); };
+    hb.innerHTML = showArch ? '<button type="button" data-h="" title="다시 보이기">↩</button>' : '<button type="button" data-h="메모리" title="🧠 메모리로 보내기 (메모리/팀 파일의 ⭐ 중요한 것 칸에 저장)">🧠</button><button type="button" data-h="보관" title="보관 (보관함에서 다시 볼 수 있습니다)">🗄</button><button type="button" data-h="삭제" title="삭제 (화면에서 지움, 원본 기록 파일은 남습니다)">🗑</button>';
+    hb.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); if (b.dataset.h === '메모리') { b.disabled = true; fetch('http://127.0.0.1:8778/memory', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ dir: m._src || '', 줄: { 날짜: m.날짜, 시각: m.시각, 누가: m.누가, 누구에게: m.누구에게, 말: m.말 } }) }).then(x => x.json()).then(j => { b.textContent = j.ok ? '✅' : '⚠'; b.title = j.ok ? '메모리에 넣었습니다' : (j.error || '못 넣었습니다'); }).catch(() => { b.textContent = '⚠'; b.title = '도우미가 꺼져 있습니다'; }); return; }
+    if (b.dataset.h === '삭제' && !confirm('이 대화를 지우시겠습니까?\n(화면에서만 지워지고, 원본 대화기록 파일은 그대로 남습니다)\n\n' + String(m.말 || '').slice(0, 80))) return; setHide(m, b.dataset.h); };
     r.querySelector('.meta').appendChild(hb);
     r.querySelector('.who').textContent = who(m.누가) + ':'; linkText(r.querySelector('.msg'), m.말, m.누가);
     r.onclick = () => { markAllRead(); curDate = m.날짜; playFrom(i, true); };
     box.appendChild(r); if (now) nowRow = r;
   });
   Object.assign(LV, { shown: Math.min(to, rows.length), lastDay, lastJob, nowRow });
-  if (rows.length > LV.shown) { const more = document.createElement('div'); more.className = 'empty more'; more.textContent = `아래로 내리면 더 보여요 (${rows.length - LV.shown}개 남음)`; box.appendChild(more); }
+  if (rows.length > LV.shown) { const more = document.createElement('div'); more.className = 'empty more'; more.textContent = `아래로 내리면 더 보입니다 (${rows.length - LV.shown}개 남음)`; box.appendChild(more); }
 }
 const setStatus = s => $('status').textContent = s;
 function homeAll() { for (const k in P) { const p = P[k]; p.tx = p.hx; p.ty = p.hy; } }
@@ -1170,9 +1200,9 @@ async function playFrom(start, onlyOne) {
     await sleep(250);
   }
   if (id === playId && !onlyOne) { for (const k in P) { const v = P[k]; if (v.visitor && !v.hidden) leave(v); if (v.away) { appear(v); v.tx = v.hx; v.ty = v.hy; } } renderLog(); }
-  if (id === playId) { const aw = Object.values(P).find(v => v.away); setStatus(aw ? '🚶 ' + aw.label + ': 다른 방에 가 있어요' : (onlyOne ? '' : '끝')); $('play').classList.remove('on'); }
+  if (id === playId) { const aw = Object.values(P).find(v => v.away); setStatus(aw ? '🚶 ' + aw.label + ': 다른 방에 가 있습니다' : (onlyOne ? '' : '끝')); $('play').classList.remove('on'); }
 }
-$('play').onclick = () => { markAllRead(); if (!curDate) { setStatus('먼저 오른쪽에서 날짜를 골라 주세요'); return; } playFrom(0, false); };
+$('play').onclick = () => { markAllRead(); if (!curDate) { setStatus('먼저 오른쪽에서 날짜를 골라 주십시오'); return; } playFrom(0, false); };
 $('stop').onclick = stopPlay;
 
 // 결과 파일 창
@@ -1254,7 +1284,7 @@ function openShow(m, start) {
     fr.src = url;
   };
   list.forEach((path, i) => { const b = document.createElement('button'), n = path.replace(/\/$/, '').split('/').pop(); b.textContent = /\/$/.test(path) ? '📁 ' + n : n; b.onclick = () => go(i); tabs.appendChild(b); });
-  $('showTitle').textContent = '📺 ' + (P[m.누가] ? P[m.누가].label : m.누가) + ': ' + (m.보여줄제목 || '띄워 드릴게요');
+  $('showTitle').textContent = '📺 ' + (P[m.누가] ? P[m.누가].label : m.누가) + ': ' + (m.보여줄제목 || '띄워 드리겠습니다');
   go(start || 0); $('showBg').classList.add('open');
 }
 // 화면 어디서든 md(와 폴더) 링크를 누르면 새 창 대신 뷰어로. 뷰어 안에서 누른 것은 탭을 하나 더 붙인다(앞 탭 = 뒤로)
@@ -1301,7 +1331,7 @@ async function pollLog(first) {
     if (arr.length > have) { arr.slice(have).forEach(m => { if (!m || !m.말) return; const lk = [m.날짜, m.시각, m.누가, m.누구에게, String(m.말).trim()].join('|'); if (lineKeys.has(lk)) return; lineKeys.add(lk); m._i = LOG.length; m._src = d.dir; LOG.push(m); if (!first && (m.누가 === '대표' || m.누구에게 === '대표') && stampOf(m) >= cut) { liveQ.push(m); added++; } }); /* 실시간 재생은 대표님과 오간 말만(팀끼리 일은 대화기록에서 골라 보기) */ srcLen[d.dir] = arr.length; }
   }
   pollingLog = false;
-  if (!ok) { setLive('', '⚪ 대화기록을 못 읽었어요'); return; }
+  if (!ok) { setLive('', '⚪ 대화기록을 못 읽었습니다'); return; }
   if (!liveOk) { liveOk = true; if (!liveBusy) setLive('on', '🟢 실시간 보는 중'); }
   if (liveQ.length > LIVE_MAX) liveQ.splice(0, liveQ.length - LIVE_MAX); // 밀리면 가장 새 것만
   if (added) { updateReadBtn(); runLive(); }
@@ -1341,9 +1371,9 @@ function applyCompany(prev) {
   if (knownStaff) now.filter(n => !before.has(n)).forEach(n => { joined[n] = t; toast(`🎉 ${n} 입사!`); });
   knownStaff = now;
   if (prev) {
-    if (!prev.이름 && C.이름) toast(`🪧 간판을 달았어요: ${C.이름}`);
+    if (!prev.이름 && C.이름) toast(`🪧 간판을 달았습니다: ${C.이름}`);
     else if (prev.규모 !== C.규모 && C.규모) toast(`🏗️ ${C.규모} 공사 시작!`);
-    const pt = new Set((prev.팀 || []).map(x => x.이름)); (C.팀 || []).filter(x => !pt.has(x.이름)).forEach(x => toast(C.규모 && !flat() ? `🧱 ${x.이름} 층을 올려요` : `🧱 ${x.이름}이 생겼어요`));
+    const pt = new Set((prev.팀 || []).map(x => x.이름)); (C.팀 || []).filter(x => !pt.has(x.이름)).forEach(x => toast(C.규모 && !flat() ? `🧱 ${x.이름} 층을 올립니다` : `🧱 ${x.이름}이 생겼습니다`));
   }
   if (rise.length !== floors.length) { rise = floors.map((_, i) => rise[i] ?? (isDone() ? 1 : 0)); doneA = floors.map((_, i) => doneA[i] ?? (isDone() ? 1 : 0)); }
   rebuildOutLabels(); renderPanel(); setTip(); renderHello(); updateSiteBubbles(); showAnswer(); updateHeader();
@@ -1352,17 +1382,35 @@ function applyCompany(prev) {
   if (prev && prev.단계 !== '완공' && C.단계 === '완공') runCeremony();
 }
 let helloAsked = false;
+// 시작 화면과 3D에서 빌릴 칸 고르기. 칸 번호는 위쪽 1~4, 아래쪽 5~8 (스킨팩/공통/model.js 의 자리 순서)
+let startPick = null;
+function pickStart(s, slot, save = true) { // save: 눌러서 고른 것만 기억한다
+  startPick = { s, slot: slot || (startPick && startPick.slot) || 1 };
+  const lab = (C.외부전문가 || []).find(e => e && e.이름), skin = { 건물: '1', 평면도: '2', '3D': '3' }[s];
+  if (save) { keep('edv.office.start', s); keep('edv.office.skin.v3', skin); keep('edv.office.slot', String(startPick.slot)); if (window.officeSkinChanged) window.officeSkinChanged(); }
+  document.querySelectorAll('#helloStart button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+  $('helloSlots').hidden = s !== '3D';
+  const box = document.querySelector('#helloSlots .slots'); box.replaceChildren();
+  const put = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; box.append(e); return e; };
+  for (let n = 1; n <= 8; n++) {
+    if (n === 5) put('span', '가운데 복도와 라운지');
+    if (n === 8 && lab) { put('i', '정원', 'g'); put('i', lab.회사 || lab.이름); continue; }
+    const b = put('button', n + '번'); b.type = 'button'; b.setAttribute('aria-pressed', String(n === startPick.slot)); b.onclick = () => pickStart('3D', n);
+  }
+}
+document.querySelectorAll('#helloStart button').forEach(b => { b.onclick = () => pickStart(b.dataset.s); });
 async function helloBrain() { // 이 컴퓨터에서 바로 쓸 수 있는 AI가 있는지 알려 준다
   helloAsked = true; const box = $('helloBrain');
-  if (location.protocol === 'file:') { box.textContent = '⚠ 여기서 바로 차리려면 폴더의 「서버실행」을 더블클릭해서 여세요.'; return; }
-  box.textContent = 'AI를 찾는 중이에요…';
+  if (location.protocol === 'file:') { box.textContent = '⚠ 여기서 바로 차리려면 폴더의 「서버실행」을 더블클릭해서 여십시오.'; return; }
+  box.textContent = 'AI를 찾는 중입니다…';
   const b = window.aiteamBrains && await window.aiteamBrains(), n = b ? Object.entries(b.AI).filter(([, v]) => v.설치 && v.로그인 !== false).map(([k]) => k) : [];
-  box.textContent = !b ? '⚠ 도우미가 꺼져 있어요. 폴더의 「서버실행」을 다시 더블클릭해 주세요.' : n.length ? '🧠 바로 쓸 수 있는 AI: ' + n.join(', ') : '🧠 아직 쓸 수 있는 AI가 없어요. 단추를 누르면 설치하는 법을 알려 드려요.';
+  box.textContent = !b ? '⚠ 도우미가 꺼져 있습니다. 폴더의 「서버실행」을 다시 더블클릭해 주십시오.' : n.length ? '🧠 바로 쓸 수 있는 AI: ' + n.join(', ') : '🧠 아직 쓸 수 있는 AI가 없습니다. 단추를 누르면 설치하는 법을 알려 드립니다.';
   return b && n.length ? 'ok' : b ? 'none' : '';
 }
-$('helloGo').onclick = async () => { const r = await helloBrain(); if (r === 'ok') window.aiteamChat(null, '회사 차리자'); else if (r === 'none') window.openBrains(); };
+$('helloGo').onclick = async () => { const r = await helloBrain(); if (r === 'ok') { pickStart(startPick.s); window.aiteamChat(null, '회사 차리자 (시작 화면: ' + startPick.s + (startPick.s === '3D' ? ', 사무실 칸: ' + startPick.slot + '번' : '') + ')'); } else if (r === 'none') window.openBrains(); };
 function renderHello() {
   const on = !settingsOk || notStarted();
+  if (on && settingsOk && !document.querySelector('#helloStart [aria-pressed=true]')) pickStart(startScreen() || '3D', +keep('edv.office.slot') || 1, false);
   if (on && !helloAsked) setTimeout(helloBrain, 1200);
   $('hello').classList.toggle('on', on);
   try { $('helloPath').textContent = location.protocol === 'file:' ? '(' + decodeURI(location.pathname).replace(/^\/([A-Za-z]:)/, '$1').replace(/\/[^/]*$/, '') + ')' : ''; } catch (e) {}
@@ -1378,7 +1426,7 @@ function renderTodo(active = -1) {
   $('todoN').textContent = TODO.length; const box = $('todo'); tdInit(box);
   const ae = document.activeElement; if (active < 0 && ae && box.contains(ae) && ae.classList.contains('tdmemo')) { TD.later = true; return; }
   TD.later = false; const top = box.scrollTop;
-  if (!TODO.length) { box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3>📌 남은 일</h3><small>지금 남은 일이 없어요.</small><div class="tdmsg"></div>'; box.querySelector('.tdmsg').textContent = TD.msg; return; }
+  if (!TODO.length) { box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3>📌 남은 일</h3><small>지금 남은 일이 없습니다.</small><div class="tdmsg"></div>'; box.querySelector('.tdmsg').textContent = TD.msg; return; }
   box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3></h3><small class="tdhelp">끝난 일은 체크하고 「선택한 일 끝내기」, 메모는 적고 Enter.</small><ul class="tdlist"></ul><div class="tdbar"><button type="button" class="tdDone">✅ 선택한 일 끝내기</button><button type="button" class="tdSave">💾 메모 저장</button><button type="button" class="tdLink"></button><div class="tdmsg"></div></div>';
   box.querySelector('h3').textContent = `📌 남은 일 ${TODO.length}건`;
   const live = new Set();
@@ -1429,7 +1477,7 @@ function tdInit(box) {
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('tdmemo')) { e.preventDefault(); e.target.blur(); tdSaveMemos(); } });
   box.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('tdmemo')) setTimeout(() => { const ae = document.activeElement; if (TD.later && !(ae && ae.classList.contains('tdmemo'))) renderTodo(); }, 0); });
   box.addEventListener('click', e => {
-    if (e.target.closest('.tdDone')) tdFinish(); else if (e.target.closest('.tdSave')) tdSaveMemos(); else if (e.target.closest('.tdLink')) tdRoot(true).then(r => { if (r) tdSay('회사 폴더에 연결했어요. 이제 체크·메모가 파일에 바로 저장돼요.'); tdBar(); }).catch(err => { tdSay(err && err.name === 'AbortError' ? '폴더 고르기를 취소했어요.' : '연결하지 못했어요: ' + (err && err.message || err)); });
+    if (e.target.closest('.tdDone')) tdFinish(); else if (e.target.closest('.tdSave')) tdSaveMemos(); else if (e.target.closest('.tdLink')) tdRoot(true).then(r => { if (r) tdSay('회사 폴더에 연결했습니다. 이제 체크·메모가 파일에 바로 저장됩니다.'); tdBar(); }).catch(err => { tdSay(err && err.name === 'AbortError' ? '폴더 고르기를 취소했습니다.' : '연결하지 못했습니다: ' + (err && err.message || err)); });
   });
 }
 function tdIdb(op, val) {
@@ -1445,9 +1493,9 @@ async function tdRoot(ask) {
     if (p === 'granted') return TD.root;
   }
   if (!ask) return null;
-  tdSay('index.html이 있는 회사 폴더를 골라 주세요. (처음 한 번만)');
+  tdSay('index.html이 있는 회사 폴더를 골라 주십시오. (처음 한 번만)');
   const h = await window.showDirectoryPicker({ id: 'company', mode: 'readwrite' });
-  try { await (await h.getDirectoryHandle('메모리')).getFileHandle('회사설정.js'); } catch (e) { tdSay('이 폴더에는 회사설정.js가 없어요. index.html이 들어 있는 회사 폴더를 골라 주세요.'); return null; }
+  try { await (await h.getDirectoryHandle('메모리')).getFileHandle('회사설정.js'); } catch (e) { tdSay('이 폴더에는 회사설정.js가 없습니다. index.html이 들어 있는 회사 폴더를 골라 주십시오.'); return null; }
   TD.root = h; await tdIdb('put', h).catch(() => {}); return h;
 }
 async function tdFile(root, dir, name, create) { let d = root; for (const p of dir.split('/').filter(Boolean)) d = await d.getDirectoryHandle(p); return d.getFileHandle(name, { create: !!create }); }
@@ -1472,14 +1520,14 @@ async function tdCopy(done, memos, why) {
   if (done.length) L.push('', '끝낸 일 (할일목록에서 빼기):', ...done.map(x => `- [${x.팀 || ''}] ${x.일}` + ((TD.memo[tdKey(x)] || x.메모) ? ` (메모: ${(TD.memo[tdKey(x)] || x.메모).trim()})` : '')));
   if (memos.length) L.push('', '메모 (그 줄에 메모: 칸으로 저장):', ...memos.map(x => `- [${x.팀 || ''}] ${x.일} → ${TD.memo[tdKey(x)].trim() || '(메모 지우기)'}`));
   const txt = L.join('\n');
-  try { await navigator.clipboard.writeText(txt); tdSay(why + ' 정리할 내용을 복사했어요. AI(비서)에게 붙여 넣어 주세요.'); }
-  catch (e) { tdSay(why + ' 아래 내용을 복사해 AI(비서)에게 붙여 넣어 주세요.'); const ta = document.createElement('textarea'); ta.className = 'tdcopy'; ta.value = txt; $('todo').appendChild(ta); ta.select(); }
+  try { await navigator.clipboard.writeText(txt); tdSay(why + ' 정리할 내용을 복사했습니다. AI(비서)에게 붙여 넣어 주십시오.'); }
+  catch (e) { tdSay(why + ' 아래 내용을 복사해 AI(비서)에게 붙여 넣어 주십시오.'); const ta = document.createElement('textarea'); ta.className = 'tdcopy'; ta.value = txt; $('todo').appendChild(ta); ta.select(); }
 }
 async function tdRun(keysDone, keysMemo) {
   if (TD.busy) return; const done = keysDone.map(tdItem).filter(Boolean), memos = keysMemo.map(tdItem).filter(Boolean); if (!done.length && !memos.length) return;
   let root = null, why = '';
-  try { root = await tdRoot(true); if (!root) why = window.showDirectoryPicker ? '' : '이 브라우저는 파일에 바로 저장할 수 없어요(크롬·엣지에서 열면 돼요).'; }
-  catch (e) { why = e && e.name === 'AbortError' ? '폴더 연결을 취소했어요.' : '폴더에 연결하지 못했어요.'; }
+  try { root = await tdRoot(true); if (!root) why = window.showDirectoryPicker ? '' : '이 브라우저는 파일에 바로 저장할 수 없습니다(크롬·엣지에서 열면 됩니다).'; }
+  catch (e) { why = e && e.name === 'AbortError' ? '폴더 연결을 취소했습니다.' : '폴더에 연결하지 못했습니다.'; }
   if (!root) { if (why || !window.showDirectoryPicker) await tdCopy(done, memos, why); tdBar(); return; }
   TD.busy = true; tdBar(); tdSay('저장하는 중…');
   const groups = {}; [...done, ...memos].forEach(x => (groups[x._dir || ''] = groups[x._dir || ''] || 1));
@@ -1497,7 +1545,7 @@ async function tdRun(keysDone, keysMemo) {
     } catch (e) { fail.push((dir || '대표실') + ' (' + (e && e.name === 'NotFoundError' ? '할일목록.js를 못 찾음' : (e && e.message || e)) + ')'); }
   }
   TD.busy = false;
-  tdSay([nd && `${nd}건 끝냄(업무일지에 적음)`, nm && `메모 ${nm}건 저장`, miss.length && `${miss.length}건은 파일에서 못 찾음(이미 바뀐 듯)`, fail.length && '저장 실패: ' + fail.join(', ')].filter(Boolean).join(' · ') || '바뀐 것이 없어요.');
+  tdSay([nd && `${nd}건 끝냄(업무일지에 적음)`, nm && `메모 ${nm}건 저장`, miss.length && `${miss.length}건은 파일에서 못 찾음(이미 바뀐 듯)`, fail.length && '저장 실패: ' + fail.join(', ')].filter(Boolean).join(' · ') || '바뀐 것이 없습니다.');
   await pollTodo(); renderTodo();
 }
 function tdFinish() { return tdRun([...TD.sel], TODO.filter(x => tdDirty(x) && !TD.sel.has(tdKey(x))).map(tdKey)); }
@@ -1514,17 +1562,17 @@ async function arrive() {
   const me = P['대표']; if (!me) return;
   const id = greetId = ++playId;
   const rep = Object.values(P).find(q => q.local && q.sec) || (floors.length === 1 ? Object.values(P).find(q => q.local && q.lead) : null);
-  me.hidden = false; me.x = me.tx = EX.x; me.y = me.ty = EX.y + 6; setStatus(`🛗 ${me.label} 출근하셨어요`);
+  me.hidden = false; me.x = me.tx = EX.x; me.y = me.ty = EX.y + 6; setStatus(`🛗 ${me.label} 출근하셨습니다`);
   await sleep(500); if (id !== playId) { me.tx = me.hx; me.ty = me.hy; return; }
   if (rep) {
     me.tx = rep.hx + 14; me.ty = rep.hy + 4; await reach(me); if (id !== playId) return; rep.face = 1;
     const star = TODO.filter(x => x.중요 && x.상태 !== '미룸'); // 인사 때는 ⭐ 중요한 일만 말한다
     if (star.length) {
-      if (!iStage.classList.contains('ty')) { todoAuto = true; setTodo(true); } iBub.show(rep, rep.label, `${me.label} 출근하셨어요. 챙기실 중요한 일이 ${star.length}건 있어요.`); await sleep(2600); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; }
+      if (!iStage.classList.contains('ty')) { todoAuto = true; setTodo(true); } iBub.show(rep, rep.label, `${me.label} 출근하셨습니다. 챙기실 중요한 일이 ${star.length}건 있습니다.`); await sleep(2600); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; }
       setArrived();
       for (let i = 0; i < star.length; i++) { renderTodo(TODO.indexOf(star[i])); iBub.show(rep, `${rep.label} · ${star[i].팀 || ''} (${i + 1}/${star.length})`, star[i].일); await sleep(1800 + star[i].일.length * 45); if (id !== playId) { if (greetId === id && todoAuto) setTodo(false); return; } }
-      renderTodo(); if (todoAuto) setTodo(false); iBub.show(me, me.label, '알겠어요.'); await sleep(1200); if (id !== playId) return;
-    } else { iBub.show(rep, rep.label, `${me.label} 출근하셨어요. ⭐로 골라 두신 중요한 일은 없어요.`); await sleep(2200); if (id !== playId) return; }
+      renderTodo(); if (todoAuto) setTodo(false); iBub.show(me, me.label, '알겠습니다.'); await sleep(1200); if (id !== playId) return;
+    } else { iBub.show(rep, rep.label, `${me.label} 출근하셨습니다. ⭐로 골라 두신 중요한 일은 없습니다.`); await sleep(2200); if (id !== playId) return; }
     iBub.hide();
   }
   setArrived(); greetId = 0;
@@ -1583,10 +1631,10 @@ requestAnimationFrame(loopMain);
   const HELPER = 'http://127.0.0.1:8778/';
   function finalBox(list, title) {
     const d = el('div', null, 'proj'); d.appendChild(el('b', title)); const ul = el('ul');
-    if (!list.length) ul.appendChild(el('small', '  아직 최종본이 없어요.'));
+    if (!list.length) ul.appendChild(el('small', '  아직 최종본이 없습니다.'));
     list.forEach(f => {
       const li = el('li'), a = el('a', '🏁 ' + f.이름 + (f.있음 ? '' : ' ⚠ 원본 없음')); a.href = '#'; a.title = f.대상 || '';
-      a.onclick = async e => { e.preventDefault(); try { const r = await fetch(HELPER + 'openfinal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ 팀: f.팀, 이름: f.이름 }) }); if (!r.ok) alert('열지 못했어요: ' + ((await r.json()).error || r.status)); } catch (err) { alert('도우미가 꺼져 있어요. 서버실행 을 더블클릭해 주세요.'); } };
+      a.onclick = async e => { e.preventDefault(); try { const r = await fetch(HELPER + 'openfinal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ 팀: f.팀, 이름: f.이름 }) }); if (!r.ok) alert('열지 못했습니다: ' + ((await r.json()).error || r.status)); } catch (err) { alert('도우미가 꺼져 있습니다. 서버실행 을 더블클릭해 주십시오.'); } };
       li.appendChild(a); if (title.startsWith('🏁 최종본 (전체')) li.appendChild(el('small', ' · ' + f.팀)); ul.appendChild(li);
     });
     d.appendChild(ul); return d;
@@ -1624,7 +1672,7 @@ requestAnimationFrame(loopMain);
     fetch(href(dir + '/') + '?t=' + Date.now()).then(r => r.ok ? r.text() : null).then(h => {
       if (!h) return;
       const list = [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('a[href]')].map(a => decodeURIComponent(a.getAttribute('href'))).filter(n => n && !/^[?#/]|^\.\.?\//.test(n) && !/^https?:/.test(n));
-      if (!list.length) { wrap.appendChild(el('small', '  (비어 있어요)')); return; }
+      if (!list.length) { wrap.appendChild(el('small', '  (비어 있습니다)')); return; }
       const ul = el('ul');
       list.sort((a, b) => (/\/$/.test(b) - /\/$/.test(a)) || b.localeCompare(a, 'ko')).forEach(n => {
         const li = el('li');
@@ -1645,14 +1693,14 @@ requestAnimationFrame(loopMain);
   function render() {
     const td = todayStr(), onlyToday = pick === '오늘';
     const tdCnt = data.reduce((n, r) => n + todayList(r.list, td).length, 0);
-    box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3>🗂️ 작업 폴더</h3><small>팀마다 만든 결과물을 모아 봐요.</small>';
+    box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3>🗂️ 작업 폴더</h3><small>팀마다 만든 결과물을 모아 봅니다.</small>';
     const tabs = el('div', null, 'tabs');
     [['전체', '전체'], ['오늘', `📅 오늘 (${tdCnt})`], ['최종본', `🏁 최종본 (${finals.length})`]].concat(data.map(r => [r.이름, r.이름])).forEach(([k, label]) => {
       const b = el('button', label); b.type = 'button'; if (k === pick) b.className = 'on'; b.onclick = () => { pick = k; render(); }; tabs.appendChild(b);
     });
     box.appendChild(tabs);
     if (pick === '전체') return;
-    if (pick === '최종본') { box.appendChild(finalBox(finals, '🏁 최종본 (전체, 누르면 원본이 열려요)')); return; }
+    if (pick === '최종본') { box.appendChild(finalBox(finals, '🏁 최종본 (전체, 누르면 원본이 열립니다)')); return; }
     let shown = 0;
     data.filter(r => pick === '전체' || onlyToday || r.이름 === pick).forEach(r => {
       const list = onlyToday ? todayList(r.list, td) : r.list;
@@ -1661,7 +1709,7 @@ requestAnimationFrame(loopMain);
       const base = join(r.폴더, '작업');
       const h = el('div', null, 'team'); h.style.background = r.색; h.appendChild(document.createTextNode(r.이름 + ` (${list.length})`)); h.appendChild(link('📂 작업 폴더 열기', href(base + '/'))); box.appendChild(h);
       if (!onlyToday) { const boss = r.이름 === pick && r.폴더 === (cfg().대표실폴더 || 'AI팀/비서실'); const fl = boss ? finals : finals.filter(f => f.팀 === r.폴더.split('/').pop()); if (fl.length || r.이름 === pick) box.appendChild(finalBox(fl, boss ? '🏁 최종본 (전체 팀)' : '🏁 최종본')); }
-      if (!list.length) { box.appendChild(el('small', '  아직 정리된 작업이 없어요.')); return; }
+      if (!list.length) { box.appendChild(el('small', '  아직 정리된 작업이 없습니다.')); return; }
       list.slice().sort((a, b) => (!!a.곁일 - !!b.곁일) || (b.날짜 || '').localeCompare(a.날짜 || '')) /* 곁일: true 는 본업 아래로 */.forEach(p => {
         const d = el('div', null, 'proj'), dir = join(r.폴더, p.폴더 || '작업');
         d.appendChild(link('📁 ' + (p.이름 || p.폴더), href(dir + '/')));
@@ -1672,7 +1720,7 @@ requestAnimationFrame(loopMain);
       });
       if (!onlyToday) { const ad = el('details', null, 'proj'); const sum = el('summary', '🗂️ 실제 폴더 (자동)'); sum.style.cursor = 'pointer'; sum.style.fontWeight = 'bold'; ad.appendChild(sum); let loaded = false; ad.addEventListener('toggle', () => { if (ad.open && !loaded) { loaded = true; autoDir(ad, base, 1, r.이름); } }); box.appendChild(ad); }
     });
-    if (onlyToday && !shown) box.appendChild(el('small', `오늘(${td}) 새로 등록된 작업이 아직 없어요.`));
+    if (onlyToday && !shown) box.appendChild(el('small', `오늘(${td}) 새로 등록된 작업이 아직 없습니다.`));
   }
   btn.onclick = () => { const o = !box.classList.contains('open'); ['todo'].forEach(id => document.getElementById(id).classList.remove('open')); ['todoBtn'].forEach(id => document.getElementById(id).classList.remove('on')); box.classList.toggle('open', o); btn.classList.toggle('on', o); };
   ['todoBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { box.classList.remove('open'); btn.classList.remove('on'); }));
@@ -1752,8 +1800,8 @@ requestAnimationFrame(loopMain);
   const viewable = n => /\.(html?|md|png|jpe?g|gif|svg|webp|pdf|txt)$/i.test(n);
   function fillDir(box, dir, depth) {
     listDir(dir).then(list => {
-      if (list == null) { const x = el('div', '이 화면을 파일로 바로 열면 폴더 목록을 못 읽어요. "📂 작업 폴더 열기"를 눌러 주세요.', 'f'); x.style.color = 'var(--sub)'; box.appendChild(x); return; }
-      if (!list.length) { box.appendChild(el('div', '(비어 있어요)', 'f')); return; }
+      if (list == null) { const x = el('div', '이 화면을 파일로 바로 열면 폴더 목록을 못 읽습니다. "📂 작업 폴더 열기"를 눌러 주십시오.', 'f'); x.style.color = 'var(--sub)'; box.appendChild(x); return; }
+      if (!list.length) { box.appendChild(el('div', '(비어 있습니다)', 'f')); return; }
       list.sort((a, b) => (/\/$/.test(b) - /\/$/.test(a)) || b.localeCompare(a, 'ko')).forEach(n => {
         if (/\/$/.test(n)) { const sub = join(dir, n.slice(0, -1)); box.appendChild(depth < 6 ? folder(n.slice(0, -1), false, d => fillDir(d, sub, depth + 1)) : (() => { const x = el('div', null, 'f'); x.appendChild(link('📁 ' + n, href(sub + '/'))); return x; })()); }
         else { const x = el('div', null, 'f'); x.appendChild(link(icon(n) + ' ' + n, href(join(dir, n)))); box.appendChild(x); }
@@ -1836,16 +1884,16 @@ requestAnimationFrame(loopMain);
     const b1 = el('div', null, 'tbox'), b2 = el('div', null, 'tbox'), b3 = el('div', null, 'tbox'); top3.appendChild(b1); top3.appendChild(b2); top3.appendChild(b3);
     b1.appendChild(el('h4', '📝 업무일지'));
     { const lu = href(join(base, '업무일지.md')); const lg = await text(lu); if (cur !== r) return;
-      if (lg != null) { const ls = lg.split('\n').filter(l => /^\s*[-*|]\s*\S/.test(l) && !/^\s*\|\s*-/.test(l) && !/날짜\s*\|/.test(l)).map(l => l.replace(/^\s*[-*]\s+/, '').replace(/^\s*\|\s*|\s*\|\s*$/g, '').replace(/\s*\|\s*/g, ' · ')).slice(-6).reverse(); if (!ls.length) b1.appendChild(el('div', '아직 기록이 없어요.', 'f')); ls.forEach(l => b1.appendChild(el('div', '• ' + l, 'f'))); }
+      if (lg != null) { const ls = lg.split('\n').filter(l => /^\s*[-*|]\s*\S/.test(l) && !/^\s*\|\s*-/.test(l) && !/날짜\s*\|/.test(l)).map(l => l.replace(/^\s*[-*]\s+/, '').replace(/^\s*\|\s*|\s*\|\s*$/g, '').replace(/\s*\|\s*/g, ' · ')).slice(-6).reverse(); if (!ls.length) b1.appendChild(el('div', '아직 기록이 없습니다.', 'f')); ls.forEach(l => b1.appendChild(el('div', '• ' + l, 'f'))); }
       else { const fr = el('iframe'); fr.className = 'logfr'; fr.src = lu; fr.title = r.이름 + ' 업무일지'; b1.appendChild(fr); }
       const row = el('div', null, 'f'); row.appendChild(link('📄 업무일지 전체 보기', lu)); b1.appendChild(row); }
     const order = (name, project) => { const b = el('button', '📝 명령'); b.type = 'button'; b.title = '이 일로 바로 명령하기'; b.style.cssText = 'margin-left:6px;padding:1px 7px;font-size:.85em'; b.onclick = e => { e.stopPropagation(); close(); openTask({ team: r.이름, name, dir: base, project }); }; return b; };
     b2.appendChild(el('h4', `🔨 작업 중 (${workP.length + todo.length})`));
-    if (!workP.length && !todo.length) b2.appendChild(el('div', '지금 진행 중인 일이 없어요.', 'f'));
+    if (!workP.length && !todo.length) b2.appendChild(el('div', '지금 진행 중인 일이 없습니다.', 'f'));
     workP.slice().sort((a, b) => (!!a.곁일 - !!b.곁일) || (b.날짜 || '').localeCompare(a.날짜 || '')) /* 곁일: true 는 본업 아래로 */.forEach(p => { const row = el('div', null, 'f'); const a = link('📂 ' + (p.이름 || p.폴더), href(join(r.폴더, p.폴더 || '작업') + '/')); row.appendChild(a); const sub = [p.날짜, p.상태].filter(Boolean).join(' · '); if (sub) row.appendChild(el('small', '  ' + sub)); row.appendChild(order(p.이름 || p.폴더, true)); b2.appendChild(row); });
     todo.forEach(x => { if (!x || !x.일) return; const row = el('div', null, 'f'); row.appendChild(document.createTextNode('📌 ' + x.일)); const sub = [x.마감 && dueText(x.마감), x.기다림 && '기다림: ' + x.기다림].filter(Boolean).join(' · '); if (sub) row.appendChild(el('small', '  ' + sub)); row.appendChild(order(x.일, false)); b2.appendChild(row); });
     b3.appendChild(el('h4', `🗄️ 파일 캐비넷 (이전 작업 ${oldP.length})`));
-    if (!oldP.length) b3.appendChild(el('div', '끝난 작업 폴더가 아직 없어요.', 'f'));
+    if (!oldP.length) b3.appendChild(el('div', '끝난 작업 폴더가 아직 없습니다.', 'f'));
     oldP.slice().sort((a, b) => (!!a.곁일 - !!b.곁일) || (b.날짜 || '').localeCompare(a.날짜 || '')) /* 곁일: true 는 본업 아래로 */.forEach(p => { const row = el('div', null, 'f'); row.appendChild(link('📁 ' + (p.이름 || p.폴더), href(join(r.폴더, p.폴더 || '작업') + '/'))); if (p.날짜) row.appendChild(el('small', '  ' + p.날짜)); b3.appendChild(row); });
     { const row = el('div', null, 'f'); row.appendChild(link('📂 작업 폴더 전체 열기', href(base + '/'))); b3.appendChild(row); }
     // 💼 사업 시도: 팀폴더/사업시도/사업시도장부.md 가 있으면 공고·공모·제안 건을 상태별로 보여 준다. 폴더는 옮기지 않고 상태는 장부에서만 바꾼다.
@@ -1858,7 +1906,7 @@ requestAnimationFrame(loopMain);
           const iF = ix('폴더'), iS = ix('상태'), iN = ix('사업'), iD = ix('마감');
           const live = rows.filter(c => !/선정|탈락|중단/.test(c[iS] || ''));
           bx.appendChild(el('h4', `💼 사업 시도 (진행 ${live.length} / 전체 ${rows.length})`));
-          if (!rows.length) bx.appendChild(el('div', '아직 사업 시도가 없어요.', 'f'));
+          if (!rows.length) bx.appendChild(el('div', '아직 사업 시도가 없습니다.', 'f'));
           rows.forEach(c => { const row = el('div', null, 'f'); const st = c[iS] || ''; row.appendChild(el('b', '[' + (st || '?') + '] '));
             const fd = (c[iF] || '').replace(/[`\[\]]/g, '').replace(/\(.*\)$/, '').replace(/\/$/, '').trim();
             const nm = c[iN] || fd; if (fd) row.appendChild(link('📁 ' + nm, href(join(r.폴더, '사업시도/' + fd)) + '/')); else row.appendChild(document.createTextNode(nm));
@@ -1868,11 +1916,11 @@ requestAnimationFrame(loopMain);
       } }
     // 왼쪽: 일별 대화 + 그때 만든 결과물
     const groups = groupChat(chat, proj);
-    if (!groups.length) left.appendChild(el('div', '아직 대화가 없어요.', 'f'));
+    if (!groups.length) left.appendChild(el('div', '아직 대화가 없습니다.', 'f'));
     groups.forEach((g, gi) => {
       const head = el('span'); head.appendChild(document.createTextNode(g.key + ' ')); head.appendChild(el('span', `${g.first.slice(5, 10).replace('-', '/')}${g.last.slice(0, 10) !== g.first.slice(0, 10) ? '~' + g.last.slice(5, 10).replace('-', '/') : ''} · ${g.list.length}마디`, 'when'));
       const d = folder(head, gi === 0, dd => {
-        /* 최신이 위, 보관·삭제한 대화는 숨김 */ g.list.filter(m => typeof HIDE === 'undefined' || !HIDE[hkey(m)]).reverse().forEach(m => { const row = el('div', null, 'msg'); if (typeof setHide === 'function') { const hb = el('span', null, 'hidebtns'); [['보관', '🗄', '보관 (5F 대화 목록의 보관함에서 다시 볼 수 있어요)'], ['삭제', '🗑', '삭제 (화면에서 지움, 원본 기록 파일은 남아요)']].forEach(([h, ic, tt]) => { const b = el('button', ic); b.type = 'button'; b.title = tt; b.onclick = e => { e.stopPropagation(); if (h === '삭제' && !confirm('이 대화를 지울까요?\n(화면에서만 지워지고, 원본 대화기록 파일은 그대로 남아요)\n\n' + String(m.말 || '').slice(0, 80))) return; setHide(m, h); open(r); }; hb.appendChild(b); }); row.appendChild(hb); } row.appendChild(el('small', (m.날짜 !== g.list[0].날짜 ? m.날짜.slice(5) + ' ' : '') + (m.시각 || '') + ' ')); row.appendChild(el('b', (m.누가 || '') + (m.누구에게 ? ' → ' + m.누구에게 : ''))); const sp = el('span'); linkText(sp, ' ' + m.말, m.누가); row.appendChild(sp); if ((m.보여줄 || []).length) { const b = el('button', '📺 ' + (m.보여줄제목 || '보기'), 'chip'); b.type = 'button'; b.onclick = () => show(m.보여줄제목 || g.key, m.누가, [].concat(m.보여줄), 0); row.appendChild(document.createTextNode(' ')); row.appendChild(b); } dd.appendChild(row); });
+        /* 최신이 위, 보관·삭제한 대화는 숨김 */ g.list.filter(m => typeof HIDE === 'undefined' || !HIDE[hkey(m)]).reverse().forEach(m => { const row = el('div', null, 'msg'); if (typeof setHide === 'function') { const hb = el('span', null, 'hidebtns'); [['보관', '🗄', '보관 (5F 대화 목록의 보관함에서 다시 볼 수 있습니다)'], ['삭제', '🗑', '삭제 (화면에서 지움, 원본 기록 파일은 남습니다)']].forEach(([h, ic, tt]) => { const b = el('button', ic); b.type = 'button'; b.title = tt; b.onclick = e => { e.stopPropagation(); if (h === '삭제' && !confirm('이 대화를 지우시겠습니까?\n(화면에서만 지워지고, 원본 대화기록 파일은 그대로 남습니다)\n\n' + String(m.말 || '').slice(0, 80))) return; setHide(m, h); open(r); }; hb.appendChild(b); }); row.appendChild(hb); } row.appendChild(el('small', (m.날짜 !== g.list[0].날짜 ? m.날짜.slice(5) + ' ' : '') + (m.시각 || '') + ' ')); row.appendChild(el('b', (m.누가 || '') + (m.누구에게 ? ' → ' + m.누구에게 : ''))); const sp = el('span'); linkText(sp, ' ' + m.말, m.누가); row.appendChild(sp); if ((m.보여줄 || []).length) { const b = el('button', '📺 ' + (m.보여줄제목 || '보기'), 'chip'); b.type = 'button'; b.onclick = () => show(m.보여줄제목 || g.key, m.누가, [].concat(m.보여줄), 0); row.appendChild(document.createTextNode(' ')); row.appendChild(b); } dd.appendChild(row); });
       }, 'cjob');
       d.style.setProperty('--c', r.색);
       const files = g.proj ? projFiles(r, g.proj) : [];
@@ -1883,7 +1931,7 @@ requestAnimationFrame(loopMain);
     });
     // 오른쪽: 캐비넷
     right.appendChild(folder(`📦 결과물 (${proj.length}건)`, true, d => {
-      if (!proj.length) d.appendChild(el('div', '아직 정리된 결과물이 없어요.', 'f'));
+      if (!proj.length) d.appendChild(el('div', '아직 정리된 결과물이 없습니다.', 'f'));
       proj.slice().sort((a, b) => (!!a.곁일 - !!b.곁일) || (b.날짜 || '').localeCompare(a.날짜 || '')) /* 곁일: true 는 본업 아래로 */.forEach(p => {
         const dir = join(r.폴더, p.폴더 || '작업');
         d.appendChild(folder(`${p.이름 || p.폴더}`, false, pd => {
@@ -2020,9 +2068,9 @@ requestAnimationFrame(loopMain);
   function render() {
     box.innerHTML = ''; const x = el('button', '닫기 ✕', 'x'); x.type = 'button'; x.onclick = close; box.appendChild(x);
     box.appendChild(el('h3', '☀️ 출근 브리핑'));
-    if (!B) { box.appendChild(el('div', '아직 브리핑이 없어요. 쓰는 AI 앱에서 비서에게 "출근"이라고 말해 주세요.', 'warn')); return; }
-    box.appendChild(el('small', `${B.날짜 || ''}${B.요일 ? ' (' + B.요일 + ')' : ''} ${B.시각 || ''} · 비서가 각 팀 업무일지를 보고 정리했어요`));
-    if (B.날짜 && B.날짜 !== today()) box.appendChild(el('div', `오늘(${today().slice(5).replace('-', '/')}) 브리핑은 아직이에요. 아래는 ${B.날짜.slice(5).replace('-', '/')} 브리핑이에요. 비서에게 "출근"이라고 말하면 새로 정리해요.`, 'warn'));
+    if (!B) { box.appendChild(el('div', '아직 브리핑이 없습니다. 쓰는 AI 앱에서 비서에게 "출근"이라고 말해 주십시오.', 'warn')); return; }
+    box.appendChild(el('small', `${B.날짜 || ''}${B.요일 ? ' (' + B.요일 + ')' : ''} ${B.시각 || ''} · 비서가 각 팀 업무일지를 보고 정리했습니다`));
+    if (B.날짜 && B.날짜 !== today()) box.appendChild(el('div', `오늘(${today().slice(5).replace('-', '/')}) 브리핑은 아직입니다. 아래는 ${B.날짜.slice(5).replace('-', '/')} 브리핑입니다. 비서에게 "출근"이라고 말하면 새로 정리합니다.`, 'warn'));
     if ((B.요약 || []).length) { box.appendChild(el('h4', '📝 세 줄 요약')); const ol = el('ol'); B.요약.forEach(t => ol.appendChild(el('li', t))); box.appendChild(ol); }
     const turn = (B.대표님차례 || []).slice().sort((a, b) => (a.마감 || '9').localeCompare(b.마감 || '9'));
     if (turn.length) {
@@ -2140,7 +2188,7 @@ requestAnimationFrame(loopMain);
     const top = box.scrollTop;
     box.innerHTML = '<button class="todoX" type="button" aria-label="닫기" title="닫기">✕</button><h3></h3><small></small><ul class="tdlist"></ul><details class="tdrest"><summary></summary><ul class="tdlist"></ul></details><div class="tdbar"></div>';
     const [mine, others] = box.querySelectorAll('ul'), fold = box.querySelector('.tdrest');
-    box.querySelector('h3 + small').textContent = star.length ? '대표님이 ⭐로 고른 일이에요. ⭐를 다시 누르면 아래 목록으로 내려가요.' : '아직 고른 일이 없어요. 아래 목록에서 다시 챙길 일의 ☆를 눌러 주세요.';
+    box.querySelector('h3 + small').textContent = star.length ? '대표님이 ⭐로 고른 일입니다. ⭐를 다시 누르면 아래 목록으로 내려갑니다.' : '아직 고른 일이 없습니다. 아래 목록에서 다시 챙길 일의 ☆를 눌러 주십시오.';
     fold.hidden = !rest; fold.open = restOpen; fold.ontoggle = () => { restOpen = fold.open; }; fold.querySelector('summary').textContent = `직원들이 챙기는 일 ${rest}건`;
     box.querySelector('h3').textContent = `⭐ 중요한 일 ${left}건` + (held ? ` · 보류 ${held}건` : '');
     // 대표님이 코멘트(Enter)한 일은 검토한 것 → 맨 아래로, 먼저 검토한 것부터
@@ -2149,9 +2197,9 @@ requestAnimationFrame(loopMain);
       const li = document.createElement('li'); li.className = 'td2' + (i === active ? ' now' : '') + (later(x) ? ' later' : ''); li.dataset.i = i;
       li.innerHTML = '<label class="tdchk"><input type="checkbox" aria-label="고르기"></label><button type="button" class="tdstar"></button><b></b> <span></span><br><small></small> <span class="st"></span><div class="tdrow"><input class="tdcmd" type="text" maxlength="500" placeholder="📝 이 일로 비서에게 명령 (Enter)">'
         + '<button class="tdmic" type="button" title="음성으로 입력 (크롬) — 다 말하면 Enter">🎤</button>'
-        + '<button data-a="완료" title="끝났어요">✅ 완료</button>' + (later(x) ? '<button data-a="다시" title="다시 남은 일로">↩ 다시</button>' : '<button data-a="미룸" title="나중에">⏸ 보류</button>') + '<button data-a="중지" title="안 하기로">⛔ 중지</button></div>';
+        + '<button data-a="완료" title="끝났습니다">✅ 완료</button>' + (later(x) ? '<button data-a="다시" title="다시 남은 일로">↩ 다시</button>' : '<button data-a="미룸" title="나중에">⏸ 보류</button>') + '<button data-a="중지" title="안 하기로">⛔ 중지</button></div>';
       li.querySelector('.tdchk input').checked = sel.has(keyOf(x));
-      const st = li.querySelector('.tdstar'); st.textContent = x.중요 ? '⭐' : '☆'; st.title = x.중요 ? '중요한 일에서 내리기 (할 일은 그대로 남아요)' : '중요한 일로 올리기'; st.setAttribute('aria-label', st.title);
+      const st = li.querySelector('.tdstar'); st.textContent = x.중요 ? '⭐' : '☆'; st.title = x.중요 ? '중요한 일에서 내리기 (할 일은 그대로 남습니다)' : '중요한 일로 올리기'; st.setAttribute('aria-label', st.title);
       li.querySelector('b').textContent = '[' + (x.팀 || '') + ']'; li.querySelector('span').textContent = x.일;
       li.querySelector('small').textContent = [x.기다림 && '기다림: ' + x.기다림, x.마감 && dueText(x.마감), x.메모 && '메모: ' + x.메모].filter(Boolean).join(' · ');
       li.querySelector('.st').textContent = later(x) ? `⏸ 보류 (${x.미룬날 || ''})` : x.상태 === '명령함' ? `👀 검토함 · 📝 ${x.명령 || ''}` : '';
@@ -2175,11 +2223,11 @@ requestAnimationFrame(loopMain);
       const r = await fetch(API + 'todos', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(a ? { 줄: list.map(x => ({ dir: x._dir, 일: x.일 })), 할것: a } : { 되돌리기: undo }) });
       const j = await r.json();
       if (!('ok' in j) && a && list.length === 1) { busy = false; return act(TODO.findIndex(x => keyOf(x) === keyOf(list[0])), a, '', true); } // 예전 도우미: 한 줄은 예전 방식으로
-      if (!('ok' in j)) say('⚠ 도우미가 예전 판이에요. 서버실행 을 한 번 더블클릭해 주세요.');
+      if (!('ok' in j)) say('⚠ 도우미가 예전 판입니다. 서버실행 을 한 번 더블클릭해 주십시오.');
       else if (a) { if (j.되돌리기) undo = j.되돌리기; if (j.ok) list.forEach(x => sel.delete(keyOf(x)));
-        say((j.수 ? `${{ 완료: '✅ 완료', 미룸: '⏸ 보류', 중지: '⛔ 중지', 다시: '↩ 다시 할 일로', 중요: '⭐ 중요한 일로', 보통: '☆ 직원들이 챙기는 일로' }[a]} ${j.수}건을 팀 할일목록에 저장했어요.` : '') + (j.ok && j.수 < list.length ? ` ${list.length - j.수}건은 이미 바뀌어 있었어요.` : '') + (j.ok ? '' : ' ⚠ ' + j.error)); }
-      else { if (j.ok) undo = ''; say(j.ok ? '↩ 방금 처리를 되돌렸어요.' : '⚠ ' + j.error); }
-    } catch (e) { say('⚠ 도우미가 꺼져 있어요. 서버실행 을 더블클릭해 주세요.'); }
+        say((j.수 ? `${{ 완료: '✅ 완료', 미룸: '⏸ 보류', 중지: '⛔ 중지', 다시: '↩ 다시 할 일로', 중요: '⭐ 중요한 일로', 보통: '☆ 직원들이 챙기는 일로' }[a]} ${j.수}건을 팀 할일목록에 저장했습니다.` : '') + (j.ok && j.수 < list.length ? ` ${list.length - j.수}건은 이미 바뀌어 있었습니다.` : '') + (j.ok ? '' : ' ⚠ ' + j.error)); }
+      else { if (j.ok) undo = ''; say(j.ok ? '↩ 방금 처리를 되돌렸습니다.' : '⚠ ' + j.error); }
+    } catch (e) { say('⚠ 도우미가 꺼져 있습니다. 서버실행 을 더블클릭해 주십시오.'); }
     busy = false; if (typeof pollTodo === 'function') await pollTodo(); renderTodo();
   }
   box.addEventListener('change', e => { if (!e.target.matches('.tdchk input')) return; const k = keyOf(TODO[+e.target.closest('li').dataset.i]); e.target.checked ? sel.add(k) : sel.delete(k); bar(); });
@@ -2197,8 +2245,8 @@ requestAnimationFrame(loopMain);
     try {
       const r = await fetch(API + 'todo', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ dir: x._dir, 일: x.일, 할것: a, 말: words || '' }) });
       const j = await r.json();
-      say(j.ok ? ({ 완료: '✅ 끝낸 일로 적었어요.', 중지: '⛔ 안 하기로 적었어요.', 미룸: '⏸ 미뤄 뒀어요.', 다시: '↩ 다시 남은 일로 돌렸어요.', 명령: '📝 비서에게 보냈어요. 명령 창에서 진행이 보여요.' })[a] + ' (대화기록·업무일지에 기록)' : '⚠ ' + (j.error || '못 했어요'));
-    } catch (e) { say('⚠ 도우미가 꺼져 있어요. 서버실행 을 더블클릭해 주세요.'); }
+      say(j.ok ? ({ 완료: '✅ 끝낸 일로 적었습니다.', 중지: '⛔ 안 하기로 적었습니다.', 미룸: '⏸ 미뤄 뒀습니다.', 다시: '↩ 다시 남은 일로 돌렸습니다.', 명령: '📝 비서에게 보냈습니다. 명령 창에서 진행이 보입니다.' })[a] + ' (대화기록·업무일지에 기록)' : '⚠ ' + (j.error || '못 했습니다'));
+    } catch (e) { say('⚠ 도우미가 꺼져 있습니다. 서버실행 을 더블클릭해 주십시오.'); }
     busy = false; if (typeof pollTodo === 'function') await pollTodo(); renderTodo();
   }
   // 🎤 남은 일 코멘트도 음성으로: 누르면 듣고, 말한 내용을 칸에 채운다. 확인 후 Enter.
@@ -2206,14 +2254,14 @@ requestAnimationFrame(loopMain);
   box.addEventListener('click', e => {
     const m = e.target.closest('.tdmic'); if (!m) return; e.stopPropagation();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return say('⚠ 이 브라우저는 음성 인식이 안 돼요(크롬에서 열어 주세요).');
+    if (!SR) return say('⚠ 이 브라우저는 음성 인식이 안 됩니다(크롬에서 열어 주십시오).');
     if (rec) { rec.stop(); return; }
     const inp = m.closest('li').querySelector('.tdcmd'), base = inp.value ? inp.value.trimEnd() + ' ' : '';
     rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true;
     rec.onresult = ev => { inp.value = base + [...ev.results].map(r => r[0].transcript).join('').trim(); };
-    rec.onend = () => { rec = null; m.textContent = '🎤'; m.classList.remove('mic-on'); inp.focus(); say(inp.value ? '🎤 받아 적었어요. 맞으면 Enter.' : ''); };
+    rec.onend = () => { rec = null; m.textContent = '🎤'; m.classList.remove('mic-on'); inp.focus(); say(inp.value ? '🎤 받아 적었습니다. 맞으면 Enter.' : ''); };
     rec.onerror = ev => say('⚠ 음성 인식 오류: ' + ev.error);
-    m.textContent = '⏹'; m.classList.add('mic-on'); inp.focus(); say('🎤 듣는 중… 말을 마치면 멈춰요.'); rec.start();
+    m.textContent = '⏹'; m.classList.add('mic-on'); inp.focus(); say('🎤 듣는 중… 말을 마치면 멈춥니다.'); rec.start();
   }, true);
   box.addEventListener('click', e => { const b = e.target.closest('.tdstar'); if (!b) return; e.stopPropagation(); const x = TODO[+b.closest('li').dataset.i]; many([x], x.중요 ? '보통' : '중요'); }, true);
   box.addEventListener('click', e => { const b = e.target.closest('.tdrow button[data-a]'); if (!b) return; e.stopPropagation(); const li = b.closest('li'); act(+li.dataset.i, b.dataset.a); }, true);

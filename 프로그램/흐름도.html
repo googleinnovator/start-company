@@ -105,9 +105,9 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
     <div id="flowList" class="flist"></div>
     <div class="hint" style="margin-top:auto">
       <b>💡 연결하는 법</b><br>
-      • 카드 오른쪽 <b>파란 점(●)</b>을 끌어 다른 카드에 놓으면 선이 이어져요.<br>
-      • 빈 곳에 놓으면 새 카드가 바로 생겨요.<br>
-      • 선을 누르면 <b>"넘길 때 지시"</b>를 적거나 끊을 수 있어요.
+      • 카드 오른쪽 <b>파란 점(●)</b>을 끌어 다른 카드에 놓으면 선이 이어집니다.<br>
+      • 빈 곳에 놓으면 새 카드가 바로 생깁니다.<br>
+      • 선을 누르면 <b>"넘길 때 지시"</b>를 적거나 끊을 수 있습니다.
     </div>
   </aside>
 
@@ -134,7 +134,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
     <h3>▶ 이 흐름도로 일 시키기</h3>
     <div id="runSummary" class="hint"></div>
     <div class="field">
-      <label for="runInput">입력 내용 / 주제 (비워 두면 흐름도 지시대로 실행해요)</label>
+      <label for="runInput">입력 내용 / 주제 (비워 두면 흐름도 지시대로 실행합니다)</label>
       <textarea id="runInput" placeholder="예: 이번 주 고객 문의 정리해 줘 / 회의 메모 붙여넣기"></textarea>
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -274,8 +274,8 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
   function addEdge(f, fromId, toId, note) {
     if (!fromId || !toId || fromId === toId) return null;
     const dup = f.edges.find(e => e.from === fromId && e.to === toId);
-    if (dup) { toast('이미 연결된 선이에요.'); return dup; }
-    if (hasPath(f, toId, fromId)) { toast('순환(되돌아가는) 연결은 만들 수 없어요.'); return null; }
+    if (dup) { toast('이미 연결된 선입니다.'); return dup; }
+    if (hasPath(f, toId, fromId)) { toast('순환(되돌아가는) 연결은 만들 수 없습니다.'); return null; }
     const e = { id: uid('e'), from: fromId, to: toId, note: note || '' };
     f.edges.push(e);
     return e;
@@ -342,11 +342,11 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       const copy = JSON.parse(JSON.stringify(src));
       copy.id = uid('f'); copy.이름 = (copy.이름 || '흐름도') + ' (복사)'; delete copy.기본;
       flows.unshift(copy); curId = copy.id; selEdgeId = ''; selNodeId = copy.nodes[0]?.id || '';
-      renderAll(); toast('흐름도를 복제했어요.');
+      renderAll(); toast('흐름도를 복제했습니다.');
     });
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = e => {
       e.stopPropagation();
-      if (flows.length <= 1) return toast('흐름도는 최소 1개 이상 있어야 해요.');
+      if (flows.length <= 1) return toast('흐름도는 최소 1개 이상 있어야 합니다.');
       flows = flows.filter(x => x.id !== b.dataset.del);
       if (!flows.some(x => x.id === curId)) curId = flows[0].id;
       selEdgeId = ''; selNodeId = curFlow()?.nodes[0]?.id || '';
@@ -410,7 +410,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       clearHover();
       if (targetEl) {
         const edge = addEdge(f, fromNode.id, targetEl.dataset.nid, '');
-        if (edge) { selEdgeId = edge.id; selNodeId = ''; renderAll(); const ta = $('inEdgeNote'); if (ta) ta.focus(); toast('연결했어요! 오른쪽에 넘길 때 지시를 적어 보세요.'); }
+        if (edge) { selEdgeId = edge.id; selNodeId = ''; renderAll(); const ta = $('inEdgeNote'); if (ta) ta.focus(); toast('연결했습니다! 오른쪽에 넘길 때 지시를 적어 보십시오.'); }
         else renderWires();
         return;
       }
@@ -418,7 +418,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       const r = rect();
       const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
       if (Math.hypot(dx - p1.x, dy - p1.y) < 28) { renderWires(); return; }
-      if (f.nodes.length >= 10) { renderWires(); return toast('카드는 최대 10개까지 만들 수 있어요.'); }
+      if (f.nodes.length >= 10) { renderWires(); return toast('카드는 최대 10개까지 만들 수 있습니다.'); }
       const nn = {
         id: uid('n'), 제목: '새 팀 작업', 종류: '직원', 팀: '', 직원: '',
         지시: '{{이전결과}}를 바탕으로 맡은 일을 처리한다.',
@@ -428,7 +428,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       const edge = addEdge(f, fromNode.id, nn.id, '');
       selNodeId = nn.id; selEdgeId = '';
       renderAll();
-      toast('새 팀/직원 카드를 만들고 연결했어요! 오른쪽에서 팀과 지시를 고르세요.');
+      toast('새 팀/직원 카드를 만들고 연결했습니다! 오른쪽에서 팀과 지시를 고르십시오.');
       if (edge) renderWires();
     };
     window.addEventListener('pointermove', onMove);
@@ -460,7 +460,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
         <div class="nb">
           <div class="nt">${esc(n.제목 || '제목 없음')}</div>
           <div class="nw">담당: ${esc(whoLabel)}</div>
-          <div class="nd">${esc(n.지시 || '지시 내용을 적어 주세요')}</div>
+          <div class="nd">${esc(n.지시 || '지시 내용을 적어 주십시오')}</div>
         </div>
         <div class="nf"><button data-rm="1" title="카드 삭제">✕ 삭제</button></div>`;
       el.querySelector('.port.out').addEventListener('pointerdown', e => startWireDrag(n, e));
@@ -504,12 +504,12 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
           <label for="inEdgeNote">어떻게 일할지 / 넘길 때 지시</label>
           <textarea id="inEdgeNote" placeholder="예: 위 자료에서 핵심 숫자만 뽑아 카드뉴스 3장 초안으로 써 줘">${esc(edge.note || '')}</textarea>
         </div>
-        <div class="hint">여기에 적은 지시는 앞 단계 결과와 함께 <b>${esc(b?.제목 || '다음 팀')}</b>에게 바로 전달돼요.</div>
+        <div class="hint">여기에 적은 지시는 앞 단계 결과와 함께 <b>${esc(b?.제목 || '다음 팀')}</b>에게 바로 전달됩니다.</div>
         <button id="btnDelEdge" class="btn err">🗑 선 끊기</button>`;
       $('inEdgeNote').oninput = e => { edge.note = e.target.value; renderWires(); };
       $('btnDelEdge').onclick = () => {
         f.edges = f.edges.filter(x => x.id !== edge.id);
-        selEdgeId = ''; renderAll(); toast('연결선을 끊었어요.');
+        selEdgeId = ''; renderAll(); toast('연결선을 끊었습니다.');
       };
       return;
     }
@@ -517,7 +517,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
     $('inspTitle').textContent = '단계 설정';
     if (!n) {
       $('inspPos').textContent = '';
-      box.innerHTML = '<div class="hint">카드나 연결선을 누르면 여기에서 팀·직원·지시를 고칠 수 있어요.</div>';
+      box.innerHTML = '<div class="hint">카드나 연결선을 누르면 여기에서 팀·직원·지시를 고칠 수 있습니다.</div>';
       return;
     }
     const incoming = f.edges.filter(e => e.to === n.id);
@@ -568,7 +568,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
 
   function removeNode(id) {
     const f = curFlow(); if (!f) return;
-    if (f.nodes.length <= 1) return toast('카드는 최소 1개 이상 있어야 해요.');
+    if (f.nodes.length <= 1) return toast('카드는 최소 1개 이상 있어야 합니다.');
     f.nodes = f.nodes.filter(n => n.id !== id);
     f.edges = f.edges.filter(e => e.from !== id && e.to !== id);
     if (selNodeId === id) selNodeId = f.nodes[0]?.id || '';
@@ -577,7 +577,7 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
 
   function addNode(isPar) {
     const f = curFlow(); if (!f) return;
-    if (f.nodes.length >= 10) return toast('카드는 최대 10개까지 만들 수 있어요.');
+    if (f.nodes.length >= 10) return toast('카드는 최대 10개까지 만들 수 있습니다.');
     const base = nodeById(f, selNodeId) || f.nodes[f.nodes.length - 1];
     const nn = {
       id: uid('n'),
@@ -625,9 +625,9 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       const j = await r.json();
       if (!r.ok) throw Error(j.error || '저장 실패');
       helperOn = true; checkHelper();
-      toast('💾 메모리/업무흐름도.json에 저장했어요.');
+      toast('💾 메모리/업무흐름도.json에 저장했습니다.');
     } catch (_) {
-      toast('🟡 도우미가 꺼져 있어 이 브라우저에만 임시 저장했어요. (서버실행.bat을 켜면 파일에 저장돼요)');
+      toast('🟡 도우미가 꺼져 있어 이 브라우저에만 임시 저장했습니다. (서버실행.bat을 켜면 파일에 저장됩니다)');
     }
   }
 
@@ -654,9 +654,9 @@ svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-das
       const j = await r.json();
       if (!r.ok) throw Error(j.error || '실행 실패');
       $('runModal').style.display = 'none';
-      toast(`▶ 「${payload.이름}」 실행을 시작했어요! 사무실 명령 창에서 진행 상황을 볼 수 있어요.`);
+      toast(`▶ 「${payload.이름}」 실행을 시작했습니다! 사무실 명령 창에서 진행 상황을 볼 수 있습니다.`);
     } catch (e) {
-      toast(e instanceof TypeError ? '⚠ 도우미가 꺼져 있어요. 회사 폴더의 서버실행.bat을 먼저 켜 주세요.' : '⚠ ' + e.message);
+      toast(e instanceof TypeError ? '⚠ 도우미가 꺼져 있습니다. 회사 폴더의 서버실행.bat을 먼저 켜 주십시오.' : '⚠ ' + e.message);
     }
   }
 

@@ -37,15 +37,15 @@ def look(x, path):
     """결과 파일 하나 → (상태, 설명)"""
     s = open(path, encoding="utf-8", errors="replace").read()
     if len(s.strip()) < x.get("최소글자", 100):
-        return "주의", "파일은 있는데 내용이 거의 없어요"
+        return "주의", "파일은 있는데 내용이 거의 없습니다"
     lost = [w for w in x.get("꼭있을말", []) if w not in s]
     if lost:
-        return "주의", f"결과에 '{lost[0]}' 부분이 없어요"
+        return "주의", f"결과에 '{lost[0]}' 부분이 없습니다"
     if not x.get("실패말"):
-        return "좋음", "결과를 확인했어요"
+        return "좋음", "결과를 확인했습니다"
     hit = [r.strip() for r in s.splitlines() if re.search(x["실패말"], r)]
     rows = [r.strip("|").split("|")[0].strip() for r in hit if r.startswith("|")] or [re.sub(r"[*#>`]", "", r).strip()[:60] for r in hit]  # 표가 있으면 표의 첫 칸(사이트 이름)만
-    return ("주의", "못 본 곳: " + ", ".join(dict.fromkeys(rows[:3]))) if rows else ("좋음", "결과를 확인했어요")
+    return ("주의", "못 본 곳: " + ", ".join(dict.fromkeys(rows[:3]))) if rows else ("좋음", "결과를 확인했습니다")
 
 
 def by_file(x, now):
@@ -73,7 +73,7 @@ def by_file(x, now):
     elif x.get("기다림"):
         st, why = "기다림", x["기다림"]
     else:
-        st, why = "안됨", f"{md(past[0])} 결과가 없어요"
+        st, why = "안됨", f"{md(past[0])} 결과가 없습니다"
     return {"상태": st, "설명": why, "마지막": last, "파일": rel(last) if last else "", "지난": dots}
 
 
@@ -87,7 +87,7 @@ def board(now=None):
         try:
             r.update(by_file(x, now))
         except Exception as e:  # 확인을 못 한 것을 좋음으로 보이게 하지 않는다
-            r.update({"상태": "주의", "설명": f"확인하지 못했어요: {e}"})
+            r.update({"상태": "주의", "설명": f"확인하지 못했습니다: {e}"})
         out.append(r)
     return {"확인시각": now.strftime("%H:%M"), "목록": out}
 

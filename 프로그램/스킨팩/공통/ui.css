@@ -79,3 +79,8 @@ body[data-phase="4"] #view{background:radial-gradient(ellipse at center,#23385f,
 #flat [data-mode=work] .line{color:#fff}#flat .line:disabled{cursor:default;opacity:1}#flat .line:not(:disabled):hover{text-decoration:underline}
 #flat ul{margin:7px 0 0;padding:7px 0 0 16px;border-top:1px dashed #ffffff33;font-size:12px;line-height:1.5;color:#ffe2a6;overflow-wrap:anywhere}
 #flat [hidden]{display:none}
+/* 사무실 하나: 한 층에 직원 자리를 나란히 놓는다 */
+#flat .open{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;align-items:start}
+#flat .open .title,#flat .open ul{grid-column:1/-1;margin:0}
+#flat .open .who{border:1px solid #ffffff1f;border-radius:8px;padding:9px;background:#1d2a40;min-height:64px;align-content:start}
+#flat .name:disabled{opacity:1;cursor:default}#flat .name:not(:disabled):hover{text-decoration:underline}

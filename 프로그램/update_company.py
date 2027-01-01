@@ -15,10 +15,11 @@ OLD_DOCS = ["README.md", "처음읽어주세요.txt", "업데이트.bat", "회�
 BOSS = "AI팀/비서실"
 KEEP = {"AI팀", "메모리", "프로그램", "_백업", "_보관", "_최종본", ".", ".."}
 # 배포본에 들어 있던 파일의 지문. 다르면 직접 고쳐 쓴 것이다
-SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776", "c71ca37bac8c03e0"]}
+SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776", "c71ca37bac8c03e0", "b924338b1d627a1d"]}
 DOORS = {"446ed95f96e61c65", "e81d74f27e399045", "afec76271a1c2753",  # 1.0
          "5d9f74f4ea2093c2", "baa0d857deaae687", "863acc6457891e40",  # 1.1, 1.2
-         "22a2123d28d67aff", "372f278b94f5d4d1", "fcaf8fe1365be5ad"}  # 1.3
+         "22a2123d28d67aff", "372f278b94f5d4d1", "fcaf8fe1365be5ad",  # 1.3
+         "307d09201d95e038", "105110a1f20d7015", "10f1750cb5d5b346"}  # 1.4 첫 판
 GO = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>회사 화면</title>
 <script>location.replace('index.html' + location.search + location.hash);</script>
 <noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript></head>
@@ -26,7 +27,7 @@ GO = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>회사
 """
 DOOR = """
 ## 1.1부터 더한 안내
-- 일을 받으면 먼저 `메모리/규칙/AI별_할수있는일.md` 1번대로 "할 수 있어요 / 일부 / 찾아볼게요 / 못 해요"를 첫 줄에 말한다.
+- 일을 받으면 먼저 `메모리/규칙/AI별_할수있는일.md` 1번대로 "할 수 있습니다 / 일부 / 찾아보겠습니다 / 못 합니다"를 첫 줄에 말한다.
 - `메모리/규칙/회사규칙집.md`는 이 회사의 헌법이다. 팀 폴더에서 대화를 열어도 회사규칙집을 먼저 따른다.
 - 코드를 만들거나 고칠 때는 ponytail 스킬(`{skill}/ponytail/SKILL.md`)을 먼저 적용한다.
 """
@@ -34,7 +35,7 @@ RULE11 = """
 ## 1.1에서 더한 규칙
 - 이 파일은 회사의 헌법이다. 회사규칙집 → 팀규칙 → 직원 지시서 → 직원 성격 순서로 앞의 것을 따른다.
 - 팀을 정하지 않은 말은 비서(없으면 첫 팀장)가 먼저 받아 적고 맞는 팀에 전한다. 잡담은 바로 답한다.
-- 할 수 있다/없다를 첫 줄에 말한다. 기준은 `메모리/규칙/AI별_할수있는일.md`. 해 보기 전엔 "못 해요"라고 하지 않는다.
+- 할 수 있다/없다를 첫 줄에 말한다. 기준은 `메모리/규칙/AI별_할수있는일.md`. 해 보기 전엔 "못 합니다"라고 하지 않는다.
 - 기록은 덧붙이기만 한다. 대화기록·업무일지는 지우거나 고쳐 쓰지 않는다.
 - 문서를 크게 고칠 땐 이전 판을 날짜를 붙여 남긴다.
 - 돈은 AI가 보내지 않는다. 로그인·인증서·최종 승인은 대표가 한다.
@@ -119,7 +120,7 @@ def move(a, b):
 
 
 def choose():
-    print("\n지금 쓰는 회사 폴더를 골라 주세요. (index.html 이나 회사.html 이 들어 있는 폴더)")
+    print("\n지금 쓰는 회사 폴더를 골라 주십시오. (index.html 이나 회사.html 이 들어 있는 폴더)")
     try:
         import tkinter
         from tkinter import filedialog
@@ -312,19 +313,19 @@ def undo(old, log, rec):
 def run_undo(old, ask):
     log, rec = last_log(old)
     if not log:
-        stop(f"{VER} 업데이트 기록이 없어서 되돌릴 것이 없어요. 아무것도 바꾸지 않았어요.")
+        stop(f"{VER} 업데이트 기록이 없어서 되돌릴 것이 없습니다. 아무것도 바꾸지 않았습니다.")
     if running(old, "메모리/회사설정.js"):
-        stop("이 회사의 화면이 켜져 있어요. 검은 창(서버실행)을 모두 닫고 다시 해 주세요. 아무것도 바꾸지 않았어요.")
-    print(f"\n{rec['때']}에 한 {VER} 업데이트를 되돌려요. 그 뒤에 쌓인 대화기록과 결과물은 그대로 남아요.")
+        stop("이 회사의 화면이 켜져 있습니다. 검은 창(서버실행)을 모두 닫고 다시 해 주십시오. 아무것도 바꾸지 않았습니다.")
+    print(f"\n{rec['때']}에 한 {VER} 업데이트를 되돌립니다. 그 뒤에 쌓인 대화기록과 결과물은 그대로 남습니다.")
     if ask and input("진행하려면 Enter, 그만두려면 n 을 누르고 Enter: ").strip().lower().startswith("n"):
-        stop("그만뒀어요. 아무것도 바꾸지 않았어요.")
+        stop("그만뒀습니다. 아무것도 바꾸지 않았습니다.")
     try:
         later = undo(old, log, rec)
     except OSError as e:
-        stop(f"열려 있는 파일이 있어서 다 되돌리지 못했어요. AI 앱과 회사 화면을 모두 닫고 똑같이 한 번 더 하면 이어서 되돌려요.\n({e})")
-    print("\n✅ 바꾸기 전으로 되돌렸어요.")
+        stop(f"열려 있는 파일이 있어서 다 되돌리지 못했습니다. AI 앱과 회사 화면을 모두 닫고 똑같이 한 번 더 하면 이어서 되돌립니다.\n({e})")
+    print("\n✅ 바꾸기 전으로 되돌렸습니다.")
     if later:
-        print("업데이트 뒤에 고친 이 파일들은 예전 것으로 돌아갔어요. 고친 것은 백업 폴더의 「되돌리며_뺀것」에 있어요:\n  " + "\n  ".join(later))
+        print("업데이트 뒤에 고친 이 파일들은 예전 것으로 돌아갔습니다. 고친 것은 백업 폴더의 「되돌리며_뺀것」에 있습니다:\n  " + "\n  ".join(later))
     print("백업 폴더: " + os.path.dirname(log))
 
 
@@ -335,25 +336,25 @@ def main():
     old = (args[0] if args and args[0] else choose()).strip().strip('"\'')
     old = os.path.abspath(old) if old else ""
     if not old or not os.path.isdir(old):
-        stop("폴더를 고르지 않아서 아무것도 바꾸지 않았어요.")
+        stop("폴더를 고르지 않아서 아무것도 바꾸지 않았습니다.")
     if os.path.normcase(old) == os.path.normcase(NEW):
-        stop(f"새로 받은 {VER} 폴더를 고르셨어요. 지금까지 쓰던 회사 폴더를 골라 주세요. 아무것도 바꾸지 않았어요.")
+        stop(f"새로 받은 {VER} 폴더를 고르셨습니다. 지금까지 쓰던 회사 폴더를 골라 주십시오. 아무것도 바꾸지 않았습니다.")
     if "--undo" in flags:
         return run_undo(old, ask)
     log, rec = last_log(old, ("시작",))
     if log:
-        print("지난번 업데이트가 중간에 멈춘 흔적이 있어서 먼저 되돌려요.")
+        print("지난번 업데이트가 중간에 멈춘 흔적이 있어서 먼저 되돌립니다.")
         undo(old, log, rec)
     flat = os.path.exists(at(old, "회사설정.js"))  # 1.0~1.2 모양
     conf = "회사설정.js" if flat else "메모리/회사설정.js"
     if not os.path.exists(at(old, conf)):
-        stop("이 폴더에는 회사설정.js 가 없어요. 회사 폴더를 다시 골라 주세요. 아무것도 바꾸지 않았어요.\n" + old)
+        stop("이 폴더에는 회사설정.js 가 없습니다. 회사 폴더를 다시 골라 주십시오. 아무것도 바꾸지 않았습니다.\n" + old)
     if not flat and not os.path.exists(at(old, "프로그램/자리.py")):
-        stop("이 회사는 프로그램 짜임이 달라서 이 도구로 바꾸지 않아요. 아무것도 바꾸지 않았어요.")
+        stop("이 회사는 프로그램 짜임이 달라서 이 도구로 바꾸지 않습니다. 아무것도 바꾸지 않았습니다.")
     try:
         c = 자리.js_text(rd(at(old, conf)), "COMPANY") or {}
     except ValueError as e:
-        stop(f"회사설정.js 를 읽지 못했어요({e}). AI에게 \"회사설정.js 의 틀린 곳을 고쳐 줘\"라고 한 뒤 다시 해 주세요. 아무것도 바꾸지 않았어요.")
+        stop(f"회사설정.js 를 읽지 못했습니다({e}). AI에게 \"회사설정.js 의 틀린 곳을 고쳐 줘\"라고 한 뒤 다시 해 주십시오. 아무것도 바꾸지 않았습니다.")
 
     # 1) 계획
     now = datetime.datetime.now()
@@ -368,7 +369,7 @@ def main():
     moves += [(f"{s}/{k}", f"{keep}{s.strip('.').replace('/', '_')}/{k}") for s in SKILLS for k in RETIRED if os.path.exists(at(old, f"{s}/{k}"))]
     clash = [b for a, b in moves if os.path.exists(at(old, b))]
     if clash:
-        stop("옮길 자리에 같은 이름이 이미 있어서 멈췄어요. 아무것도 바꾸지 않았어요:\n  " + "\n  ".join(clash))
+        stop("옮길 자리에 같은 이름이 이미 있어서 멈췄습니다. 아무것도 바꾸지 않았습니다:\n  " + "\n  ".join(clash))
     before = tree(old)
 
     def where(p):  # 지금 자리 → 새 자리
@@ -388,33 +389,33 @@ def main():
         except ValueError:
             good = False
         if not good:
-            stop("회사설정.js 의 팀 폴더 칸을 안전하게 고치지 못해서 멈췄어요. 아무것도 바꾸지 않았어요. AI에게 이 화면을 보여 주세요.")
+            stop("회사설정.js 의 팀 폴더 칸을 안전하게 고치지 못해서 멈췄습니다. 아무것도 바꾸지 않았습니다. AI에게 이 화면을 보여 주십시오.")
         text.append(("메모리/회사설정.js", s))
     was = {where(p): h for p, h in before.items()}
     jobs = [(d, s) for d, s in jobs if was.get(d) != digest(s)]
     change = [d for d, _ in jobs] + [d for d, _ in text]
     print(f"\n회사: {c.get('이름') or '(이름 없음)'}\n폴더: {old}")
     if not change and not moves:
-        print(f"이미 {VER}예요. 바꿀 것이 없어요.")
+        print(f"이미 {VER}입니다. 바꿀 것이 없습니다.")
         if ask and last_log(old)[0] and input("업데이트하기 전으로 되돌리려면 '되돌리기'라고 쓰고 Enter, 그냥 닫으려면 Enter: ").strip() == "되돌리기":
             run_undo(old, ask)
         return
 
     # 2) 알리고 묻기
     if running(old, conf):
-        stop("이 회사의 화면이 켜져 있어요. 검은 창(서버실행)을 모두 닫고 다시 해 주세요. 아무것도 바꾸지 않았어요.")
+        stop("이 회사의 화면이 켜져 있습니다. 검은 창(서버실행)을 모두 닫고 다시 해 주십시오. 아무것도 바꾸지 않았습니다.")
     if moves and flat:
-        print("맨 위 폴더를 이렇게 정리해요:")
+        print("맨 위 폴더를 이렇게 정리합니다:")
         for a, b in moves:
             if not a.startswith("."):
                 print(f"  {a}  →  {b}")
     print(f"새로 넣거나 바꿀 파일 {len(change)}개 (화면, 프로그램, 안내 틀, 스킬, 글 속의 폴더 자리)")
-    print("내용을 그대로 두는 것: 대화기록, 업무일지, 남은 일, 결과물 (자리만 옮겨요)")
+    print("내용을 그대로 두는 것: 대화기록, 업무일지, 남은 일, 결과물 (자리만 옮깁니다)")
     mine = [f for f, hs in SCREENS.items() if os.path.exists(at(old, f)) and finger(at(old, f)) not in hs and rd(at(old, f)) != GO]
     if mine:
-        print(f"⚠ {', '.join(mine)} 을(를) 직접 고쳐 쓰셨어요. {VER} 화면으로 바뀌면 직접 더한 기능은 화면에서 사라져요. 고친 파일은 백업이나 _보관 에 남아요.")
-    if ask and input("\nAI 앱에서 이 폴더의 일이 끝났는지 확인하고 Enter를 눌러 주세요. 그만두려면 n 을 누르고 Enter: ").strip().lower().startswith("n"):
-        stop("그만뒀어요. 아무것도 바꾸지 않았어요.")
+        print(f"⚠ {', '.join(mine)} 을(를) 직접 고쳐 쓰셨습니다. {VER} 화면으로 바뀌면 직접 더한 기능은 화면에서 사라집니다. 고친 파일은 백업이나 _보관 에 남습니다.")
+    if ask and input("\nAI 앱에서 이 폴더의 일이 끝났는지 확인하고 Enter를 눌러 주십시오. 그만두려면 n 을 누르고 Enter: ").strip().lower().startswith("n"):
+        stop("그만뒀습니다. 아무것도 바꾸지 않았습니다.")
 
     # 3) 백업이 모두 끝난 뒤에만 바꾸기 시작한다
     back = os.path.join(old, "_백업", f"{now:%Y-%m-%d}", stamp)
@@ -423,7 +424,7 @@ def main():
         if d in moved:
             copy(moved[d], at(back, d))
             if digest(at(back, d)) != was[d]:
-                stop("백업이 제대로 안 돼서 멈췄어요. 아무것도 바꾸지 않았어요: " + d)
+                stop("백업이 제대로 안 돼서 멈췄습니다. 아무것도 바꾸지 않았습니다: " + d)
     log = os.path.join(back, "업데이트기록.json")
     rec = {"판": VER, "상태": "시작", "때": f"{now:%Y-%m-%d %H:%M}", "옮김": moves,
            "바꿈": {d: "" for d in change if d in moved}, "더함": {d: "" for d in change if d not in moved}}
@@ -438,13 +439,13 @@ def main():
         after = tree(old)
         lost = [p for p in was if p not in after]
         if lost:
-            raise OSError("옮긴 뒤에 안 보이는 파일이 있어요: " + ", ".join(lost[:3]))
+            raise OSError("옮긴 뒤에 안 보이는 파일이 있습니다: " + ", ".join(lost[:3]))
     except OSError as e:
         try:
             undo(old, log, rec)
-            stop(f"파일이 열려 있거나 쓸 수 없어서 멈췄고, 바꾸기 전으로 모두 되돌렸어요.\nAI 앱, 회사 화면, 열어 둔 문서를 닫고 다시 해 주세요.\n({e})")
+            stop(f"파일이 열려 있거나 쓸 수 없어서 멈췄고, 바꾸기 전으로 모두 되돌렸습니다.\nAI 앱, 회사 화면, 열어 둔 문서를 닫고 다시 해 주십시오.\n({e})")
         except OSError as e2:
-            stop(f"멈췄는데 다 되돌리지 못했어요. AI 앱과 열어 둔 문서를 모두 닫고 이 도구를 다시 실행하면 먼저 되돌려요.\n({e} / {e2})")
+            stop(f"멈췄는데 다 되돌리지 못했습니다. AI 앱과 열어 둔 문서를 모두 닫고 이 도구를 다시 실행하면 먼저 되돌립니다.\n({e} / {e2})")
     for k in ("바꿈", "더함"):
         rec[k] = {d: after.get(d, "") for d in rec[k]}
     rec["상태"] = "끝"
@@ -455,17 +456,17 @@ def main():
     if os.path.exists(diary):
         with open(diary, "a", encoding="utf-8") as f:
             f.write(f"\n- {now:%Y-%m-%d} · AI 회사 {VER}로 업데이트.{' 폴더 자리를 정리함' if flat else ''} (바뀐 파일의 이전 판: `_백업/{now:%Y-%m-%d}/{stamp}/`)\n")
-    print(f"\n✅ {VER}로 바꿨어요. 내용이 그대로인 파일 {same}개를 하나하나 확인했어요.")
+    print(f"\n✅ {VER}로 바꿨습니다. 내용이 그대로인 파일 {same}개를 하나하나 확인했습니다.")
     if odd:
-        print("⚠ 바꾸지 않았는데 달라진 파일이 있어요(다른 프로그램이 쓰는 중일 수 있어요): " + ", ".join(odd[:5]))
+        print("⚠ 바꾸지 않았는데 달라진 파일이 있습니다(다른 프로그램이 쓰는 중일 수 있습니다): " + ", ".join(odd[:5]))
     tops = {"index.html", "서버실행.bat", "CLAUDE.md", "AGENTS.md", "GEMINI.md", "처음읽어주세요.txt", "업데이트.bat"} | KEEP
     rest = [x for x in sorted(os.listdir(old)) if x not in tops and not x.startswith(".") and os.path.abspath(os.path.join(old, x)) != NEW and x.lower() not in ("desktop.ini", "thumbs.db")]
     if rest:
-        print("맨 위에 그대로 둔 것(직접 만드신 것이라 옮기지 않았어요): " + ", ".join(rest))
+        print("맨 위에 그대로 둔 것(직접 만드신 것이라 옮기지 않았습니다): " + ", ".join(rest))
     if not c.get("개발로봇"):
-        print("🤖 코딩 로봇 트리봇을 들이고 싶으면 AI에게 \"프로그램/업데이트_안내.md 읽고 트리봇 들여 줘\"라고 하세요. 지금 직원은 그대로예요.")
-    print(f"이전 파일은 여기 있어요: {back}")
-    print("이제 회사 폴더의 「서버실행」을 더블클릭하세요. 마음에 안 들면 「업데이트」를 다시 눌러 같은 폴더를 고르고 '되돌리기'라고 쓰면 돼요.")
+        print("🤖 코딩 로봇 트리봇을 들이고 싶으면 AI에게 \"프로그램/업데이트_안내.md 읽고 트리봇 들여 줘\"라고 하십시오. 지금 직원은 그대로입니다.")
+    print(f"이전 파일은 여기 있습니다: {back}")
+    print("이제 회사 폴더의 「서버실행」을 더블클릭하십시오. 마음에 안 들면 「업데이트」를 다시 눌러 같은 폴더를 고르고 '되돌리기'라고 쓰면 됩니다.")
 
 
 if __name__ == "__main__":

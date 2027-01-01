@@ -20,18 +20,19 @@ async function setSmoke(name,on){
 }
 function choose(i,notify=true){
  selected=i;const r=rooms[i];
- gx=r?r.x:0;gz=r?r.z:0;gzoom=r?2.45:1;
+ const spread=r?.한방?bays:[r],mid=k=>spread.reduce((n,b)=>n+b[k],0)/spread.length;
+ gx=r?mid('x'):0;gz=r?mid('z'):0;gzoom=r?Math.max(1.1,2.45/Math.sqrt(spread.length)):1;
  [...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i+1===j));
  const info=$('#info');
- info.textContent=r?r.이름+' · '+r.w+'×'+r.h:'드래그 이동　휠 확대·축소　Shift + 드래그 회전　Space 전체';
- if(r)for(const person of r.people){
+ info.textContent=r?r.이름+' · '+(r.한방?bays.length+'칸':r.w+'×'+r.h):'드래그 이동　휠 확대·축소　Shift + 드래그 회전　Space 전체';
+ if(r)for(const person of r.모두||r.people){
   const name=document.createElement('button');name.textContent=person.이름;name.className='staff-name';name.dataset.person=person.이름;name.onclick=()=>staffStatus.pick(person.이름);
   name.style.cssText='border-left:7px solid '+person.옷+';padding-left:4px';info.append(name);
-  if(!person.로봇){const puff=document.createElement('button'),paint=()=>{const on=smokers.has(person.이름);puff.textContent=on?'🚬 켬':'🚬';puff.style.opacity=on?1:.6;puff.setAttribute('aria-pressed',on);puff.title=person.이름+(on?' · 쉴 때 담배를 피워요. 누르면 꺼요':' · 담배 안 피워요. 누르면 켜요')};puff.className='staff-name';paint();puff.onclick=()=>setSmoke(person.이름,!smokers.has(person.이름)).then(paint,()=>{$('#info').dataset.note='1';out.textContent='담배 설정을 저장하지 못했어요. 서버실행이 켜져 있는지 봐 주세요';setTimeout(()=>{delete $('#info').dataset.note},4000)});info.append(puff)}
+  if(!person.로봇){const puff=document.createElement('button'),paint=()=>{const on=smokers.has(person.이름);puff.textContent=on?'🚬 켬':'🚬';puff.style.opacity=on?1:.6;puff.setAttribute('aria-pressed',on);puff.title=person.이름+(on?' · 쉴 때 담배를 피웁니다. 누르면 끕니다':' · 담배 안 피웁니다. 누르면 켭니다')};puff.className='staff-name';paint();puff.onclick=()=>setSmoke(person.이름,!smokers.has(person.이름)).then(paint,()=>{$('#info').dataset.note='1';out.textContent='담배 설정을 저장하지 못했습니다. 서버실행이 켜져 있는지 봐 주십시오';setTimeout(()=>{delete $('#info').dataset.note},4000)});info.append(puff)}
  }
  if(r&&notify&&parent!==window)parent.postMessage({type:'tycoon-room',room:r.이름},'*');
  if(r&&!r.외부&&live&&parent===window){let a=document.createElement('a');a.href='../../index.html?팀='+encodeURIComponent(r.teams?.[0]||r.이름);a.textContent='기존 업무 열기';info.append(a)}
- if(!$('#flat').hidden)$('#flat').children[Math.max(0,i)]?.scrollIntoView({block:'start',behavior:'smooth'});
+ if(!$('#flat').hidden)$('#flat').querySelector('[data-room="'+Math.max(0,i)+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});
  dirty=true
 }
 function btn(label,fn,el){
@@ -39,14 +40,14 @@ function btn(label,fn,el){
 }
 btn('전체',()=>choose(-1),$('nav'));
 const labels=rooms.map((r,i)=>{
- btn(r.이름,()=>choose(i),$('nav'));
+ btn(r.이름,()=>choose(i),$('nav')).hidden=!!(r.가상||r.덧칸);
  const b=btn(r.이름,()=>choose(i),tags);b.style.setProperty('--c',r.색);return b
 });
 
 const eduMeeting={active:false,seats:new Map(),slots:[[-3.05,0,1],[-1.8,-1.22,0],[.6,-1.22,0],[.6,1.22,2],[-1.8,1.22,2],[3.05,0,3],[-.6,-1.22,0],[1.8,-1.22,0],[-.6,1.22,2],[1.8,1.22,2]]}; // 가운데 탁자 의자 자리
 const paintPlan=plan();choose(-1);
 function mode(){
- if(skin.value==='3'&&!render)try{render=makeRenderer(canvas)}catch(err){console.error(err);skin.value='2';out.textContent='3D 블록을 못 켜서 2D 평면도로 바꿨어요'}
+ if(skin.value==='3'&&!render)try{render=makeRenderer(canvas)}catch(err){console.error(err);skin.value='2';out.textContent='3D 블록을 못 켜서 2D 평면도로 바꿨습니다'}
  const flat=skin.value==='2';const walk=$('#outing');if(walk)walk.hidden=flat||eduMeeting.active;if($('#meeting'))$('#meeting').hidden=flat;canvas.hidden=tags.hidden=$('aside').hidden=flat;$('#flat').hidden=!flat;paintPlan();
  if(flat&&render)out.textContent='';dirty=true
 }
@@ -118,7 +119,7 @@ function frame(now){
  if(tiltTo!==null){tilt+=(tiltTo-tilt)*k;if(!newYear.active&&Math.abs(tiltTo-tilt)<.003)tiltTo=null}
  const project=render(angle,tilt,x,z,zoom,dt);if(!project)return;
  rooms.forEach((r,i)=>{
-  const b=labels[i];b.hidden=selected>=0&&i!==selected||canvas.clientWidth<275&&selected<0;
+  const b=labels[i];b.hidden=r.가상||r.덧칸||selected>=0&&i!==selected||canvas.clientWidth<275&&selected<0;
   if(!b.hidden)place(b,project(r.x,1.7,r.z-2.65))
  });
 
@@ -146,7 +147,7 @@ function frame(now){
 requestAnimationFrame(frame);
 window.addEventListener('message',e=>{
  if(e.source!==parent||parent===window)return;
- if(e.data?.type==='lounge-lines'&&dialogue&&dialogue.round===e.data.round){dialogue.lines=e.data.lines;dialogue.first=e.data.first;chatter.classList.toggle('order',!!e.data.source);chatter.title=e.data.source?'누르면 이 일로 명령할 수 있어요':''}
+ if(e.data?.type==='lounge-lines'&&dialogue&&dialogue.round===e.data.round){dialogue.lines=e.data.lines;dialogue.first=e.data.first;chatter.classList.toggle('order',!!e.data.source);chatter.title=e.data.source?'누르면 이 일로 명령할 수 있습니다':''}
  if(e.data?.type==='office-busy'){officeBusy=e.data.busy;staffStatus.update(e.data.work);dayCycle.update(e.data);planWork=e.data.work;planTodo=e.data.todo||{};paintPlan();dirty=true}
  if(e.data?.type==='tycoon-visibility'){
   active=!!e.data.active;dirty=true;

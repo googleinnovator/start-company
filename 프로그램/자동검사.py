@@ -101,7 +101,7 @@ def check_file(path_str: str) -> list[str]:
             for label, pattern in SECRET_RULES:
                 if pattern.search(line):
                     errors.append(
-                        f"보안/개인정보 차단: {label} 감지 (line {lineno}) — 값을 지우거나 환경변수를 쓰세요"
+                        f"보안/개인정보 차단: {label} 감지 (line {lineno}) — 값을 지우거나 환경변수를 쓰십시오"
                     )
 
     return errors

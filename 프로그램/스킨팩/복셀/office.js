@@ -266,7 +266,7 @@ function buildOffice(output){
   const look={성별:gender,머리:cut,머리색:p.머리||color,안경:!!frame,안경테:frame||'#34405d',
    ...(id===0?company?.대표외모:p.이름===secretary?company?.비서?.외모:p.외모)};
   const face=faceProfiles[look.얼굴형]||faceProfiles[faceTypes[id%faceTypes.length]];
-  const actor={name:p.이름,face,robot:!!p.로봇,team:rooms.findIndex(r=>r.people.includes(p))};actor.home=placement;staff.push(actor);
+  const actor={name:p.이름,face,robot:!!p.로봇,team:rooms.indexOf(mainRoom(rooms.find(r=>r.people.includes(p))))};actor.home=placement;staff.push(actor);
   const person=(step=0,breakTime=null,atDesk=true)=>{
    if(!actor.meeting&&!newYear.active&&!dayCycle.present(actor.name))return;
    gesture=actor.wave||0;performer=actor;
@@ -336,7 +336,7 @@ function buildOffice(output){
   }
   box(x,1.31,z,1.82,.09,.93,wood);
   if(printerTeam){
-   fixtures.push({x,z,type:'출력',team:rooms.indexOf(printerTeam)});
+   fixtures.push({x,z,type:'출력',team:rooms.indexOf(mainRoom(printerTeam))});
    box(x,1.4,z,1.23,.51,.72,'#e8eced');
    box(x,1.55,z+.38,.91,.16,.04,ink);
    box(x,1.56,z+.53,.73,.035,.3,paper);
@@ -450,8 +450,12 @@ function buildOffice(output){
  const grid=v=>Math.round(v/.2)*.2; // 걷는 칸에 맞춘다
  // 아직 주인이 없는 자리는 작은 정원으로 둔다. 새 팀이 생기면 그 팀 방이 된다.
  // 쉬는 직원이 나와 벤치에서 커피를 마시고, 담배를 켠 직원은 재떨이 앞에 선다 (대표님 2026-12-29)
+ const joined=(r,dc,dr)=>r.한방&&bays.some(m=>m.col===r.col+dc&&m.row===r.row+dr); // 나란히 빌린 칸 사이에는 벽이 없다
  const fullTaken=(c,r)=>rooms.some(m=>m.row===r&&m.w===2&&m.col===c);
- for(const [col,row] of slots.filter(([c,r])=>r!==2&&!fullTaken(c,r))){
+ const free=slots.filter(([c,r])=>r!==2&&!fullTaken(c,r));
+ const garden=free.findLast(([c,r])=>!rooms.some(m=>m.w===1&&m.row===r&&(m.col===c||m.col===c+1)));
+ for(const spot of free){
+  const [col,row]=spot;
   const leftExt=rooms.some(m=>m.row===row&&m.w===1&&m.col===col);
   const rightExt=rooms.some(m=>m.row===row&&m.w===1&&m.col===col+1);
   if(leftExt&&rightExt)continue;
@@ -467,6 +471,15 @@ function buildOffice(output){
    continue
   }
   const x=(col+1-cols/2)*cell,z=(row+1-depth/2)*cell;
+  if(oneRoom&&spot!==garden){ // 아직 아무도 빌리지 않은 빈 칸
+   box(x,.01,z,2*cell-.36,.05,2*cell-.48,'#b9bdc4');
+   for(const side of [-1,1]){
+    box(x+side*(cell-.24),.06,z,.12,.4,2*cell-.48,'#9aa3af');
+    for(const end of [-1,1])box(x+side*(cell/2+.27),.06,z+end*(cell-.3),cell-1.16,.3,.12,'#9aa3af')
+   }
+   box(x,.06,z,.14,1.2,.14,ink);box(x,1.1,z,1.9,.95,.1,'#ffd45e');box(x,1.25,z+.06,1.5,.14,.03,ink);box(x,1.6,z+.06,1.5,.2,.03,ink);
+   continue
+  }
   box(x,.01,z,2*cell-.6,.05,2*cell-.6,'#7fbf7a');
   for(let i=0;i<4;i++)box(x-3.3+i*2.2,.06,z,1.5,.03,1.1,'#e9dcc0');
   for(const [px,pz] of [[-3.9,-3.6],[0,-3.9],[3.9,-3.6],[-3.9,3.6],[0,3.9],[3.9,3.6]])plant(x+px,z+pz);
@@ -478,6 +491,7 @@ function buildOffice(output){
   for(const at of [-1,1])fixtures.push({x:grid(x+3+at*.8),z:z,standZ:grid(z),type:'담배',out:true,ash:[x+3,z],face:at>0?3:1})
  }
  rooms.forEach((r,id)=>{
+  if(r.가상)return;
   const {x,z}=r,c=r.색||'#9edcec',w=r.w*cell-.36,d=r.h*cell-.48;
   box(x,.01,z,w,.05,d,'#ce9973');
   box(x,.06,z,w-.16,.02,d-.16,c);
@@ -485,14 +499,14 @@ function buildOffice(output){
   for(let i=1;i<r.w*4;i++)box(x+(i-r.w*2),.096,z,.018,.008,d-.49,'#d9bd99');
   for(const side of [-1,1]){
    const edge=x+side*(w/2-.06);
-   if(r.row===2&&side===-Math.sign(x)){
+   if(joined(r,side*2,0)){}else if(r.row===2&&side===-Math.sign(x)){
     for(const end of [-1,1])box(edge,.06,z+end*2.91,.12,.55,4.05,c)
    }else{
     box(edge,.06,z,.12,.48,d,'#94aabc');box(edge,.54,z,.14,.09,d,c)
    }
-   for(const end of [-1,1])box(x+side*(w/4+.36),.08,z+end*(d/2-.06),w/2-.8,.31,.12,c)
+   for(const end of [-1,1])if(!joined(r,0,end*2))box(x+side*(w/4+.36),.08,z+end*(d/2-.06),w/2-.8,.31,.12,c)
   }
-  if(r.row!==2){
+  if(r.row!==2&&!joined(r,0,Math.sign(z)*2)){
    const side=Math.sign(z),back=z+side*(d/2-.08);
    box(x,0,back,w,2.38,.12,'#c2d6df',side*2);
    for(let j=0;j<r.w;j++){
@@ -512,16 +526,20 @@ function buildOffice(output){
     box(x+4.1,1.14,z+.45,.43,.35,.03,'#78f9bd')
    }
   }
-  const designated=r.외부?-1:r.people.findIndex(p=>p.팀장===true);
+  const boss3=rooms[0].people[0],designated=r.외부||r.한방?-1:r.people.findIndex(p=>p.팀장===true);
   const lead=id===0||r.외부?-1:designated>=0?designated:live?-1:0;
   const members=count-(lead>=0?1:0);
   let memberIndex=0;
+  if(r===bays[0]){placement=[x-4.14,z,1];seat(0,0,boss3,0,boss3.옷);placement=null}
   r.people.forEach((p,i)=>{
    let a=0,b=0,q=0;
    if(!id){
     a=(i-(count-1)/2)*2.6;b=-1.2;q=0;
    }else if(r.외부){
     a=(i-(count-1)/2)*2.1;b=.9;q=2;
+   }else if(r.한방){ // 세 명씩 마주 보는 두 줄. 첫 칸은 왼쪽에 대표 자리가 있다
+    const second=i>=3,n=second?count-3:Math.min(3,count);
+    a=(r===bays[0]?.86:0)+(i%3-(n-1)/2)*2.36;b=second?2.87:-2.87;q=second?2:0
    }else if(i===lead){
     // A separate desk faces the centre, along the longest available axis.
     if(r.w===1){b=-3.78;q=0}

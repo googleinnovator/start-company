@@ -64,7 +64,7 @@ const dayCycle=(()=>{
   day.called=away&&Date.now()<calledUntil;
   call.hidden=!away||!secretary;
   call.textContent=secretary+(day.called?' 호출 해제':' 호출');
-  call.title='야간에 한 시간 동안 대표실에 머물러요';
+  call.title='야간에 한 시간 동안 대표실에 머뭅니다';
   day.support=new Map();
   if(night){
    if(day.called||busy||jobs.length)day.here.add(secretary);

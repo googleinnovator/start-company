@@ -83,7 +83,7 @@ def brake():
     why = (f"6시간 동안 {n6}번 일해서" if n6 >= MAX6 else f"하루 동안 {n24}번 일해서" if n24 >= MAX24 else
            f"{FAILS}번 잇따라 끝내지 못해서" if len(ended) == FAILS and all(e == "일부 실패" for e in ended) else "")
     if why:
-        set_conf(멈춤=why + f" 멈췄어요 ({now():%m-%d %H:%M})")
+        set_conf(멈춤=why + f" 멈췄습니다 ({now():%m-%d %H:%M})")
         return conf()["멈춤"]
     return ""
 

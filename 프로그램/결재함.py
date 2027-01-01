@@ -118,9 +118,9 @@ def warn_mail(x, known):
         return ""
     got = [m.lower() for m in MAIL.findall(x.get("받는사람", ""))]
     if not got:
-        return "받는 사람 주소가 없어요. 보내기 전에 확인해 주세요."
+        return "받는 사람 주소가 없습니다. 보내기 전에 확인해 주십시오."
     odd = [m for m in got if m not in known]
-    return f"회사 기록에 없던 주소예요: {', '.join(odd)}. 맞는지 확인해 주세요." if odd else ""
+    return f"회사 기록에 없던 주소입니다: {', '.join(odd)}. 맞는지 확인해 주십시오." if odd else ""
 
 
 def add(x, who, team, title, known=None, check=None, old=None):

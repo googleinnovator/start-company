@@ -98,12 +98,17 @@
  toggle.setAttribute('aria-label','사무실 스킨');
  toggle.innerHTML='<option value="3">3D 블록</option><option value="1">2D 도트</option><option value="2">2D 평면도</option>';
  const key='edv.office.skin.v3';
- toggle.value='3';
- try{const saved=localStorage.getItem(key);if(['1','2','3'].includes(saved))toggle.value=saved}catch{}
+ toggle.value=officeSkin();
  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;gap:6px;padding:6px 0;flex-wrap:wrap';stage.before(bar);bar.append(toggle);
  const monitor=document.createElement('div');monitor.id='office-mon';bar.append(monitor);new ResizeObserver(fit).observe(bar);
  const talk=document.createElement('button');
  toggle.after(talk);
+ const flow=document.createElement('button');flow.textContent='🔀 업무흐름도';flow.title='카드와 화살표로 일하는 순서를 그립니다';
+ flow.onclick=()=>document.getElementById('aiteam-flowbtn')?.click();talk.after(flow);
+ // 사무실 하나에 모두 모으거나, 팀마다 층(건물)·방(평면도, 3D)으로 나눈다
+ const layout=document.createElement('select');layout.setAttribute('aria-label','사무실 배치');toggle.after(layout);
+ layout.onchange=()=>{officeLayout(toggle.value==='1',layout.value);window.setOneFloor?.(on,true);last=-1;if(toggle.value!=='1')load();sync()};
+ function load(){ready=false;win.src='프로그램/스킨팩/index.html?one='+(officeLayout(false)==='one'?1:0)+'&slot='+(+C.사무실칸||C.단계!=='완공'&&+keep('edv.office.slot')||1)+'&rev='+Date.now()}
  talk.onclick=()=>{
   if(C.단계!=='완공')return window.aiteamChat?.(null);
   const target=document.getElementById('aiteam-btn');
@@ -164,6 +169,9 @@
   if(e.target.closest('#aiteam-send')&&document.getElementById('aiteam-text')?.value.trim())report(true,[...(work||[]),{name:secretary(),task:'요청 접수 중'}])
  },true);
  function sync(){
+  flow.hidden=C.단계!=='완공';
+  const building=toggle.value==='1';layout.hidden=!(C.팀||[]).length;
+  layout.innerHTML='<option value="one">사무실 하나</option><option value="split">'+(building?'팀마다 한 층':'팀마다 방 하나')+'</option>';layout.value=officeLayout(building);
   talk.textContent=C.단계==='완공'?secretary()+'에게 명령':'💬 이어서 회사 차리기';
   requestAnimationFrame(fit);
   const active=ready&&on&&view==='inside'&&!roomAt(curFloor)?.guest;
@@ -173,13 +181,28 @@
   send('tycoon-visibility',{active,skin:toggle.value});
   if(active&&ready&&curFloor!==last){last=curFloor;const r=roomAt(curFloor);send('tycoon-floor',{room:r?.boss?'대표실':r?.teams[0]?.이름})}
  }
- toggle.onchange=()=>{on=toggle.value!=='1';try{localStorage.setItem(key,toggle.value)}catch{}window.setOneFloor?.(on);last=-1;sync()};
+ let shown=toggle.value;
+ toggle.onchange=()=>{
+  // 건물에는 층이 있고 3D에는 없다. 처음 옮길 때 어떻게 옮길지 묻는다
+  if(shown==='1'&&toggle.value==='3'&&C.단계==='완공'&&(C.팀||[]).length&&officeLayout(false)==='split'&&!keep('edv.office.rooms:'+C.이름)){const to=toggle.value;toggle.value=shown;return askMove(one=>{officeLayout(false,one);load();toggle.value=to;toggle.onchange()})}
+  shown=toggle.value;on=toggle.value!=='1';try{localStorage.setItem(key,toggle.value)}catch{}window.setOneFloor?.(on);last=-1;sync()};
+ function askMove(done){
+  const box=document.createElement('dialog');box.style.cssText='max-width:420px;border:0;border-radius:12px;padding:18px;font:15px/1.5 system-ui,sans-serif;color:#1c2433;background:#fff';
+  box.innerHTML='<b>3D 사무실로 어떻게 옮기시겠습니까?</b><p style="margin:8px 0">3D에는 층이 없습니다. 직원과 기록은 그대로이고, 나중에 위의 선택 상자에서 바꿀 수 있습니다.</p>';
+  for(const [v,text] of [['split','층마다 방 하나씩으로 옮기기'],['one','큰 사무실 하나에 모두 모으기'],['','취소']]){
+   const b=document.createElement('button');b.textContent=text;b.style.cssText='display:block;width:100%;margin-top:7px;padding:10px;border:0;border-radius:8px;font:inherit;cursor:pointer;color:'+(v?'#fff;background:#2b5cff':'#333;background:#e6e9ef');
+   b.onclick=()=>{box.close();box.remove();if(v)done(v)};box.append(b)
+  }
+  box.addEventListener('cancel',()=>setTimeout(()=>box.remove()));document.body.append(box);box.showModal()
+ }
+ // 처음 안내판에서 시작 화면을 고르면 그 화면으로 맞춘다
+ window.officeSkinChanged=()=>{toggle.value=shown=officeSkin();on=toggle.value!=='1';window.setOneFloor?.(on);last=-1;load();sync()};
  // 할 일·작업을 눌러 명령하기: 끝난 것이 확인된 일만 목록에서 내린다
  let loungeTask=null;
  function fillOrder(message){
   const input=document.getElementById('aiteam-text'),button=document.getElementById('aiteam-btn');
   if(!input||!button)return alert('명령 창을 불러오지 못했습니다.');
-  if(input.value.trim()&&input.value!==message&&!confirm('작성 중인 명령을 이 일로 바꿀까요? 취소하면 기존 내용을 유지합니다.'))return;
+  if(input.value.trim()&&input.value!==message&&!confirm('작성 중인 명령을 이 일로 바꾸시겠습니까? 취소하면 기존 내용을 유지합니다.'))return;
   if(document.getElementById('aiteam-box')?.style.display!=='flex')button.click();
   input.value=message;input.style.height='170px';input.focus();
   const line=message.indexOf('\n');input.setSelectionRange(line+1,message.indexOf('\n',line+1));
@@ -194,7 +217,7 @@
   const input=document.getElementById('aiteam-text'),button=document.getElementById('aiteam-btn');
   if(!input||!button)return alert('명령 창을 불러오지 못했습니다.');
   const message='['+team+' · '+name+'] 다음 제안을 '+name+' 담당으로 진행해 주세요.\n“'+text+'”\n결과와 확인이 필요한 사항을 보고해 주세요.';
-  if(input.value.trim()&&input.value!==message&&!confirm('작성 중인 명령을 '+name+'의 제안으로 바꿀까요? 취소하면 기존 내용을 유지합니다.'))return;
+  if(input.value.trim()&&input.value!==message&&!confirm('작성 중인 명령을 '+name+'의 제안으로 바꾸시겠습니까? 취소하면 기존 내용을 유지합니다.'))return;
   if(document.getElementById('aiteam-box')?.style.display!=='flex')button.click();
   input.value=message;
   input.style.height='136px';
@@ -203,6 +226,11 @@
  }
  window.addEventListener('message',e=>{
   if(e.source!==win.contentWindow)return;
+  if(e.data?.type==='staff-order'&&on&&!win.hidden&&C.단계==='완공'){
+   const input=document.getElementById('aiteam-text'),name=String(e.data.name).slice(0,40);
+   if(input&&!input.value.trim())input.value=name+'에게: ';
+   talk.onclick();input?.setSelectionRange(input.value.length,input.value.length)
+  }
   if(e.data?.type==='suggestion-draft'&&ready&&on&&!win.hidden)openSuggestion(e.data);
   if(e.data?.type==='lounge-visit'&&ready&&on&&!win.hidden){
    const {round,names}=e.data;
@@ -218,10 +246,10 @@
    if(i>=0&&i!==curFloor)goFloor(i)
   }
  });
- win.src='프로그램/스킨팩/index.html?rev='+Date.now();stage.append(win);
+ load();stage.append(win);
  const shape=()=>JSON.stringify({...C,진행:0,지금질문:'',최근답:''}); // 질문만 바뀐 때는 3D 화면을 다시 열지 않는다
  let prev=shape();
- setInterval(()=>{const now=shape();if(prev!==now){prev=now;ready=false;win.src='프로그램/스킨팩/index.html?rev='+Date.now();sync()}},2500);
+ setInterval(()=>{const now=shape();if(prev!==now){prev=now;if(toggle.value!==officeSkin())officeSkinChanged();else{load();sync()}}},2500);
  window.addEventListener('office-view',sync);
  window.addEventListener('office-home',()=>send('tycoon-home'));
  

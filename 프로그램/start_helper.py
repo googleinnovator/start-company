@@ -16,7 +16,7 @@ def ask(path="", data=None):
 old = ask()
 if old:
     if old.get("running") or old.get("working"):
-        print("\n지금 AI가 일하는 중이라 켜져 있던 도우미를 그대로 뒀어요. 일이 끝난 뒤 서버실행을 다시 눌러 주세요.")
+        print("\n지금 AI가 일하는 중이라 켜져 있던 도우미를 그대로 뒀습니다. 일이 끝난 뒤 서버실행을 다시 눌러 주십시오.")
         sys.exit()
     ask("quit", b"{}")
     for _ in range(20):
@@ -24,6 +24,6 @@ if old:
             break
         time.sleep(.3)
     else:
-        print("\n다른 AI 회사가 이미 켜져 있어요. 그 회사의 검은 창을 닫고 서버실행을 다시 눌러 주세요.")
+        print("\n다른 AI 회사가 이미 켜져 있습니다. 그 회사의 검은 창을 닫고 서버실행을 다시 눌러 주십시오.")
         sys.exit()
 runpy.run_path(os.path.join(here, "도우미.py"), run_name="__main__")

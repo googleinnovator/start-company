@@ -68,5 +68,5 @@ if __name__ == "__main__":
         except OSError:
             time.sleep(.3)
     else:
-        sys.exit("8777 자리를 다른 프로그램이 쓰고 있어요. 다른 AI 회사 창이 열려 있으면 닫고 다시 눌러 주세요.")
+        sys.exit("8777 자리를 다른 프로그램이 쓰고 있습니다. 다른 AI 회사 창이 열려 있으면 닫고 다시 눌러 주십시오.")
     s.serve_forever()

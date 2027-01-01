@@ -8,7 +8,7 @@ function briefingTasks(box,items,close){
  const el=(tag,text,host=root)=>{const node=document.createElement(tag);node.textContent=text;host.append(node);return node};
  const button=(host,t,fn)=>{const b=el('button',t,host);b.type='button';b.onclick=fn;return b};
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(saved))}catch{warning='저장 공간을 확인해 주세요. 변경은 이 창에만 적용됩니다.'}
+  try{localStorage.setItem(key,JSON.stringify(saved))}catch{warning='저장 공간을 확인해 주십시오. 변경은 이 창에만 적용됩니다.'}
   draw()
  }
  function update(r,v){
@@ -19,7 +19,7 @@ function briefingTasks(box,items,close){
  function draft(r){
   const input=document.getElementById('aiteam-text');
   if(!input)return;
-  if(input.value.trim()&&!confirm('작성 중인 명령을 이 업무로 바꿀까요?'))return;
+  if(input.value.trim()&&!confirm('작성 중인 명령을 이 업무로 바꾸시겠습니까?'))return;
   close();
   if(document.getElementById('aiteam-box').style.display!=='flex')document.getElementById('aiteam-btn').click();
   input.value='['+r.팀+'] '+r.일+(r.마감?' (기존 마감 '+r.마감+')':'')+'\n현재 진행 상황과 제가 결정할 일을 확인해 주세요.';
@@ -37,7 +37,7 @@ function briefingTasks(box,items,close){
    b.setAttribute('aria-pressed',String(name===view))
   }
   if(undo)button(tabs,'↶ 실행 취소',()=>{const u=undo;undo=null;view=u.view;saved[u.k]=u.before;save()});
-  el('small',warning||'체크와 미루기는 이 브라우저에 저장됩니다. 팀 원본은 ‘남은 일’에서 처리하세요.');
+  el('small',warning||'체크와 미루기는 이 브라우저에 저장됩니다. 팀 원본은 ‘남은 일’에서 처리하십시오.');
   const list=items.filter(r=>group(r)===view);
   if(!list.length)el('p',view==='할 일'?'남은 브리핑 항목이 없습니다.':'표시할 항목이 없습니다.');
   for(const r of list){

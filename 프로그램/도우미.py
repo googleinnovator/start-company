@@ -103,7 +103,7 @@ def load_orders():
         if o["상태"] in ("대기", "하는 중", "멈추는 중"):
             o["상태"] = "끊김"
             if o.get("결재"):
-                결재함.change(o["결재"], 상태="대기", 메모="고치다가 도우미가 꺼졌어요. 명령 창에서 이어하기를 눌러 주세요.")
+                결재함.change(o["결재"], 상태="대기", 메모="고치다가 도우미가 꺼졌습니다. 명령 창에서 이어하기를 눌러 주십시오.")
     state["orders"] = old
     save_orders()
 
@@ -200,7 +200,7 @@ def stop_order(i):
     with lock:
         o = next((x for x in state["orders"] if x.get("id") == i), None)
         if not o or o["상태"] not in ("대기", "하는 중"):
-            return "이미 끝났거나 멈춘 명령이에요"
+            return "이미 끝났거나 멈춘 명령입니다"
         o["멈춤"], o["상태"] = True, "멈추는 중"
         mine = list(procs.get(i, ()))
     for p in mine:
@@ -214,11 +214,11 @@ def resume_order(i):
     with lock:
         o = next((x for x in state["orders"] if x.get("id") == i), None)
         if not o or o["상태"] not in ("멈춤", "끊김"):
-            return "이어서 할 명령이 아니에요"
+            return "이어서 할 명령이 아닙니다"
         if o.get("결재"):
             x = 결재함.load(o["결재"])
             if not x or x["상태"] != "대기" or x["판"] != o.get("판"):
-                return "결재함에서 이미 처리한 건이라 이어서 고치지 않아요"
+                return "결재함에서 이미 처리한 건이라 이어서 고치지 않습니다"
             결재함.change(o["결재"], 상태="고치는중", 메모="")
         o.pop("멈춤", None)
         if o.pop("한도", None):  # 한도로 멈춘 명령을 대표님이 이어하면, 이 명령만 한도를 넘겨도 된다
@@ -262,9 +262,9 @@ def take_slot(key, o):
                     free = free_gb() if on else None  # 아무것도 안 돌 때는 메모리가 적어도 하나는 한다
                     if free is None or free >= MIN_FREE:
                         break
-                    why_wait = "컴퓨터 메모리가 부족해서 앞일이 끝나기를 기다려요"
+                    why_wait = "컴퓨터 메모리가 부족해서 앞일이 끝나기를 기다립니다"
                 else:
-                    why_wait = "앞일이 끝나기를 기다려요"
+                    why_wait = "앞일이 끝나기를 기다립니다"
                 if o and not procs.get(o.get("id")):
                     o["기다림"] = why_wait
                 busy_cv.wait(10)
@@ -611,7 +611,7 @@ def run_safe(title, who, b, prompt, plan_only=False, write=False, for_codex=""):
             ok, out = False, "파일을 못 열었다고 답함: " + out[:500]
         if ok:
             if n:
-                log_chat(title, SEC(), "대표", "전화", f"{who} 일은 {brain_label(b)}로 못 해서 {brain_label(cur)}로 바꿔 답했어요.")
+                log_chat(title, SEC(), "대표", "전화", f"{who} 일은 {brain_label(b)}로 못 해서 {brain_label(cur)}로 바꿔 답했습니다.")
             return True, out, cur
         log_error(title, who + (f"({cur['ai']} 대신)" if n else ""), cur, out)
     return False, out, b
@@ -620,12 +620,12 @@ def run_safe(title, who, b, prompt, plan_only=False, write=False, for_codex=""):
 def why(err):
     """오류 원문을 대표님이 알아들을 한 줄로 (원문은 오류기록에만). 실패해도 대답은 꼭 한다."""
     if "Not logged in" in err or "/login" in err:
-        return "AI 프로그램 로그인이 풀려 있어요. 화면의 🧠 두뇌 바꾸기에서 로그인하는 방법을 볼 수 있어요."
+        return "AI 프로그램 로그인이 풀려 있습니다. 화면의 🧠 두뇌 바꾸기에서 로그인하는 방법을 볼 수 있습니다."
     if err == "저장할 AI가 없음":
-        return "챗GPT가 내용은 다 썼는데 파일에 저장할 다른 AI가 없어요. 쓴 내용은 AI팀/비서실/작업/명령기록/ 폴더의 오늘 기록에 있어요."
+        return "챗GPT가 내용은 다 썼는데 파일에 저장할 다른 AI가 없습니다. 쓴 내용은 AI팀/비서실/작업/명령기록/ 폴더의 오늘 기록에 있습니다."
     if "프로그램이 이 PC에 없음" in err:
-        return "일할 AI 프로그램이 이 컴퓨터에 없어요. 화면의 🧠 두뇌 바꾸기에서 설치하는 방법을 볼 수 있어요."
-    return "AI가 답을 못 줬어요. 자세한 건 AI팀/비서실/작업/오류기록.md 에 있어요."
+        return "일할 AI 프로그램이 이 컴퓨터에 없습니다. 화면의 🧠 두뇌 바꾸기에서 설치하는 방법을 볼 수 있습니다."
+    return "AI가 답을 못 줬습니다. 자세한 내용은 AI팀/비서실/작업/오류기록.md 에 있습니다."
 
 
 def attach(paths):
@@ -669,7 +669,7 @@ def memory_rebuild():  # 메모리/(회사 위키)의 남은 일·최근 기록 
 def memory_add(src, m):  # 회사 화면 🧠 단추: 대화 한 줄을 그 팀 메모리 ⭐ 칸 맨 아래에 덧붙인다
     team = 자리.work_dirs().get(str(src).replace("\\", "/"))
     if not team:
-        return "팀을 모르겠어요"
+        return "팀을 모르겠습니다"
     said = re.sub(r"\s+", " ", str(m.get("말", "")))[:600]
     with file_lock:
         메모리정리.star(team, f"- {m.get('날짜', '')} {m.get('시각', '')} · {m.get('누가', '')} → {m.get('누구에게', '')} · {said} (🧠 대표님이 메모리로 보냄)")
@@ -712,10 +712,10 @@ def review(title, order, text, author_ai, files):
 
 def review_line(c):
     bad = [f"{x['항목']} '{x['글']}'" + (f" (원본 {x['원본']})" if x["판정"] == "틀림" and x["원본"] else "") for x in c["줄"] if x["판정"] == ("틀림" if c["결과"] == "틀림" else "확인못함")]
-    return {"통과": f"🔍 검수 통과: {c['누가']}가 금액·날짜·받는 사람 {len(c['줄'])}가지를 원본과 맞춰 봤어요.",
-            "틀림": "🔍 검수에서 안 맞는 곳이 있어요: " + ", ".join(bad[:5]),
-            "일부 확인 못 함": "🔍 원본을 찾지 못해 확인하지 못한 것이 있어요" + (": " + ", ".join(bad[:5]) if bad else "."),
-            "검수 못 함": "🔍 검수할 다른 AI가 지금 안 돼서 검수하지 못했어요. 금액과 날짜를 직접 확인해 주세요."}[c["결과"]]
+    return {"통과": f"🔍 검수 통과: {c['누가']}가 금액·날짜·받는 사람 {len(c['줄'])}가지를 원본과 맞춰 봤습니다.",
+            "틀림": "🔍 검수에서 안 맞는 곳이 있습니다: " + ", ".join(bad[:5]),
+            "일부 확인 못 함": "🔍 원본을 찾지 못해 확인하지 못한 것이 있습니다" + (": " + ", ".join(bad[:5]) if bad else "."),
+            "검수 못 함": "🔍 검수할 다른 AI가 지금 안 돼서 검수하지 못했습니다. 금액과 날짜를 직접 확인해 주십시오."}[c["결과"]]
 
 
 def team_work(team):
@@ -728,15 +728,15 @@ def approve(i, ver, act, words):
     go = {"승인": (("대기",), "준비완료"), "반려": (("대기",), "고치는중"), "보냄": (("준비완료",), "보냄"),
           "내림": (("대기", "준비완료"), "내림"), "완료": (("대기", "준비완료"), "완료"), "되돌리기": (("준비완료", "보냄", "내림", "완료"), "대기")}
     if act not in go:
-        return "모르는 처리예요"
+        return "모르는 처리입니다"
     if act == "반려" and not words:
-        return "돌려보내는 이유를 적어 주세요"
+        return "돌려보내는 이유를 적어 주십시오"
     with 결재함.lock:
         x = 결재함.load(i)
         if not x:
-            return "없는 건이에요"
+            return "없는 건입니다"
         if x["상태"] not in go[act][0] or x["판"] != ver:
-            return "그사이 바뀌었어요. 새 내용을 보고 다시 눌러 주세요"
+            return "그사이 바뀌었습니다. 새 내용을 보고 다시 눌러 주십시오"
         x = 결재함.change(i, 상태=go[act][1], 처리때=결재함.stamp(), 메모="", **({"반려": words} if act == "반려" else {"완료메모": words if act == "완료" else ""}))
     if act == "반려":
         결재함.add_reason(x, words)
@@ -800,7 +800,7 @@ def flow_pick(plan, flows, order):
     if err:
         log_error(str(f.get("이름")), "업무흐름도", {}, err)
         return None
-    made["계획"] = f"🔀 업무흐름도 「{str(f.get('이름') or '')[:60]}」 순서대로 해요. {plan.get('계획') or ''}".strip()
+    made["계획"] = f"🔀 업무흐름도 「{str(f.get('이름') or '')[:60]}」 순서대로 합니다. {plan.get('계획') or ''}".strip()
     return made
 
 
@@ -825,7 +825,7 @@ def job(o):
         roles = {n: v[1] for n, v in people.items()}
         bof = lambda n: resolve(brain, n, *people.get(n, ("", n if n.startswith("🔥 시안") else "")))
         if o.get("스스로") and not again:  # 직원이 스스로 시작한 일은 대표님 말로 적지 않는다
-            log_chat(title, o["스스로"], SEC(), "전화", "🌅 남은 일을 이어서 할게요. " + order.splitlines()[0])
+            log_chat(title, o["스스로"], SEC(), "전화", "🌅 남은 일을 이어서 하겠습니다. " + order.splitlines()[0])
         else:
             log_chat(title, "대표", SEC(), "전화", "▶ 이어서 해 주세요." if again else order)
         # 1. 비서: 누구에게 무슨 일을 줄지 빠르게 정한다 (이미 나눈 명령이면 건너뛴다)
@@ -932,7 +932,7 @@ def job(o):
                 body = 결재함.BLOCK.sub("", out)
                 if used.get("ai") == "챗GPT" and not CODEX_WRITES and re.search(r"파일\W{0,4}:", body):  # 파일을 못 쓰는 코덱스의 글을 다른 AI가 그대로 저장
                     report.append(f"## {who} 코드 [{brain_label(used)}]\n{body}\n")
-                    log_chat(title, who, SEC(), "전화", "코드를 썼어요. 비서가 저장해요.")
+                    log_chat(title, who, SEC(), "전화", "코드를 썼습니다. 비서가 저장합니다.")
                     with lock:
                         working[wid] = {"직원": SEC(), "팀": "비서실", "일": f"{title} (저장)", "시각": now().strftime("%H:%M")}
                     ok2, saved, saver = run_safe(title, "비서(저장)", next(others(used, True), used), RULES() + f"{who}(코더)가 쓴 코드다. 내용을 바꾸지 말고 적힌 파일에 그대로 반영하고, 무엇을 저장했는지 짧게 보고하라.\n\n{body}", write=True)
@@ -1053,7 +1053,7 @@ def job(o):
                 report.append("## 검수\n" + review_line(check) + "\n")
                 if check["결과"] == "틀림":
                     bad = "\n".join(f"- {x['항목']}: 글 '{x['글']}' / 원본 '{x['원본']}' ({x['출처']})" for x in check["줄"] if x["판정"] == "틀림")
-                    log_chat(title, SEC(), last[-1]["누가"], "전화", review_line(check) + " 원본을 보고 고쳐 주세요.")
+                    log_chat(title, SEC(), last[-1]["누가"], "전화", review_line(check) + " 원본을 보고 고쳐 주십시오.")
                     who, ok, out, used = work({"직원": last[-1]["누가"], "파일": files(),
                                                "일": f"다른 AI가 검수했더니 아래가 원본과 달랐다. 원본을 직접 다시 보고, 정말 틀렸으면 고친 최종 답 전체를 다시 쓴다(결재 상자가 있었으면 같은 종류·제목으로 다시 넣고, 저장한 파일도 고친다). 검수가 잘못 본 것이면 근거를 한 줄 적고 원래 답을 다시 쓴다.\n{bad}"}, whole())
                     if ok:
@@ -1075,14 +1075,14 @@ def job(o):
                 x = boxes[-1]; who = x.pop("누가")
                 결재함.add(x, who, people.get(who, ("비서실",))[0], title, set(o.get("주소", [])), check, old=o["결재"])
             else:
-                결재함.change(o["결재"], 상태="대기", 메모="다시 고친 글을 받지 못했어요. 이유를 바꿔 한 번 더 돌려보내 주세요.")
+                결재함.change(o["결재"], 상태="대기", 메모="다시 고친 글을 받지 못했습니다. 이유를 바꿔 한 번 더 돌려보내 주십시오.")
                 failed.append(plan["일"][0]["직원"])
         else:
             for x in boxes:
                 who = x.pop("누가")
                 결재함.add(x, who, people.get(who, ("비서실",))[0], title, set(o.get("주소", [])), check)
         o["결재끝"] = True
-        tail = (f"\n✍️ 결재함에 {len(boxes)}건 올렸어요." if boxes else "") + ("\n" + review_line(check) if check else "")
+        tail = (f"\n✍️ 결재함에 {len(boxes)}건 올렸습니다." if boxes else "") + ("\n" + review_line(check) if check else "")
         if check:
             o["검수"] = check["결과"]
 
@@ -1094,28 +1094,28 @@ def job(o):
             for d, _, fs in (w for t_ in 자리.teams() for w in os.walk(자리.path(t_["폴더"] + "/작업"))):
                 if "비교.html" in fs and os.path.getmtime(os.path.join(d, "비교.html")) >= t.timestamp():
                     shows.append(os.path.relpath(os.path.join(d, "비교.html"), ROOT).replace("\\", "/"))
-            head = f"다 끝났어요 ({', '.join(dict.fromkeys(done))}). "
+            head = f"다 끝났습니다 ({', '.join(dict.fromkeys(done))}). "
             log_chat(title, SEC(), "대표", "보고", head + say[-max(60, 395 - len(head) - len(tail)):] + tail,
                      **({"보여줄": shows[:1], "보여줄제목": "시안 한눈에 보기"} if shows else {}))
         elif done:  # 한 사람이 한 일은 비서가 전화로 바로 알려 드린다
             log_chat(title, SEC(), "대표", "전화", say[:max(60, 395 - len(tail))] + tail)
         if failed:  # 못 한 일도 말없이 넘기지 않는다
-            log_chat(title, SEC(), "대표", "전화", f"{', '.join(dict.fromkeys(failed))} 일을 못 끝냈어요. {reason}")
+            log_chat(title, SEC(), "대표", "전화", f"{', '.join(dict.fromkeys(failed))} 일을 못 끝냈습니다. {reason}")
     except Stopped:
         stopped = True
         n, all_ = o.get("걸음", 0), len((o.get("계획") or {}).get("일", [])[:MAX_STEPS])
         full = o.get("한도")
         report.append(f"## ⏹ {full + ' 오늘 한도를 다 써서' if full else '대표님이'} 멈춤 ({n}/{all_ or '?'} 끝낸 뒤)\n")
         if full:
-            log_chat(title, SEC(), "대표", "전화", f"🔋 {full}의 오늘 AI 시간({팀한도.limit(full)}분)을 다 써서 멈췄어요. {all_}가지 중 {n}가지는 끝났어요. 명령 창에서 이어하기를 누르시면 이 명령만 한도를 넘겨 끝까지 해요.")
+            log_chat(title, SEC(), "대표", "전화", f"🔋 {full}의 오늘 AI 시간({팀한도.limit(full)}분)을 다 써서 멈췄습니다. {all_}가지 중 {n}가지는 끝났습니다. 명령 창에서 이어하기를 누르시면 이 명령만 한도를 넘겨 끝까지 합니다.")
         else:
-            log_chat(title, SEC(), "대표", "전화", "⏹ 멈췄어요. " + (f"{all_}가지 중 {n}가지는 끝났어요. " if all_ else "") + "이어하기를 누르면 그다음부터 해요. 멈추기 전에 이미 고친 파일은 그대로 있어요.")
+            log_chat(title, SEC(), "대표", "전화", "⏹ 멈췄습니다. " + (f"{all_}가지 중 {n}가지는 끝났습니다. " if all_ else "") + "이어하기를 누르면 그다음부터 합니다. 멈추기 전에 이미 고친 파일은 그대로 있습니다.")
     except Exception as e:  # 예상 못 한 오류는 오류기록에만
         failed.append("도우미")
         log_error(title, "도우미", {}, repr(e))
-        log_chat(title, SEC(), "대표", "전화", "일을 하다가 도우미에 문제가 생겨 끝내지 못했어요. 자세한 건 AI팀/비서실/작업/오류기록.md 에 있어요.")
+        log_chat(title, SEC(), "대표", "전화", "일을 하다가 도우미에 문제가 생겨 끝내지 못했습니다. 자세한 내용은 AI팀/비서실/작업/오류기록.md 에 있습니다.")
     if o.get("결재") and not o.get("결재끝"):
-        결재함.change(o["결재"], 상태="대기", 메모="고치다가 멈췄어요. 아래는 고치기 전 글이에요.")
+        결재함.change(o["결재"], 상태="대기", 메모="고치다가 멈췄습니다. 아래는 고치기 전 글입니다.")
     append_text(os.path.join(WORK, name), "\n".join(report))
     threading.Thread(target=memory_rebuild, daemon=True).start()
     end = "멈춤" if stopped else "일부 실패" if failed else "끝"
@@ -1216,11 +1216,11 @@ def self_set(data):
     elif "시각" in data:
         got = sorted({str(s) for s in data["시각"]} if isinstance(data["시각"], list) else [])
         if not 1 <= len(got) <= 6 or not all(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", s) for s in got):
-            return "시각을 09:00 처럼 적어 주세요 (여섯 개까지)"
+            return "시각을 09:00 처럼 적어 주십시오 (여섯 개까지)"
         스스로.set_conf(시각=got)
     elif data.get("팀"):
         if data["팀"] not in self_teams()[0]:
-            return "없는 팀이에요"
+            return "없는 팀입니다"
         스스로.set_conf(팀=[x for x in c["팀"] if x != data["팀"]] + ([data["팀"]] if data.get("값") else []))
     elif data.get("다시"):
         스스로.set_conf(멈춤="", 다시켬=t)
@@ -1228,10 +1228,10 @@ def self_set(data):
         스스로.set_conf(풀어줌={**c.get("풀어줌", {}), str(data["풀기"]): t})
     elif data.get("지금"):
         if c["멈춤"]:
-            return "헛돌아서 멈춘 상태예요. 먼저 다시 켜 주세요"
-        return "" if self_wake(str(data["지금"])) else 스스로.conf()["멈춤"] or "지금 맡길 수 있는 일이 없어요(이미 하는 중이거나 한도를 다 썼을 수 있어요)"
+            return "헛돌아서 멈춘 상태입니다. 먼저 다시 켜 주십시오"
+        return "" if self_wake(str(data["지금"])) else 스스로.conf()["멈춤"] or "지금 맡길 수 있는 일이 없습니다(이미 하는 중이거나 한도를 다 썼을 수 있습니다)"
     else:
-        return "무엇을 바꿀지 모르겠어요"
+        return "무엇을 바꿀지 모르겠습니다"
     return ""
 
 
@@ -1297,7 +1297,7 @@ def todo_edit(d, fix):
         rows = text.replace("\r\n", "\n").replace("window.TODO = [];", "window.TODO = [\n];").splitlines(keepends=True)
         at = [i for i, r in enumerate(rows) if r.lstrip().startswith("{")]
         if len(at) != len(arr):
-            raise ValueError(f"{d}/할일목록.js 를 읽지 못했어요")
+            raise ValueError(f"{d}/할일목록.js 를 읽지 못했습니다")
         new, result = fix(rows, dict(zip(at, arr)))
         if new is None:
             return result
@@ -1306,12 +1306,12 @@ def todo_edit(d, fix):
             t = os.path.join(tmp, "t.js")
             open(t, "w", encoding="utf-8", newline="").write(out)
             if len(todo_read(t)) != sum(r.lstrip().startswith("{") for r in new):
-                raise ValueError("새 목록이 바르지 않아 저장하지 않았어요")
+                raise ValueError("새 목록이 바르지 않아 저장하지 않았습니다")
         with file_lock:
             if open(path, encoding="utf-8", newline="").read() == text:  # 그사이 다른 창이 고쳤으면 처음부터 다시
                 open(path, "w", encoding="utf-8", newline="").write(out.replace("\n", "\r\n") if "\r\n" in text else out)
                 return result
-    raise ValueError("다른 창이 계속 고치는 중이에요. 잠시 뒤 다시 해 주세요")
+    raise ValueError("다른 창이 계속 고치는 중입니다. 잠시 뒤 다시 해 주십시오")
 
 
 def todo_diary(d, lines):
@@ -1378,7 +1378,7 @@ def todo_undo(uid):
     with todo_lock:
         undo = undos.get(uid)
         if not undo:
-            return 0, "되돌릴 기록이 없어요(도우미를 껐다 켜면 사라져요)"
+            return 0, "되돌릴 기록이 없습니다(도우미를 껐다 켜면 사라집니다)"
         for d in dict.fromkeys(u[0] for u in undo):
             mine = [u for u in undo if u[0] == d]
 
@@ -1414,12 +1414,12 @@ def todo_act(d, work, act, words):
 
 def todo_act_(d, work, act, words):
     if d not in todo_dirs():
-        return "모르는 폴더예요"
+        return "모르는 폴더입니다"
     path = os.path.join(ROOT, *d.split("/"), "할일목록.js")
     arr = todo_read(path)
     item = next((x for x in arr if x.get("일") == work), None)
     if not item:
-        return "이미 바뀌었어요(새로고침해 주세요)"
+        return "이미 바뀌었습니다(새로고침해 주십시오)"
     t = now()
     team = item.get("팀") or 자리.team_of(d)
     if act in ("완료", "중지"):
@@ -1438,7 +1438,7 @@ def todo_act_(d, work, act, words):
         item["검토"] = f"{t:%Y-%m-%d %H:%M}"  # 대표님이 코멘트한 일 = 검토함 → 목록 맨 아래로
         arr.remove(item); arr.append(item)
     else:
-        return "모르는 처리예요"
+        return "모르는 처리입니다"
     todo_write(path, arr)
     mark = {"완료": "✅ 완료", "중지": "⛔ 중지", "미룸": "⏸ 미룸", "다시": "↩ 다시 할 일로", "명령": "📝 명령"}[act]
     log_chat("남은 일 처리", "대표", SEC(), "전화", f"[{team}] {work} → {mark}" + (f": {words}" if words else ""))
@@ -1500,7 +1500,7 @@ def chat_other(c, first):
     for n, b in enumerate(itertools.chain([first] if first else [], others(first or {"ai": "클로드"}, True))):
         ok, out = run(b, chat_head(b["ai"]) + grill + "아래는 지금까지 나눈 말이다. 필요한 파일을 고치고 나서, 네가 이어서 할 다음 말만 출력한다(이름표나 설명을 붙이지 않는다).\n\n" + talk)
         if ok and not (자리.done() and CANT_OPEN.search(out[:3000])):
-            return out + (f"\n\n({b['ai']}가 이어받아 답했어요)" if n or not first else ""), ""
+            return out + (f"\n\n({b['ai']}가 이어받아 답했습니다)" if n or not first else ""), ""
         err = out
         log_error("대화 " + c["제목"], f"대화({b['ai']})", b, out)
     return "", err
@@ -1532,7 +1532,7 @@ def chat_turn(cid, text):
     partial[cid] = ""
     with busy_cv:
         if busy["클로드"]:
-            partial[cid] = "(클로드가 앞일을 하고 있어요. 끝나는 대로 바로 답할게요.)\n"
+            partial[cid] = "(클로드가 앞일을 하고 있습니다. 끝나는 대로 바로 답하겠습니다.)\n"
     take_slot("클로드", {})  # 대화도 클로드 한 자리를 쓴다. 명령보다 먼저 차례가 온다
     partial[cid] = ""
     p, used = None, 팀한도.begin("비서실", "클로드")
@@ -1751,7 +1751,7 @@ def load_flows():
 def save_flows(flows):
     """메모리/업무흐름도.json 원자적 저장 (UTF-8)."""
     if not isinstance(flows, list):
-        return "흐름도 목록 형식이 맞지 않아요"
+        return "흐름도 목록 형식이 맞지 않습니다"
     with file_lock:
         os.makedirs(os.path.dirname(FLOWS_FILE), exist_ok=True)
         tmp = FLOWS_FILE + ".새"
@@ -1787,11 +1787,11 @@ def build_flow_plan(data):
         return SEC(), False
 
     if len(data.get("nodes") or data.get("단계") or []) > MAX_STEPS:
-        return "", None, f"카드는 최대 {MAX_STEPS}개까지 실행할 수 있어요. 흐름도를 둘로 나눠 주세요."
+        return "", None, f"카드는 최대 {MAX_STEPS}개까지 실행할 수 있습니다. 흐름도를 둘로 나눠 주십시오."
     if isinstance(data.get("nodes"), list) and data["nodes"]:
         nodes = {str(n.get("id")): n for n in data["nodes"] if isinstance(n, dict) and n.get("id")}
         if not nodes:
-            return "", None, "실행할 단계가 없어요"
+            return "", None, "실행할 단계가 없습니다"
         edges = [e for e in (data.get("edges") or []) if isinstance(e, dict) and str(e.get("from")) in nodes and str(e.get("to")) in nodes and e["from"] != e["to"]]
         indeg = {nid: 0 for nid in nodes}
         adj = {nid: [] for nid in nodes}
@@ -1814,7 +1814,7 @@ def build_flow_plan(data):
                         nxt.append(v)
             q = nxt
         if seen < len(nodes):
-            return "", None, "흐름도에 되돌아가는 순환 연결이 있어요. 선을 확인해 주세요."
+            return "", None, "흐름도에 되돌아가는 순환 연결이 있습니다. 선을 확인해 주십시오."
         input_ids = {nid for nid, n in nodes.items() if str(n.get("종류")) == "입력"}
         tasks = []
         for gidx, lvl in enumerate(levels, 1):
@@ -1849,9 +1849,9 @@ def build_flow_plan(data):
             prompt += str(s.get("지시") or "").strip() or "맡은 단계를 처리하고 결과를 정리한다."
             tasks.append({"직원": who, "일": prompt, "동시": bool(s.get("병렬")), **({"임시": True} if temp else {})})
     else:
-        return "", None, "실행할 단계가 없어요"
+        return "", None, "실행할 단계가 없습니다"
     if not tasks:
-        return "", None, "입력 외에 실행할 작업 단계를 1개 이상 넣어 주세요"
+        return "", None, "입력 외에 실행할 작업 단계를 1개 이상 넣어 주십시오"
     order_text = f"🔀 {name}" + (f"\n{user_in}" if user_in else "")
     plan = {"계획": f"업무흐름도 「{name}」 ({len(tasks)}단계) 실행", "일": tasks}
     return order_text, plan, ""
@@ -1893,7 +1893,7 @@ class H(BaseHTTPRequestHandler):
             c = chat_load(self.path.split("id=")[-1]) if "id=" in self.path else None
             if c and c["id"] in partial:
                 c["쓰는중"] = partial[c["id"]]
-            return self.reply(200 if c else 404, c or {"error": "대화가 없어요"})
+            return self.reply(200 if c else 404, c or {"error": "대화가 없습니다"})
         if self.path.startswith("/usage"):
             return self.reply(200, usage())
         if self.path.startswith("/approvals"):  # ✍️ 결재함 목록
@@ -1903,19 +1903,19 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(200, 정기업무.board())
             except Exception as e:
                 log_error("정기 업무판", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "정기 업무 목록(메모리/정기업무.json)을 읽지 못했어요"})
+                return self.reply(500, {"error": "정기 업무 목록(메모리/정기업무.json)을 읽지 못했습니다"})
         if self.path.startswith("/month"):  # 📅 월간 기록: /month?m=2026-12
             try:
                 return self.reply(200, 월간기록.build(todo_dirs(), self.path.split("m=")[-1] if "m=" in self.path else ""))
             except Exception as e:
                 log_error("월간 기록", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "월간 기록을 만들지 못했어요"})
+                return self.reply(500, {"error": "월간 기록을 만들지 못했습니다"})
         if self.path.startswith("/self"):  # 🌅 스스로 일하기
             try:
                 return self.reply(200, 스스로.board(*self_teams()[:2]))
             except Exception as e:
                 log_error("스스로 일하기", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "할 일 목록을 읽지 못했어요"})
+                return self.reply(500, {"error": "할 일 목록을 읽지 못했습니다"})
         if self.path.startswith("/limits"):  # 🔋 팀별 사용 한도
             return self.reply(200, 팀한도.board(dict.fromkeys(["비서실"] + [t for t, _ in staff().values()])))
         if self.path.startswith("/final"):
@@ -1945,65 +1945,65 @@ class H(BaseHTTPRequestHandler):
             return self.reply(409, {"error": err}) if err else self.reply(200, {"ok": True})
         if self.path.startswith("/quit"):  # 서버실행을 다시 눌렀을 때 새 도우미에 자리를 비켜 준다
             if o is not None or state["running"] or working:
-                return self.reply(409, {"error": "일하는 중이에요"})
+                return self.reply(409, {"error": "일하는 중입니다"})
             self.reply(200, {"ok": True})
             os._exit(0)
         if self.path.startswith("/month"):  # 📅 비서에게 그 달 정리 맡기기: {달}
             if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(data.get("달", ""))):
-                return self.reply(400, {"error": "달이 맞지 않아요"})
+                return self.reply(400, {"error": "달이 맞지 않습니다"})
             title = 월간기록.order(data["달"], 0, 0).splitlines()[0]
             with lock:
                 dup = any(x["상태"] in ("대기", "하는 중", "멈추는 중") and x["text"].startswith(title) for x in state["orders"])
             if dup:
-                return self.reply(409, {"error": "비서가 이미 하고 있어요"})
+                return self.reply(409, {"error": "비서가 이미 하고 있습니다"})
             try:
                 month_ask(data["달"])
             except Exception as e:
                 log_error("월간 기록", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "맡기지 못했어요"})
+                return self.reply(500, {"error": "맡기지 못했습니다"})
             return self.reply(200, {"ok": True})
         if self.path.startswith("/self"):  # 🌅 스스로 일하기 바꾸기
             try:
                 err = self_set(data)
             except Exception as e:
                 log_error("스스로 일하기", "도우미", {}, repr(e))
-                err = "저장하지 못했어요"
+                err = "저장하지 못했습니다"
             return self.reply(409, {"error": err}) if err else self.reply(200, {"ok": True})
         if self.path.startswith("/limits"):  # 팀별 한도 바꾸기: {팀(비면 기본값), 분(0이면 한도 없음, null이면 기본값으로)}
             team, m = str(data.get("팀", "")), data.get("분")
             if team and team not in {"비서실"} | {t for t, _ in staff().values()}:
-                return self.reply(400, {"error": "없는 팀이에요"})
+                return self.reply(400, {"error": "없는 팀입니다"})
             if not (m is None and team) and not (type(m) is int and 0 <= m <= 1440):
-                return self.reply(400, {"error": "0부터 1440 사이 숫자로 적어 주세요"})
+                return self.reply(400, {"error": "0부터 1440 사이 숫자로 적어 주십시오"})
             try:
                 팀한도.set_limit(team, m)
             except OSError as e:
                 log_error("팀별 한도", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "저장하지 못했어요"})
+                return self.reply(500, {"error": "저장하지 못했습니다"})
             return self.reply(200, {"ok": True})
         if self.path.startswith("/approval"):  # 결재함: {id, 판, 할것: 승인|반려|보냄|내림|완료|되돌리기, 말}
             try:
                 err = approve(str(data.get("id", "")), data.get("판"), str(data.get("할것", "")), str(data.get("말", "")).strip()[:1000])
             except Exception as e:
                 log_error("결재함", "도우미", {}, repr(e))
-                err = "저장하지 못했어요"
+                err = "저장하지 못했습니다"
             return self.reply(409, {"error": err}) if err else self.reply(200, {"ok": True})
         if self.path.startswith("/smoke"):  # 🚬 쉴 때 담배: {직원, 켬}
             name = str(data.get("직원", ""))
             if name not in staff():
-                return self.reply(400, {"error": "없는 직원이에요"})
+                return self.reply(400, {"error": "없는 직원입니다"})
             try:
                 return self.reply(200, {"ok": True, "담배": smoke(name, data.get("켬") is True)})
             except OSError as e:
                 log_error("휴게 설정", "도우미", {}, repr(e))
-                return self.reply(500, {"error": "저장하지 못했어요"})
+                return self.reply(500, {"error": "저장하지 못했습니다"})
         if self.path.startswith("/brain"):  # 두뇌 바꾸기: kind 직원|팀|회사|동시|기능
             kind, key, v = data.get("kind"), str(data.get("key", "")), data.get("value")
             brain = read_brain()
             if kind == "기능":  # 홈페이지 기능·권한 설정
                 d = data.get("value") or {}
                 if not isinstance(d, dict):
-                    return self.reply(400, {"error": "기능 설정 값이 맞지 않아요"})
+                    return self.reply(400, {"error": "기능 설정 값이 맞지 않습니다"})
                 cur = features(brain)
                 for k, val in d.items():
                     if k in DEFAULT_FEATURES:
@@ -2013,7 +2013,7 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(200, {"ok": True, "brain": brain, "features": cur})
             if v is not None and kind != "동시":
                 if not isinstance(v, dict) or v.get("ai") not in AIS:
-                    return self.reply(400, {"error": "AI 이름이 맞지 않아요"})
+                    return self.reply(400, {"error": "AI 이름이 맞지 않습니다"})
                 v = {"ai": v["ai"], "모델": str(v.get("모델", ""))[:40], "노력": str(v.get("노력", ""))[:10]}
             if kind == "동시":  # AI별 동시 처리 개수 {"클로드":1,...}
                 d = data.get("value") or {}
@@ -2032,15 +2032,15 @@ class H(BaseHTTPRequestHandler):
                 if v: box[key] = v
                 else: box.pop(key, None)
             else:
-                return self.reply(400, {"error": "무엇을 바꿀지 모르겠어요"})
+                return self.reply(400, {"error": "무엇을 바꿀지 모르겠습니다"})
             save_brain(brain)
             return self.reply(200, {"ok": True, "brain": brain})
         if self.path.startswith("/chat"):  # 이어지는 대화: {id(없으면 새 대화), text}
             text = str(data.get("text", "")).strip()[:4000]
             if not text:
-                return self.reply(400, {"error": "말이 비었어요"})
+                return self.reply(400, {"error": "말이 비었습니다"})
             cid = chat_say(str(data.get("id") or ""), text)
-            return self.reply(200, {"ok": True, "id": cid}) if cid else self.reply(409, {"error": "아직 답하는 중이에요"})
+            return self.reply(200, {"ok": True, "id": cid}) if cid else self.reply(409, {"error": "아직 답하는 중입니다"})
         if self.path.startswith("/flow-run"):  # 🔀 업무흐름도 바로 실행 (비서 계획 단계 생략)
             order_text, plan, err = build_flow_plan(data)
             if err:
@@ -2054,9 +2054,9 @@ class H(BaseHTTPRequestHandler):
             team, name = os.path.basename(str(data.get("팀", ""))), os.path.basename(str(data.get("이름", "")))
             p = os.path.join(FINAL, team, name + ".lnk")
             if not (team and name and os.path.isfile(p)):
-                return self.reply(404, {"error": "바로가기가 없어요"})
+                return self.reply(404, {"error": "바로가기가 없습니다"})
             if not hasattr(os, "startfile"):
-                return self.reply(400, {"error": "윈도우에서만 열 수 있어요"})
+                return self.reply(400, {"error": "윈도우에서만 열 수 있습니다"})
             os.startfile(p)
             return self.reply(200, {"ok": True})
         if self.path.startswith("/memory"):  # 🧠 대화 한 줄을 메모리로: {dir, 줄: {날짜,시각,누가,누구에게,말}}
@@ -2071,28 +2071,28 @@ class H(BaseHTTPRequestHandler):
                     n, uid, err = todo_many(list(data.get("줄") or [])[:500], data["할것"])
                     out = {"ok": not err, "수": n, "되돌리기": uid, "error": err}
                 else:
-                    out = {"ok": False, "error": "모르는 처리예요"}
+                    out = {"ok": False, "error": "모르는 처리입니다"}
                 threading.Thread(target=memory_rebuild, daemon=True).start()
             except Exception as e:
                 log_error("남은 일 여러 개", "도우미", {}, repr(e))
-                out = {"ok": False, "error": "저장하지 못했어요"}
+                out = {"ok": False, "error": "저장하지 못했습니다"}
             return self.reply(200, out)
         if self.path.startswith("/todo"):  # 남은 일: {dir, 일, 할것: 완료|미룸|중지|다시|명령, 말}
             act, words = str(data.get("할것", "")), str(data.get("말", "")).strip()[:1000]
             if act == "명령" and not words:
-                return self.reply(400, {"error": "명령이 비었어요"})
+                return self.reply(400, {"error": "명령이 비었습니다"})
             try:
                 err = todo_act(str(data.get("dir", "")), str(data.get("일", "")), act, words)
                 threading.Thread(target=memory_rebuild, daemon=True).start()
             except Exception as e:
                 log_error("남은 일 처리", "도우미", {}, repr(e))
-                err = "저장하지 못했어요"
+                err = "저장하지 못했습니다"
             return self.reply(400 if err else 200, {"error": err} if err else {"ok": True})
         order = str(data.get("text", "")).strip()
         if not order:
-            return self.reply(400, {"error": "지시가 비었어요"})
+            return self.reply(400, {"error": "지시가 비었습니다"})
         if not 자리.done():
-            return self.reply(409, {"error": "아직 회사를 차리기 전이에요. 💬 대화에서 먼저 회사를 차려 주세요."})
+            return self.reply(409, {"error": "아직 회사를 차리기 전입니다. 💬 대화에서 먼저 회사를 차려 주십시오."})
         add_order(order, **({"크런치": True} if data.get("crunch") else {}))
         self.reply(200, {"ok": True})
 
@@ -2107,7 +2107,7 @@ class Server(ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
-    print(f"AI 회사 도우미 켜짐: http://127.0.0.1:{PORT}  (이 창을 닫으면 꺼져요)")
+    print(f"AI 회사 도우미 켜짐: http://127.0.0.1:{PORT}  (이 창을 닫으면 꺼집니다)")
     server = Server(("127.0.0.1", PORT), H)  # 자리를 먼저 잡고(이미 켜져 있으면 여기서 멈춤) 목록을 읽는다
     load_orders()
     threading.Thread(target=holiday_watch, daemon=True).start()  # 📅 공휴일

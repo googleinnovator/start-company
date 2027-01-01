@@ -18,6 +18,17 @@ async function setSmoke(name,on){
  if(!r.ok)throw Error((await r.json()).error);
  if(on){smokers.add(name);smokeNow.push(name)}else smokers.delete(name)
 }
+// 오락실: 방이나 오락기를 누르면 게임 목록이 옆에 열린다
+let arcadeBox=null;
+function showArcade(on){
+ if(!arcadeBox){
+  if(!on)return;
+  arcadeBox=document.createElement('div');arcadeBox.id='arcade-box';
+  const list=document.createElement('iframe');list.title='오락실 게임 목록';list.src='오락실/오락실.html?v='+Date.now();
+  btn('✕ 닫기',()=>showArcade(false),arcadeBox);arcadeBox.append(list);$('#view').append(arcadeBox)
+ }
+ arcadeBox.hidden=!on
+}
 function choose(i,notify=true){
  selected=i;const r=rooms[i];
  const spread=r?.한방?bays:[r],mid=k=>spread.reduce((n,b)=>n+b[k],0)/spread.length;
@@ -30,8 +41,11 @@ function choose(i,notify=true){
   name.style.cssText='border-left:7px solid '+person.옷+';padding-left:4px';info.append(name);
   if(!person.로봇){const puff=document.createElement('button'),paint=()=>{const on=smokers.has(person.이름);puff.textContent=on?'🚬 켬':'🚬';puff.style.opacity=on?1:.6;puff.setAttribute('aria-pressed',on);puff.title=person.이름+(on?' · 쉴 때 담배를 피웁니다. 누르면 끕니다':' · 담배 안 피웁니다. 누르면 켭니다')};puff.className='staff-name';paint();puff.onclick=()=>setSmoke(person.이름,!smokers.has(person.이름)).then(paint,()=>{$('#info').dataset.note='1';out.textContent='담배 설정을 저장하지 못했습니다. 서버실행이 켜져 있는지 봐 주십시오';setTimeout(()=>{delete $('#info').dataset.note},4000)});info.append(puff)}
  }
- if(r&&notify&&parent!==window)parent.postMessage({type:'tycoon-room',room:r.이름},'*');
- if(r&&!r.외부&&live&&parent===window){let a=document.createElement('a');a.href='../../index.html?팀='+encodeURIComponent(r.teams?.[0]||r.이름);a.textContent='기존 업무 열기';info.append(a)}
+ showArcade(!!r?.오락실);
+ if(r?.오락실&&canvas.clientWidth>900){gx+=3.2*Math.cos(targetAngle);gz-=3.2*Math.sin(targetAngle)} // 목록에 가리지 않게 방을 왼쪽으로
+ if(r?.오락실)btn('🕹️ 게임 고르기',()=>showArcade(true),info);
+ if(r&&!r.오락실&&notify&&parent!==window)parent.postMessage({type:'tycoon-room',room:r.이름},'*');
+ if(r&&!r.외부&&!r.오락실&&live&&parent===window){let a=document.createElement('a');a.href='../../index.html?팀='+encodeURIComponent(r.teams?.[0]||r.이름);a.textContent='기존 업무 열기';info.append(a)}
  if(!$('#flat').hidden)$('#flat').querySelector('[data-room="'+Math.max(0,i)+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});
  dirty=true
 }
@@ -73,14 +87,32 @@ canvas.onwheel=e=>{
  const delta=Math.max(-400,Math.min(400,e.deltaY*unit));
  gzoom=Math.max(.55,Math.min(6,gzoom*Math.exp(-delta*.0018)))
 };
+// 끌지 않고 오락기를 누른 것만 오락실을 연다
+let lastProject=null;
+function overArcade(e){
+ const r=rooms.find(r=>r.오락실);if(!r||!lastProject)return false;
+ const box=canvas.getBoundingClientRect(),px=e.clientX-box.left,py=e.clientY-box.top,w=r.w*cell/2-.3,h=r.h*cell/2-.3;
+ const pts=[];for(const a of [-w,w])for(const b of [-h,h])for(const y of [0,2.3])pts.push(lastProject(r.x+a,y,r.z+b));
+ // 방 상자의 바깥 테두리 안인지: 모든 점이 한쪽에 오는 변을 기준으로 본다
+ for(const p of pts)for(const q of pts){
+  const side=t=>(q[0]-p[0])*(t[1]-p[1])-(q[1]-p[1])*(t[0]-p[0]);
+  if(Math.hypot(q[0]-p[0],q[1]-p[1])>1&&pts.every(t=>side(t)>=-.01)&&side([px,py])<0)return false
+ }
+ return true
+}
+canvas.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId||e.button||Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6||!overArcade(e))return;
+ const i=rooms.findIndex(r=>r.오락실);if(selected===i)showArcade(true);else choose(i)
+};
 canvas.onpointerdown=e=>{
  if(drag)return;
  canvas.setPointerCapture(e.pointerId);
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,rotate:e.shiftKey};
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,rotate:e.shiftKey};
  canvas.style.cursor='grabbing'
 };
 canvas.onpointermove=e=>{
- if(!drag||drag.id!==e.pointerId)return;
+ if(!drag){canvas.style.cursor=overArcade(e)?'pointer':'grab';return}
+ if(drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  drag.x=e.clientX;drag.y=e.clientY;
  if(drag.rotate){
@@ -117,7 +149,7 @@ function frame(now){
 
  const k=1-Math.exp(-dt*10);x+=(gx-x)*k;z+=(gz-z)*k;zoom+=(gzoom-zoom)*k;angle+=(targetAngle-angle)*k;
  if(tiltTo!==null){tilt+=(tiltTo-tilt)*k;if(!newYear.active&&Math.abs(tiltTo-tilt)<.003)tiltTo=null}
- const project=render(angle,tilt,x,z,zoom,dt);if(!project)return;
+ const project=render(angle,tilt,x,z,zoom,dt);if(!project)return;lastProject=project;
  rooms.forEach((r,i)=>{
   const b=labels[i];b.hidden=r.가상||r.덧칸||selected>=0&&i!==selected||canvas.clientWidth<275&&selected<0;
   if(!b.hidden)place(b,project(r.x,1.7,r.z-2.65))

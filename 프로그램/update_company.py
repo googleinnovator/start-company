@@ -15,11 +15,11 @@ OLD_DOCS = ["README.md", "처음읽어주세요.txt", "업데이트.bat", "회�
 BOSS = "AI팀/비서실"
 KEEP = {"AI팀", "메모리", "프로그램", "_백업", "_보관", "_최종본", ".", ".."}
 # 배포본에 들어 있던 파일의 지문. 다르면 직접 고쳐 쓴 것이다
-SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776", "c71ca37bac8c03e0", "b924338b1d627a1d"]}
+SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776", "c71ca37bac8c03e0", "b924338b1d627a1d", "77729ceced092ac7"]}
 DOORS = {"446ed95f96e61c65", "e81d74f27e399045", "afec76271a1c2753",  # 1.0
          "5d9f74f4ea2093c2", "baa0d857deaae687", "863acc6457891e40",  # 1.1, 1.2
          "22a2123d28d67aff", "372f278b94f5d4d1", "fcaf8fe1365be5ad",  # 1.3
-         "307d09201d95e038", "105110a1f20d7015", "10f1750cb5d5b346"}  # 1.4 첫 판
+         "307d09201d95e038", "105110a1f20d7015", "10f1750cb5d5b346", "e393488d6bc5d5cd", "92588af144d8b675", "12424f7643b190f1"}  # 1.4 첫 판
 GO = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>회사 화면</title>
 <script>location.replace('index.html' + location.search + location.hash);</script>
 <noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript></head>

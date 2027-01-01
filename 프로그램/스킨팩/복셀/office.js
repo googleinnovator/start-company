@@ -346,8 +346,36 @@ function buildOffice(output){
   }
  }
  const hasTeam=(r,k)=>r.이름.includes(k)||!!r.teams?.some(t=>t.includes(k));
+ // 오락실(1×2칸): 오락기 여섯 대와 운전 오락기 한 대. 화면 그림은 색 블록으로만 만든다 (대표님 2027-01-01)
+ function arcadeRoom(x,z){
+  const tones=['#ef5953','#2797da','#f6b348','#199983','#e06bac','#8b6cf0'];
+  const game=(a,b,i)=>{
+   const c=tones[i%tones.length];
+   box(a,.1,b,1,.86,.86,c);box(a,.96,b-.16,1,1.02,.54,ink);
+   box(a,.9,b+.28,1,.1,.5,'#34405d');
+   box(a-.25,1,b+.32,.07,.17,.07,paper);box(a-.25,1.15,b+.32,.13,.1,.13,'#ef5953');
+   for(let j=0;j<3;j++)box(a+.06+j*.16,1,b+.32,.1,.04,.1,['#ffd45e','#49e5aa','#69c6f5'][j]);
+   box(a,1.1,b+.12,.82,.66,.04,'#0e1530');
+   for(let j=0;j<4;j++)box(a-.27+(j*(i+2))%4*.18,1.18+j*.13,b+.15,.15,.08,.02,['#7cf7c4','#ffd45e','#ff7fb0','#7fd3ff'][(i+j)%4]);
+   box(a,1.98,b-.08,1.04,.3,.66,c);box(a,2.05,b+.26,.84,.16,.03,'#fff3b8');
+   box(a,.38,b+.44,.34,.3,.03,ink)
+  };
+  const stool=(a,b,i)=>{box(a,.1,b,.16,.4,.16,ink);box(a,.5,b,.52,.12,.52,tones[i%6])};
+  for(const [a,i] of [[-1.55,0],[1.55,3]])game(x+a,z-4.1,i);
+  for(let i=0;i<3;i++){game(x+(i-1)*1.35,z-1.3,i+1);stool(x+(i-1)*1.35,z-.1,i+2)}
+  game(x-1.3,z+2.2,5);stool(x-1.3,z+3.4,1);
+  // 운전 오락기: 빨간 차 모양 좌석과 운전대
+  const a=x+1.05,b=z+2.75;
+  box(a,.1,b+.2,1.6,.38,2.9,'#d8343b');box(a,.48,b-.95,1.6,1.2,.6,'#d8343b');
+  box(a,1.02,b-.62,1.3,.6,.05,'#8fd3ff');box(a,1.02,b-.58,.5,.3,.03,'#59616e');box(a,1.4,b-.58,1.3,.08,.03,paper);
+  box(a,.82,b-.35,.5,.1,.14,ink);box(a,.66,b-.35,.1,.4,.1,ink);
+  box(a,.48,b+.75,.9,.22,.8,ink);box(a,.6,b+1.2,.9,.85,.2,ink);
+  for(const s of [-1,1])for(const t of [-.8,1.2])box(a+s*.82,.05,b+t,.14,.42,.52,'#20242e');
+  plant(x-1.75,z+4.4)
+ }
  function equip(r){
   const {x,z,색:c,이름:name}=r;
+  if(r.오락실)return arcadeRoom(x,z);
   if(r.w===1){
    if(r.외부){ // 우측 하단 외부 전문가 절반 크기(1×2) 독립 스튜디오 (북쪽 출입구, 동쪽 컬러 보드)
     cabinet(x-1.29,z+4.05,c,false);shelf(x+.92,z+4.05,c);plant(x+1.55,z-4.05);

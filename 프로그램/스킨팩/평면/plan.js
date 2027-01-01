@@ -9,6 +9,7 @@ function plan(){
   const title=put('button','title',card);title.onclick=()=>choose(i);
   put('b','',title).textContent=r.이름;
   const count=put('small','',title);
+  if(r.오락실){const go=put('button','line',put('div','who',card));go.textContent='🕹️ 누르면 게임 목록이 열립니다';go.onclick=()=>choose(i)}
   const people=(r.모두||r.people).map(p=>{
    const row=put('div','who',card),name=put('button','name',row),state=put('em','',row),line=put('button','line',row);
    name.textContent=p.이름;name.dataset.person=p.이름;name.style.borderLeft='7px solid '+p.옷;

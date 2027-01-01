@@ -30,15 +30,21 @@ const rooms=[
  ...grouped]),
  ...externals.slice(0,2).map((e,idx)=>({이름:e.회사||e.이름,색:'#ff9f6b',층:1,외부:true,extSlot:idx,직원:[{이름:e.이름,역할:e.분야||'외부 전문가',옷:'#ff8a5b'}]}))
 ];
+// 오락실: 회사설정.js 에 오락실: false 라고 적으면 없앤다
+const hasArcade=live&&company.오락실!==false;
 const uniforms=['#375bbd','#f6b348','#ef5953','#199983','#a36fe4','#e8ac36','#2797da','#e06bac','#adc443','#6e64ce','#f28a42','#28b7b2','#cc4579','#5693eb','#8bba60','#9e5949','#e284be','#16849d','#e9bc56','#885ea9','#77c58b','#df6951','#4674a4','#d59ae8','#c19942','#179eab','#b85160','#859ae2','#fc946c','#628e42','#be75c1','#4bafdb','#db7093'];
 // 회사 방은 모두 넓은 2×2 큰 방만 사용 (중앙 복도는 순수 통행로). 남는 칸은 정원.
 const slots=[[0,0],[2,0],[4,0],[6,0],[0,4],[2,4],[4,4],[6,4]];
 const outside=Math.min(2,externals.length),extraRows=Math.max(0,Math.ceil((rooms.length-(oneRoom?1:0)-outside-slots.length+outside)/4));
 const cols=8,depth=6+2*extraRows,cell=5.2; // 건물 바닥: 가로 8칸 × 세로 6칸. 방이 더 많으면 앞쪽으로 넓힌다
 for(let row=6;row<depth;row+=2)for(let col=0;col<8;col+=2)slots.push([col,row]);
+const halls=rooms.length-(oneRoom?1:0)-outside,spare=halls+1<=slots.length-outside;
+const arcadeAt=outside>1?[1,4]:!spare?[6,4]:oneRoom&&rented===4?[7,0]:[0,4]; // 5번 칸을 빌렸으면 오른쪽 위로, 방이 가득 차면 외부 전문가 옆 반 칸으로
+const arcade=hasArcade&&(outside||spare)?{이름:'오락실',색:'#b06cf0',층:1,오락실:true,직원:[]}:null;
+if(arcade)rooms.push(arcade);
 const extSlots=[[7,4],[0,4]]; // 외부 전문가 우측 하단 절반 크기(1×2) 독립 사무실
 const extPairs=new Set(externals.slice(0,2).map((_,i)=>Math.floor(extSlots[i][0]/2)*2+','+extSlots[i][1]));
-const companySlots=slots.filter(([c,r])=>!extPairs.has(c+','+r));
+const companySlots=slots.filter(([c,r])=>!extPairs.has(c+','+r)&&!(arcade&&c===Math.floor(arcadeAt[0]/2)*2&&r===arcadeAt[1]));
 let shirt=2,slotIdx=0;
 if(oneRoom){ // 빌린 칸 먼저, 그다음 같은 줄의 가까운 칸
  const [hc,hr]=companySlots.find(s=>s===slots[rented])||companySlots[0];
@@ -51,6 +57,8 @@ rooms.forEach((r,id)=>{
   r.w=1;r.h=2;
   const [col,row]=extSlots[r.extSlot]||[7,4];
   r.col=col;r.row=row;
+ }else if(r.오락실){
+  r.w=1;r.h=2;[r.col,r.row]=arcadeAt;
  }else{
   r.w=2;r.h=2;
   const [col,row]=companySlots[slotIdx++];

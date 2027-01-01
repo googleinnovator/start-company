@@ -15,8 +15,8 @@ function dailyLife(staff,obstacles,fixtures,box){
    }
  }
  const prev=new Int32Array(n),queue=new Int32Array(n);
- function route(actor,tx,tz,tight=false){ // tight: 넓은 길이 없으면 가구 사이 좁은 틈으로
-  const [sx,sz]=actor.home,begin=node(sx,sz);
+ function route(actor,tx,tz,tight=false,from=null){ // tight: 넓은 길이 없으면 가구 사이 좁은 틈으로
+  const [sx,sz]=from||actor.home,begin=node(sx,sz);
   prev.fill(-1);
   let head=0,end=1,best=begin,min=Infinity;
   queue[0]=begin;prev[begin]=begin;
@@ -32,27 +32,27 @@ function dailyLife(staff,obstacles,fixtures,box){
     prev[v]=k;queue[end++]=v
    }
   }
-  if(min>2.7||best===begin)return tight?null:route(actor,tx,tz,true);
+  if(min>2.7||best===begin)return tight?null:route(actor,tx,tz,true,from);
   const path=[];
   for(let k=best;k!==begin;k=prev[k])path.push(point(k));
   path.push([sx,sz]);return path.reverse()
  }
  const button=document.createElement('button'),note=document.createElement('div');
- button.id='outing';button.textContent='대표 산책';button.title='누르면 대표가 산책하거나 커피·화장실·팀 방문을 다녀옵니다';
+ button.id='outing';button.textContent='대표 산책';button.title='누르면 대표가 산책·복도 운동·사무실 점검·커피·팀 방문을 다녀옵니다';
  document.querySelector('header').append(button);note.id='event-note';note.hidden=true;
  document.querySelector('#view').append(note);
  const actions=new Map(),boss=staff[0];
  let now=0,next=3,nextOut=2,nextBoss=8+Math.random()*8,lastBoss='',kind=0,visit=0,noticeUntil=0,priority=0;
  const idle=p=>p.team!==0&&!p.reserved&&!actions.has(p)&&!p.partner&&!dayCycle.here.has(p.name);
- const bossFree=()=>!dayCycle.away&&dayCycle.present(boss.name)&&!boss.reserved&&!actions.has(boss)&&!boss.partner&&!dayCycle.here.has(boss.name);
+ const bossFree=()=>dayCycle.present(boss.name)&&!boss.reserved&&!actions.has(boss)&&!boss.partner&&!dayCycle.here.has(boss.name);
  function say(text,time=3,rank=0){
   if(now<noticeUntil&&priority>rank)return;
   priority=rank;noticeUntil=now+time;note.textContent=text;note.hidden=false
  }
- function start(p,target,type,friend=null){
-  const path=route(p,target.x,target.standZ??target.z);
+ function start(p,target,type,friend=null,customPath=null){
+  const path=customPath||route(p,target.x,target.standZ??target.z);
   if(!path)return false;
-  if(target.standZ!=null&&Math.hypot(path.at(-1)[0]-target.x,path.at(-1)[1]-target.standZ)>.1)return false;
+  if(!customPath&&target.standZ!=null&&Math.hypot(path.at(-1)[0]-target.x,path.at(-1)[1]-target.standZ)>.1)return false;
   // 인사는 바짝 붙지 않고 1.8칸 떨어져서 한다
   if(type==='인사')while(path.length>3&&Math.hypot(path.at(-2)[0]-target.x,path.at(-2)[1]-target.z)<1.8)path.pop();
   const act={type,target,friend,path,dist:0,stay:0,back:false};
@@ -65,7 +65,17 @@ function dailyLife(staff,obstacles,fixtures,box){
   p.action='';p.wave=0;p.trip=null;actions.delete(p);
   if(p===boss){button.textContent='대표 산책';button.classList.remove('on')}
  }
- const toured=[]; // 대표 산책: 팀을 고르면 그 팀 방문, 전체 화면이나 자율 행동 때는 커피·화장실·창밖·정원·인사 등을 섞어 다녀온다
+ // 제4의 벽 건강 멘트: 현실의 대표님께 스트레칭·물 마시기·걷기를 권한다
+ const fourthWall=[
+  '복도 걷기 운동 중입니다! 모니터 앞 대표님도 잠깐 일어나 허리를 쭉 펴 보시겠습니까? 🚶‍♂️',
+  '저만 걸으면 반칙입니다—현실의 대표님도 1분만 일어나 스트레칭해 보십시오! 🙆‍♂️',
+  '오래 앉아 계셨습니다. 물 한 잔 드시고 어깨를 가볍게 돌려 보십시오 💧',
+  '잠깐 눈을 쉬고 기지개 한 번 켜십시오! 허리 펴고 다시 시작해 봅시다 💪',
+  '사무실은 제가 둘러보고 오겠습니다. 대표님은 잠깐 자리에서 일어나 걸어 보십시오!'
+ ];
+ let wallIdx=0,inspectIdx=0;
+ const nudge=()=>fourthWall[wallIdx++%fourthWall.length];
+ const toured=[]; // 대표 산책: 팀을 고르면 방문(비어 있으면 점검), 전체 화면이나 자율 행동 때는 복도 운동·사무실 점검·커피·화장실·창밖·정원·인사를 섞어 다녀온다
  function useFixture(p,type){
   const taken=new Set([...actions.values()].map(a=>a.target));
   return fixtures.filter(f=>f.type===type&&!taken.has(f)&&(f.team==null||f.team===p.team)).sort((a,b)=>Math.hypot(a.x-p.home[0],a.z-p.home[1])-Math.hypot(b.x-p.home[0],b.z-p.home[1])).slice(0,4).some(f=>start(p,f,type))
@@ -79,22 +89,46 @@ function dailyLife(staff,obstacles,fixtures,box){
   }
   return false
  }
- const bossCue={'커피 받기':'커피를 받으러','화장실':'화장실에','정원 커피':'정원에 커피 마시러','창밖 보기':'창밖을 보러','물 주기':'화분에 물을 주러','담배':'잠깐 바람 쐬러'};
+ function bossInspect(roomIdx=-1,manual=false){
+  const list=roomIdx>0&&rooms[roomIdx]?[rooms[roomIdx]]:rooms.slice(1).filter(r=>!r.오락실);
+  if(!list.length)return false;
+  const r=list[roomIdx>0?0:inspectIdx++%list.length];
+  if(!start(boss,{x:r.x,z:r.z,label:r.이름},'사무실 점검'))return false;
+  if(manual)say(dayCycle.away?r.이름+'이 조용합니다. 혼자 둘러보고 오겠습니다. 대표님도 잠깐 스트레칭해 보십시오!':r.이름+'을 둘러보며 점검합니다.',4.5,3);
+  return true
+ }
+ function bossExercise(){
+  const a=boss.home[0]<0?[-14,0]:[14,0],b=[-a[0],0];
+  const p1=route(boss,a[0],a[1]),p2=p1&&route(boss,b[0],b[1],false,p1.at(-1));
+  if(!p1||!p2)return false;
+  if(!start(boss,{x:b[0],z:b[1]},'복도 운동',null,p1.concat(p2.slice(1))))return false;
+  say(nudge(),5.5,3);
+  return true
+ }
+ const bossCue={'커피 받기':'차를 한 잔 받으러','화장실':'화장실에','정원 커피':'정원에 차 마시러','창밖 보기':'창밖을 보러','물 주기':'화분에 물을 주러','담배':'잠깐 바람 쐬러'};
  function bossRoam(manual=false){
-  if(manual&&selected>0)return bossGreet(true,false);
-  const pool=['커피 받기','화장실','정원 커피','창밖 보기','물 주기','인사'];
+  if(manual&&selected>0){
+   if(bossGreet(true,false)||bossInspect(selected,true))return true
+  }
+  const pool=['복도 운동','사무실 점검','커피 받기','화장실','정원 커피','창밖 보기','물 주기','인사'];
   if(smokers.has(boss.name))pool.push('담배');
   const order=pool.sort(()=>Math.random()-.5);
   const prev=order.indexOf(lastBoss);if(prev>=0)order.push(...order.splice(prev,1));
   for(const type of order){
    if(type==='인사'){if(bossGreet(false,!manual)){lastBoss=type;return true}}
-   else if(useFixture(boss,type)){lastBoss=type;if(manual)say('대표님이 '+(bossCue[type]||type)+' 갑니다.',2,3);return true}
+   else if(type==='복도 운동'){if(bossExercise()){lastBoss=type;return true}}
+   else if(type==='사무실 점검'){if(bossInspect(-1,manual)){lastBoss=type;return true}}
+   else if(useFixture(boss,type)){
+    lastBoss=type;
+    if(manual)say(Math.random()<.45?nudge():'대표님이 '+(bossCue[type]||type)+' 갑니다.',4.5,3);
+    return true
+   }
   }
   return false
  }
  function visitTeam(){
   if(actions.has(boss)){actions.get(boss).back=true;return}
-  if(!bossRoam(true))say(selected>0?'지금 방문할 직원이 없어요.':'지금 이동할 곳을 찾지 못했어요.',3,3)
+  if(!bossRoam(true))say('지금 이동할 곳을 찾지 못했습니다.',3,3)
  }
  button.onclick=visitTeam;
  function routine(type){
@@ -218,8 +252,8 @@ function dailyLife(staff,obstacles,fixtures,box){
    if(type==='담배')p.action=a.back?'복귀 중':there?'담배 한 대':'잠깐 바람 쐬러';
    if(!there)continue;
    if(!a.stay){
-    const text=type==='인사'?q.name+' · 대표님, 안녕하세요!':type==='하이파이브'?p.name+' · 업무 완료! '+q.name+' 님, 수고했어요!':type==='질문'?p.name+' → '+q.name+' · 이 자료, 잠깐 같이 볼까요?':type==='화장실'?p.name+' · 화장실 다녀오는 중':p.name+' · '+(p.action||type);
-    say(text,3.4,q?3:1)
+    const text=type==='인사'?q.name+' · 대표님, 안녕하세요!':type==='하이파이브'?p.name+' · 업무 완료! '+q.name+' 님, 수고했습니다!':type==='질문'?p.name+' → '+q.name+' · 이 자료, 잠깐 같이 볼까요?':type==='화장실'?p.name+' · 화장실 다녀오는 중':type==='복도 운동'?nudge():type==='사무실 점검'?(target.label?target.label+' 점검 중 · 이상 없습니다!':p.name+' · 사무실 점검 중'):p.name+' · '+(p.action||type);
+    say(text,type==='복도 운동'?5.5:3.4,q||type==='복도 운동'?3:1)
    }
    a.stay+=dt;
    if(target.out){

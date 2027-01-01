@@ -5,7 +5,7 @@
 import datetime, glob, hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request
 import 옛자리, 자리
 
-VER = "1.4"
+VER = "1.4.1"
 NEW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["index.html", "서버실행.bat", "메모리/규칙/AI별_할수있는일.md", "메모리/규칙/멀티AI_하네스.md", ".claude/launch.json", ".claude/serve.ps1"]
 ONCE = ["메모리/업무흐름도.json", ".claude/settings.json"]  # 없을 때만 넣는다. 쓰던 것은 그대로 둔다

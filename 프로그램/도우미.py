@@ -438,6 +438,7 @@ DEFAULT_FEATURES = {
     "구글문서": False,
     "구글슬라이드": False,
     "제미나이_구글CLI": False,
+    "제미나이_스웜": True,
     "챗GPT_구글자동위임": False,
     "카카오조회": False,
 }
@@ -832,71 +833,95 @@ def job(o):
         if not o.get("계획"):
             boss = pick(bof(SEC()))
             pwid = f"plan-{o['id']}"
+            swarm_done = False
             with lock:
                 working[pwid] = {"직원": SEC(), "팀": "비서실", "일": ("🔥 " if o.get("크런치") else "") + title, "시각": now().strftime("%H:%M")}
             try:
-                if o.get("크런치"):
-                    ok, out, used = run_safe(title, "비서(크런치 나누기)", boss, RULES() +
-                        WHO() + " 지금은 🔥 알바 고용(크런치 모드)이다. "
-                        "고정 직원을 늘리지 않고 임시 전문가 알바 2~3명(알바1·알바2·알바3)을 동시에 불러 빨리 끝내고 바로 해산한다. "
-                        "명령을 서로 겹치지 않는 2~3개 독립 조각으로 나눠라(같은 파일을 두 알바가 동시에 고치지 않게). "
-                        "읽어야 할 파일이 있으면 '파일' 목록에 회사 폴더 기준 경로를 넣어라. 파일을 만들거나 고치지 않고 조사·분석만 하면 \"읽기만\": true.\n"
-                        '\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장","조각":[{"이름":"알바1(역할)","일":"구체적 지시","파일":["필요하면 경로"],"읽기만":false}]}\n\n명령: ' + order,
-                        plan_only=True)
-                else:
-                    flows = load_flows()
-                    menu = flow_menu(flows)
-                    members = [f"- {n} ({t_} {roles[n]}) 두뇌: {brain_label(bof(n))}" for n, (t_, r) in people.items()]
-                    ok, out, used = run_safe(title, "비서(일 나누기)", boss, RULES() +
-                        WHO() + " 직접 일하지 말고 빨리 나누기만 한다. 대표가 지정한 직원을 우선하고, 지정하지 않았다면 역할을 살펴 이 명령에 꼭 필요한 사람만 골라(보통 1~3명, 시안 만들기는 아래 방법대로) 순서대로 일을 줘라. "
-                        "앞 사람 결과는 다음 사람에게 넘어간다. 단순한 질문이면 " + SEC() + " 한 명에게 답하게 한다. "
-                        "금액·날짜·받는 사람 검수와 결재함에 올리기는 저절로 되니 따로 일을 만들지 않는다.\n"
-                        "로고·포스터·표지처럼 시안을 고르는 일은: 역할에 '시안'이나 '디자인'이 들어간 직원이 2명 이상이면 각자 한 장씩 맡긴다. 1명이거나 없으면 임시 시안 알바(직원 이름은 꼭 \"시안 A\", \"시안 B\", \"시안 C\", \"시안 D\", 대표가 장수를 정하면 그 수만큼, 최대 4명)에게 서로 다른 방향으로 한 장씩 맡긴다. 그 일들에는 \"동시\": true 를 붙인다. "
-                        "저장 자리는 <디자인하는 팀 폴더>/작업/<날짜>_<제목>/시안_<이름>.html 이고, 그런 팀이 없으면 " + 자리.boss_dir() + "/<날짜>_<제목>/ 을 쓴다. "
-                        "마지막에 그 팀 팀장(없으면 " + SEC() + ")에게 모든 시안을 같은 폴더의 비교.html 에 나란히 놓고 추천안 하나에 ★추천 표시를 하게 한다.\n"
-                        "팀 폴더: " + ", ".join(f"{t['이름']} = {t['폴더']}/" for t in 자리.teams()) + "\n"
-                        + "\n".join(members) + "\n"
-                        "읽어야 할 파일이 있는 일에는 누구 일이든 그 파일 경로(회사 폴더 기준)를 '파일' 목록에 꼭 넣어라.\n"
-                        "찾아보고 답만 하면 되는 일, 곧 파일을 하나도 만들거나 고치지 않아도 되는 일에만 \"읽기만\": true 를 붙인다. 문서·표·시안을 만들거나 기록을 남겨야 하면 false 로 둔다. 헷갈리면 false.\n"
-                        + (f"[저장된 업무흐름도]\n{menu}\n회사 일은 흐름도대로 하는 것이 기본이다. 먼저 이 명령과 일의 종류가 맞는 흐름도를 하나 골라 \"흐름도\"에 번호를 쓴다(대표가 흐름도 이름을 말하면 그것). "
-                           "고르면 단계와 순서는 그대로 따르니 \"일\"은 빈 목록으로 두고, 담당이 비어 있는 단계는 \"담당\"에 {\"단계 id\":\"직원 이름\"}으로 알맞은 직원을 정한다. "
-                           "맞는 것이 없거나 단순한 질문이면 \"흐름도\"를 0으로 두고 위 방법대로 \"일\"을 나눈다.\n" if menu else "") +
-                        '\n\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장",' + ('"흐름도":0,"담당":{},' if menu else '') + '"일":[{"직원":"이름","일":"구체적 지시","파일":["필요하면 경로"],"동시":false,"읽기만":false}]}\n\n명령: ' + order,
-                        plan_only=True)
+                if o.get("크런치") and boss.get("ai") == "제미나이" and features(brain).get("제미나이_스웜"):
+                    sec = SEC()
+                    here.o = o
+                    with lock:
+                        working[pwid] = {"직원": sec, "팀": "비서실", "일": "🐝 스웜 · " + title, "시각": now().strftime("%H:%M")}
+                    log_chat(title, sec, "대표", "전화", "🐝 제미나이 스웜(/swarm) 모드로 협업 실행합니다.")
+                    swarm_prompt = (
+                        f"/swarm {WHO()} "
+                        "대표님 명령을 스웜 워커 2~3명에게 역할을 나눠 맡기고 협업해 끝낸 뒤 최종 결과를 대표님께 깔끔하게 보고하라.\n"
+                        + RULES() + 결재함.GUIDE + "\n대표님 명령:\n" + order
+                    )
+                    sok, sout = run(boss, swarm_prompt, plan_only=False)
+                    if sok and (sout or "").strip():
+                        plan = {"계획": "제미나이 스웜(/swarm)으로 협업 처리", "크런치": True, "스웜": True, "일": [{"직원": sec, "일": order}]}
+                        results.append({"누가": sec, "ai": "제미나이", "답": sout, "걸음": 1})
+                        report.append(f"## {sec} 스웜 결과 [{brain_label(boss)}]\n{sout}\n")
+                        o["계획"] = plan
+                        o["걸음"] = 1
+                        swarm_done = True
+                    else:
+                        log_error(title, f"{sec}(스웜)", boss, sout or "빈 답")
+                if not swarm_done:
+                    if o.get("크런치"):
+                        ok, out, used = run_safe(title, "비서(크런치 나누기)", boss, RULES() +
+                            WHO() + " 지금은 🔥 알바 고용(크런치 모드)이다. "
+                            "고정 직원을 늘리지 않고 임시 전문가 알바 2~3명(알바1·알바2·알바3)을 동시에 불러 빨리 끝내고 바로 해산한다. "
+                            "명령을 서로 겹치지 않는 2~3개 독립 조각으로 나눠라(같은 파일을 두 알바가 동시에 고치지 않게). "
+                            "읽어야 할 파일이 있으면 '파일' 목록에 회사 폴더 기준 경로를 넣어라. 파일을 만들거나 고치지 않고 조사·분석만 하면 \"읽기만\": true.\n"
+                            '\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장","조각":[{"이름":"알바1(역할)","일":"구체적 지시","파일":["필요하면 경로"],"읽기만":false}]}\n\n명령: ' + order,
+                            plan_only=True)
+                    else:
+                        flows = load_flows()
+                        menu = flow_menu(flows)
+                        members = [f"- {n} ({t_} {roles[n]}) 두뇌: {brain_label(bof(n))}" for n, (t_, r) in people.items()]
+                        ok, out, used = run_safe(title, "비서(일 나누기)", boss, RULES() +
+                            WHO() + " 직접 일하지 말고 빨리 나누기만 한다. 대표가 지정한 직원을 우선하고, 지정하지 않았다면 역할을 살펴 이 명령에 꼭 필요한 사람만 골라(보통 1~3명, 시안 만들기는 아래 방법대로) 순서대로 일을 줘라. "
+                            "앞 사람 결과는 다음 사람에게 넘어간다. 단순한 질문이면 " + SEC() + " 한 명에게 답하게 한다. "
+                            "금액·날짜·받는 사람 검수와 결재함에 올리기는 저절로 되니 따로 일을 만들지 않는다.\n"
+                            "로고·포스터·표지처럼 시안을 고르는 일은: 역할에 '시안'이나 '디자인'이 들어간 직원이 2명 이상이면 각자 한 장씩 맡긴다. 1명이거나 없으면 임시 시안 알바(직원 이름은 꼭 \"시안 A\", \"시안 B\", \"시안 C\", \"시안 D\", 대표가 장수를 정하면 그 수만큼, 최대 4명)에게 서로 다른 방향으로 한 장씩 맡긴다. 그 일들에는 \"동시\": true 를 붙인다. "
+                            "저장 자리는 <디자인하는 팀 폴더>/작업/<날짜>_<제목>/시안_<이름>.html 이고, 그런 팀이 없으면 " + 자리.boss_dir() + "/<날짜>_<제목>/ 을 쓴다. "
+                            "마지막에 그 팀 팀장(없으면 " + SEC() + ")에게 모든 시안을 같은 폴더의 비교.html 에 나란히 놓고 추천안 하나에 ★추천 표시를 하게 한다.\n"
+                            "팀 폴더: " + ", ".join(f"{t['이름']} = {t['폴더']}/" for t in 자리.teams()) + "\n"
+                            + "\n".join(members) + "\n"
+                            "읽어야 할 파일이 있는 일에는 누구 일이든 그 파일 경로(회사 폴더 기준)를 '파일' 목록에 꼭 넣어라.\n"
+                            "찾아보고 답만 하면 되는 일, 곧 파일을 하나도 만들거나 고치지 않아도 되는 일에만 \"읽기만\": true 를 붙인다. 문서·표·시안을 만들거나 기록을 남겨야 하면 false 로 둔다. 헷갈리면 false.\n"
+                            + (f"[저장된 업무흐름도]\n{menu}\n회사 일은 흐름도대로 하는 것이 기본이다. 먼저 이 명령과 일의 종류가 맞는 흐름도를 하나 골라 \"흐름도\"에 번호를 쓴다(대표가 흐름도 이름을 말하면 그것). "
+                               "고르면 단계와 순서는 그대로 따르니 \"일\"은 빈 목록으로 두고, 담당이 비어 있는 단계는 \"담당\"에 {\"단계 id\":\"직원 이름\"}으로 알맞은 직원을 정한다. "
+                               "맞는 것이 없거나 단순한 질문이면 \"흐름도\"를 0으로 두고 위 방법대로 \"일\"을 나눈다.\n" if menu else "") +
+                            '\n\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장",' + ('"흐름도":0,"담당":{},' if menu else '') + '"일":[{"직원":"이름","일":"구체적 지시","파일":["필요하면 경로"],"동시":false,"읽기만":false}]}\n\n명령: ' + order,
+                            plan_only=True)
             finally:
                 with lock:
                     working.pop(pwid, None)
-            m = re.search(r"\{.*\}", out, re.S) if ok else None
-            try:
-                plan = json.loads(m.group(0)) if m else None
-            except ValueError:
-                plan = None
-            if not o.get("크런치"):
-                plan = flow_pick(plan, flows, order) or plan
-            if o.get("크런치"):
-                raw_slices = [s for s in ((plan or {}).get("조각") or (plan or {}).get("일") or []) if isinstance(s, dict) and s.get("일")][:3]
-                if not raw_slices:
-                    raw_slices = [{"이름": "알바1(분석)", "일": order, "파일": [], "읽기만": False}]
-                crunch_tasks = []
-                for idx, s in enumerate(raw_slices):
-                    nm = str(s.get("이름") or s.get("직원") or f"알바{idx + 1}").strip()
-                    if not nm.startswith("🔥"):
-                        nm = "🔥 " + nm
-                    crunch_tasks.append({"직원": nm, "일": str(s.get("일", "")), "파일": s.get("파일") or [], "읽기만": bool(s.get("읽기만")), "임시": True})
-                summary = (plan or {}).get("계획") or f"임시 전문가 알바를 동시에 투입해 처리 후 {SEC()}가 종합"
-                plan = {
-                    "계획": summary,
-                    "크런치": True,
-                    "일": crunch_tasks + [{"직원": SEC(), "일": "위 임시 알바들이 병렬로 끝낸 결과를 하나로 깔끔하게 종합해 대표님께 최종 보고하라. 겹치거나 빠진 점이 있으면 정리하고, 임시 알바는 보고와 함께 즉시 해산한다."}],
-                }
-                log_chat(title, SEC(), "대표", "전화", f"🔥 크런치 모드: {summary} (" + ", ".join(x["직원"] for x in crunch_tasks) + " 동시 투입)")
-            elif not plan or not plan.get("일"):  # 나누기가 안 되면 비서가 직접 맡는다
-                plan = {"계획": "비서가 직접 처리", "일": [{"직원": SEC(), "일": order}]}
-            else:
-                log_chat(title, SEC(), "대표", "전화", plan["계획"] + " (" + ", ".join(x.get("직원", "") for x in plan["일"]) + ")")
-            report.append(f"## 비서 나누기 [{brain_label(used)}]\n{plan['계획']}\n" + "\n".join(f"- {x.get('직원')}: {x.get('일')}" for x in plan["일"]) + "\n")
-            draft_temps(plan["일"])
-            o["계획"] = plan
+            if not swarm_done:
+                m = re.search(r"\{.*\}", out, re.S) if ok else None
+                try:
+                    plan = json.loads(m.group(0)) if m else None
+                except ValueError:
+                    plan = None
+                if not o.get("크런치"):
+                    plan = flow_pick(plan, flows, order) or plan
+                if o.get("크런치"):
+                    raw_slices = [s for s in ((plan or {}).get("조각") or (plan or {}).get("일") or []) if isinstance(s, dict) and s.get("일")][:3]
+                    if not raw_slices:
+                        raw_slices = [{"이름": "알바1(분석)", "일": order, "파일": [], "읽기만": False}]
+                    crunch_tasks = []
+                    for idx, s in enumerate(raw_slices):
+                        nm = str(s.get("이름") or s.get("직원") or f"알바{idx + 1}").strip()
+                        if not nm.startswith("🔥"):
+                            nm = "🔥 " + nm
+                        crunch_tasks.append({"직원": nm, "일": str(s.get("일", "")), "파일": s.get("파일") or [], "읽기만": bool(s.get("읽기만")), "임시": True})
+                    summary = (plan or {}).get("계획") or f"임시 전문가 알바를 동시에 투입해 처리 후 {SEC()}가 종합"
+                    plan = {
+                        "계획": summary,
+                        "크런치": True,
+                        "일": crunch_tasks + [{"직원": SEC(), "일": "위 임시 알바들이 병렬로 끝낸 결과를 하나로 깔끔하게 종합해 대표님께 최종 보고하라. 겹치거나 빠진 점이 있으면 정리하고, 임시 알바는 보고와 함께 즉시 해산한다."}],
+                    }
+                    log_chat(title, SEC(), "대표", "전화", f"🔥 크런치 모드: {summary} (" + ", ".join(x["직원"] for x in crunch_tasks) + " 동시 투입)")
+                elif not plan or not plan.get("일"):  # 나누기가 안 되면 비서가 직접 맡는다
+                    plan = {"계획": "비서가 직접 처리", "일": [{"직원": SEC(), "일": order}]}
+                else:
+                    log_chat(title, SEC(), "대표", "전화", plan["계획"] + " (" + ", ".join(x.get("직원", "") for x in plan["일"]) + ")")
+                report.append(f"## 비서 나누기 [{brain_label(used)}]\n{plan['계획']}\n" + "\n".join(f"- {x.get('직원')}: {x.get('일')}" for x in plan["일"]) + "\n")
+                draft_temps(plan["일"])
+                o["계획"] = plan
         plan = o["계획"]
         with lock:
             o["담당"] = list(dict.fromkeys(

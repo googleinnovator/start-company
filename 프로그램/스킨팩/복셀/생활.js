@@ -75,6 +75,7 @@ function dailyLife(staff,obstacles,fixtures,box){
  ];
  let wallIdx=0,inspectIdx=0;
  const nudge=()=>fourthWall[wallIdx++%fourthWall.length];
+ function bossSay(text,secs=12){boss.speech=text;boss.speechUntil=now+secs}
  const toured=[]; // 대표 산책: 팀을 고르면 방문(비어 있으면 점검), 전체 화면이나 자율 행동 때는 복도 운동·사무실 점검·커피·화장실·창밖·정원·인사를 섞어 다녀온다
  function useFixture(p,type){
   const taken=new Set([...actions.values()].map(a=>a.target));
@@ -94,7 +95,10 @@ function dailyLife(staff,obstacles,fixtures,box){
   if(!list.length)return false;
   const r=list[roomIdx>0?0:inspectIdx++%list.length];
   if(!start(boss,{x:r.x,z:r.z,label:r.이름},'사무실 점검'))return false;
-  if(manual)say(dayCycle.away?r.이름+'이 조용합니다. 혼자 둘러보고 오겠습니다. 대표님도 잠깐 스트레칭해 보십시오!':r.이름+'을 둘러보며 점검합니다.',4.5,3);
+  if(manual){
+   const msg=dayCycle.away?r.이름+'이 조용합니다. 혼자 둘러보고 오겠습니다. 대표님도 잠깐 스트레칭해 보십시오!':r.이름+'을 둘러보며 점검합니다.';
+   say(msg,4.5,3);if(dayCycle.away)bossSay(msg,12);
+  }
   return true
  }
  function bossExercise(){
@@ -102,7 +106,7 @@ function dailyLife(staff,obstacles,fixtures,box){
   const p1=route(boss,a[0],a[1]),p2=p1&&route(boss,b[0],b[1],false,p1.at(-1));
   if(!p1||!p2)return false;
   if(!start(boss,{x:b[0],z:b[1]},'복도 운동',null,p1.concat(p2.slice(1))))return false;
-  say(nudge(),5.5,3);
+  const msg=nudge();say(msg,5.5,3);bossSay(msg,12);
   return true
  }
  const bossCue={'커피 받기':'차를 한 잔 받으러','화장실':'화장실에','정원 커피':'정원에 차 마시러','창밖 보기':'창밖을 보러','물 주기':'화분에 물을 주러','담배':'잠깐 바람 쐬러'};
@@ -120,7 +124,10 @@ function dailyLife(staff,obstacles,fixtures,box){
    else if(type==='사무실 점검'){if(bossInspect(-1,manual)){lastBoss=type;return true}}
    else if(useFixture(boss,type)){
     lastBoss=type;
-    if(manual)say(Math.random()<.45?nudge():'대표님이 '+(bossCue[type]||type)+' 갑니다.',4.5,3);
+    if(manual){
+     if(Math.random()<.55){const msg=nudge();say(msg,4.5,3);bossSay(msg,12)}
+     else say('대표님이 '+(bossCue[type]||type)+' 갑니다.',4.5,3);
+    }
     return true
    }
   }
@@ -193,6 +200,7 @@ function dailyLife(staff,obstacles,fixtures,box){
  function tick(dt){
   now+=dt;
   if(now>=noticeUntil)note.hidden=true;
+  if(boss.speech&&now>=boss.speechUntil)boss.speech='';
   if(dayCycle.away)dayCycle.finished.length=0;
   for(const p of staff){p.wave=0;p.trip=null;p.action='';p.coffee=p.sit=p.smoke=0;if(p.deskMug<=now)p.deskMug=0}
   if(dayCycle.finished.length){
@@ -253,6 +261,7 @@ function dailyLife(staff,obstacles,fixtures,box){
    if(!there)continue;
    if(!a.stay){
     const text=type==='인사'?q.name+' · 대표님, 안녕하세요!':type==='하이파이브'?p.name+' · 업무 완료! '+q.name+' 님, 수고했습니다!':type==='질문'?p.name+' → '+q.name+' · 이 자료, 잠깐 같이 볼까요?':type==='화장실'?p.name+' · 화장실 다녀오는 중':type==='복도 운동'?nudge():type==='사무실 점검'?(target.label?target.label+' 점검 중 · 이상 없습니다!':p.name+' · 사무실 점검 중'):p.name+' · '+(p.action||type);
+    if(type==='복도 운동')bossSay(text,12);
     say(text,type==='복도 운동'?5.5:3.4,q||type==='복도 운동'?3:1)
    }
    a.stay+=dt;

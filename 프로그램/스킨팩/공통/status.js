@@ -2,6 +2,11 @@ const staffStatus=(()=>{
  const bubble=document.createElement('div'),head=document.createElement('b'),line=document.createElement('span');
  bubble.id='staff-bubble';bubble.hidden=true;bubble.append(head,line);
  document.querySelector('#tags').append(bubble);
+ const bossBubble=document.createElement('div');
+ bossBubble.id='boss-bubble';bossBubble.hidden=true;
+ bossBubble.style.cssText='position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:5;max-width:260px;padding:7px 11px;border-radius:12px;background:#1e293bf2;color:#fff7d6;border:1.5px solid #f7c756;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:12.5px;line-height:1.4;white-space:normal;word-break:keep-all';
+ document.querySelector('#tags').append(bossBubble);
+ let bossW=0,bossH=0;
  const action=document.createElement('strong');
  action.textContent='업무 지시하기 ↗';action.hidden=true;bubble.append(action);
  let draft=null,holdUntil=0;
@@ -43,6 +48,18 @@ const staffStatus=(()=>{
  const active=p=>jobs?.find(job=>job.name===p.name);
  function show(staff,project,selected,chat,now){
   const W=scene.clientWidth,H=scene.clientHeight;
+  // 대표 머리 위를 따라다니는 제4의 벽 말풍선
+  const bossActor=staff.find(p=>p.team===0);
+  if(bossActor?.speech){
+   const [bx,by]=project(bossActor.x,2.35,bossActor.z);
+   if(bossBubble.textContent!==bossActor.speech||bossBubble.hidden){
+    bossBubble.textContent=bossActor.speech;bossBubble.hidden=false;
+    bossW=bossBubble.offsetWidth;bossH=bossBubble.offsetHeight
+   }
+   const bh=bossW/2+6;
+   bossBubble.style.left=Math.max(bh,Math.min(W-bh,bx))+'px';
+   bossBubble.style.top=Math.max(bossH+8,Math.min(H-8,by-6))+'px';
+  }else bossBubble.hidden=true;
   points=staff.filter(p=>p.team!==0||p.name===secretary).map(p=>{
    const [cx,cy]=project(p.x,1.35,p.z);
    return {name:p.name,team:p.team,atDesk:p.atDesk,action:p.action,cx,cy}

@@ -92,7 +92,7 @@ function buildOffice(output){
   const drinkTime=breakTime??(performer.sit?performer.sit%6.5:(clock+(performer.chair||0)*5)%27);
   const drink=conference?smooth((drinkTime-1)/1.2)*smooth((4.6-drinkTime)/1.3):0;
   const reach=performer.sit?1:conference?smooth(drinkTime/.95)*smooth((5.6-drinkTime)/.95):0;
-  const cupX=.34-.18*drink,cupZ=(performer.sit?.56:.8)-(performer.sit?.1:.34)*drink,cupY=.83+.56*drink;
+  const cupX=.34-.18*drink,cupZ=(performer.sit?.56:.8)-(performer.sit?.1:.34)*drink,cupY=.83+.31*drink;
   if(step)x+=.035*Math.sin(stride);
   z+=.46*rise;
   const lift=breath+.14*stretch+.39*rise;
@@ -175,7 +175,7 @@ function buildOffice(output){
     const handZ=z+(.06-s*.31*swing)*(1-r)+cupZ*r;
     const armX=x+s*.4;
     if(r){
-     const elbowZ=z+.3*r,elbowY=base+.7+.19*r+.18*r*drink;
+     const elbowZ=z+.3*r,elbowY=base+.7+.19*r+.08*r*drink;
      limb(armX,base+.94,z,armX,elbowY,elbowZ,.235,shirt);
      limb(armX,elbowY,elbowZ,handX,handY+.08,handZ,.2,shirt)
     }else limb(armX,base+.94,z,handX,handY+.08,handZ,.225,shirt);

@@ -14,8 +14,10 @@ function dailyLife(staff,obstacles,fixtures,box){
     solid[v]=Math.max(solid[v],core?2:1)
    }
  }
+ const prev=new Int32Array(n),queue=new Int32Array(n);
  function route(actor,tx,tz,tight=false){ // tight: 넓은 길이 없으면 가구 사이 좁은 틈으로
-  const [sx,sz]=actor.home,begin=node(sx,sz),prev=new Int32Array(n).fill(-1),queue=new Int32Array(n);
+  const [sx,sz]=actor.home,begin=node(sx,sz);
+  prev.fill(-1);
   let head=0,end=1,best=begin,min=Infinity;
   queue[0]=begin;prev[begin]=begin;
   while(head<end){
@@ -36,12 +38,13 @@ function dailyLife(staff,obstacles,fixtures,box){
   path.push([sx,sz]);return path.reverse()
  }
  const button=document.createElement('button'),note=document.createElement('div');
- button.id='outing';button.textContent='대표 산책';button.title='팀을 선택한 뒤 누르면 대표가 방문합니다';
+ button.id='outing';button.textContent='대표 산책';button.title='누르면 대표가 산책하거나 커피·화장실·팀 방문을 다녀옵니다';
  document.querySelector('header').append(button);note.id='event-note';note.hidden=true;
  document.querySelector('#view').append(note);
  const actions=new Map(),boss=staff[0];
- let now=0,next=3,nextOut=2,kind=0,visit=0,noticeUntil=0,priority=0;
+ let now=0,next=3,nextOut=2,nextBoss=8+Math.random()*8,lastBoss='',kind=0,visit=0,noticeUntil=0,priority=0;
  const idle=p=>p.team!==0&&!p.reserved&&!actions.has(p)&&!p.partner&&!dayCycle.here.has(p.name);
+ const bossFree=()=>!dayCycle.away&&dayCycle.present(boss.name)&&!boss.reserved&&!actions.has(boss)&&!boss.partner&&!dayCycle.here.has(boss.name);
  function say(text,time=3,rank=0){
   if(now<noticeUntil&&priority>rank)return;
   priority=rank;noticeUntil=now+time;note.textContent=text;note.hidden=false
@@ -62,17 +65,36 @@ function dailyLife(staff,obstacles,fixtures,box){
   p.action='';p.wave=0;p.trip=null;actions.delete(p);
   if(p===boss){button.textContent='대표 산책';button.classList.remove('on')}
  }
- const toured=[]; // 대표 산책: 들른 지 오래된 팀, 그 팀에서 오래 못 만난 직원부터 (같으면 아무나)
- function visitTeam(){
-  if(actions.has(boss)){actions.get(boss).back=true;return}
-  const candidates=staff.filter(p=>p.team>0&&dayCycle.present(p.name)&&!p.reserved&&!actions.has(p)&&!p.partner&&(selected<=0||p.team===selected));
-  if(!candidates.length){say('지금 방문할 직원이 없어요.',3,3);return}
+ const toured=[]; // 대표 산책: 팀을 고르면 그 팀 방문, 전체 화면이나 자율 행동 때는 커피·화장실·창밖·정원·인사 등을 섞어 다녀온다
+ function useFixture(p,type){
+  const taken=new Set([...actions.values()].map(a=>a.target));
+  return fixtures.filter(f=>f.type===type&&!taken.has(f)&&(f.team==null||f.team===p.team)).sort((a,b)=>Math.hypot(a.x-p.home[0],a.z-p.home[1])-Math.hypot(b.x-p.home[0],b.z-p.home[1])).slice(0,4).some(f=>start(p,f,type))
+ }
+ function bossGreet(onlySelected,quiet=false){
+  const candidates=staff.filter(p=>p.team>0&&dayCycle.present(p.name)&&!p.reserved&&!actions.has(p)&&!p.partner&&(!onlySelected||p.team===selected));
   const teamSeen=p=>toured.findLastIndex(t=>t.team===p.team),luck=new Map(candidates.map(p=>[p,Math.random()]));
   for(const p of candidates.sort((a,b)=>teamSeen(a)-teamSeen(b)||toured.lastIndexOf(a)-toured.lastIndexOf(b)||luck.get(a)-luck.get(b))){
    const [x,z]=p.home;
-   if(start(boss,{x,z},'인사',p)){toured.push(p);say(p.name+' 자리로 이동합니다.',2,3);return}
+   if(start(boss,{x,z},'인사',p)){toured.push(p);if(!quiet)say(p.name+' 자리로 이동합니다.',2,3);return true}
   }
-  say('방문할 자리를 찾지 못했어요.',3,3)
+  return false
+ }
+ const bossCue={'커피 받기':'커피를 받으러','화장실':'화장실에','정원 커피':'정원에 커피 마시러','창밖 보기':'창밖을 보러','물 주기':'화분에 물을 주러','담배':'잠깐 바람 쐬러'};
+ function bossRoam(manual=false){
+  if(manual&&selected>0)return bossGreet(true,false);
+  const pool=['커피 받기','화장실','정원 커피','창밖 보기','물 주기','인사'];
+  if(smokers.has(boss.name))pool.push('담배');
+  const order=pool.sort(()=>Math.random()-.5);
+  const prev=order.indexOf(lastBoss);if(prev>=0)order.push(...order.splice(prev,1));
+  for(const type of order){
+   if(type==='인사'){if(bossGreet(false,!manual)){lastBoss=type;return true}}
+   else if(useFixture(boss,type)){lastBoss=type;if(manual)say('대표님이 '+(bossCue[type]||type)+' 갑니다.',2,3);return true}
+  }
+  return false
+ }
+ function visitTeam(){
+  if(actions.has(boss)){actions.get(boss).back=true;return}
+  if(!bossRoam(true))say(selected>0?'지금 방문할 직원이 없어요.':'지금 이동할 곳을 찾지 못했어요.',3,3)
  }
  button.onclick=visitTeam;
  function routine(type){
@@ -149,8 +171,9 @@ function dailyLife(staff,obstacles,fixtures,box){
    }
   }
   if(!dayCycle.away&&(now>=nextOut||smokeNow.length&&idle(staff.find(p=>p.name===smokeNow[0])||staff[0]))&&resting()<5){goOut();nextOut=now+4+Math.random()*6}
+  if(bossFree()&&now>=nextBoss){bossRoam(false);nextBoss=now+18+Math.random()*16}
   if(!dayCycle.away&&now>=next&&actions.size-resting()<2){
-   routine(['커피 받기','출력','물 주기','창밖 보기','질문'][kind++%5]);visit+=7;next=now+12+Math.random()*5
+   routine(['커피 받기','출력','물 주기','창밖 보기','질문','화장실'][kind++%6]);visit+=7;next=now+12+Math.random()*5
   }
   lookAround();
   for(const [p,a] of actions){
@@ -195,7 +218,7 @@ function dailyLife(staff,obstacles,fixtures,box){
    if(type==='담배')p.action=a.back?'복귀 중':there?'담배 한 대':'잠깐 바람 쐬러';
    if(!there)continue;
    if(!a.stay){
-    const text=type==='인사'?q.name+' · 대표님, 안녕하세요!':type==='하이파이브'?p.name+' · 업무 완료! '+q.name+' 님, 수고했어요!':type==='질문'?p.name+' → '+q.name+' · 이 자료, 잠깐 같이 볼까요?':p.name+' · '+(p.action||type);
+    const text=type==='인사'?q.name+' · 대표님, 안녕하세요!':type==='하이파이브'?p.name+' · 업무 완료! '+q.name+' 님, 수고했어요!':type==='질문'?p.name+' → '+q.name+' · 이 자료, 잠깐 같이 볼까요?':type==='화장실'?p.name+' · 화장실 다녀오는 중':p.name+' · '+(p.action||type);
     say(text,3.4,q?3:1)
    }
    a.stay+=dt;
@@ -221,8 +244,11 @@ function dailyLife(staff,obstacles,fixtures,box){
     const u=x*.55+target.x*.45,v=z*.55+target.z*.45;
     box(u,.96,v,.36,.35,.34,'#62c8dc');
     for(let j=0;j<4;j++){const t=(now*1.5+j/4)%1;box(u+(target.x-u)*t,1.19-.58*t*t,v+(target.z-v)*t,.07,.09,.07,'#4daaf7')}
+   }else if(type==='화장실'){
+    p.trip=[target.outX??target.x-1.6,target.z,3];
+    box(target.signX??target.x,1.76,target.signZ??target.z,.16,.16,.16,'#ef5953')
    }
-   if(a.stay>(target.out?a.long??=13+Math.random()*9:type==='질문'?4.8:3.6))a.back=true
+   if(a.stay>(target.out?a.long??=13+Math.random()*9:type==='질문'?4.8:type==='화장실'?4.5:3.6))a.back=true
   }
  }
  return {tick,actions,route,routine}

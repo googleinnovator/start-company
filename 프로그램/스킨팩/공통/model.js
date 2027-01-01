@@ -1,24 +1,52 @@
 'use strict';
-const $=s=>document.querySelector(s), company=window.COMPANY, live=!!company;
-const teams=(company?.팀||[]).filter(t=>t?.이름);
-const topFloor=live&&company.규모?.includes('작은')?1:live&&/^[23]/.test(company.규모)?Number(company.규모[0]):Math.min(6,Math.max(4,Math.max(...teams.map(t=>+t.층||0))+1));
-const secretary=company?.비서?.이름||'';
-const rooms=[{이름:'대표실',색:'#ffcd76',층:topFloor,직원:[{이름:company?.대표||'대표님'}]},...teams];
-const cols=8,depth=6+2*Math.max(0,Math.ceil((teams.length-9)/4)),cell=5.2; // 건물 바닥: 가로 8칸, 세로는 팀이 9개를 넘으면 늘어난다
+const $=s=>document.querySelector(s), company=window.COMPANY, live=!!(company&&(company.팀?.length||company.비서?.이름||company.개발로봇?.이름));
+const teams=(live?(company.팀||[]):[]).filter(t=>t?.이름).slice().sort((a,b)=>(a.층||0)-(b.층||0));
+const topFloor=live&&company.규모?.includes('작은')?1:live&&/^[23]/.test(company.규모)?Number(company.규모[0]):Math.min(6,Math.max(4,Math.max(0,...teams.map(t=>+t.층||0))+1));
+const secretary=live?company.비서?.이름:'자비스';
+const devBot=live?company.개발로봇:{이름:'트리봇',역할:'3두뇌 코딩 로봇 (클로드·챗GPT·제미나이)',로봇:true,옷:'#38bdf8',머리:'#cbd5e1'};
+const coreStaff=[
+ ...(secretary?[{이름:secretary,역할:company?.비서?.역할||'비서',옷:company?.비서?.옷||'',머리:company?.비서?.머리||'#51392d'}]:[]),
+ ...(devBot?.이름?[{...devBot,로봇:true,옷:devBot.옷||'#38bdf8',머리:devBot.머리||'#cbd5e1'}]:[])
+];
+// 같은 방: 이름을 쓰는 소규모 팀들은 한 큰 방으로 합쳐 넓고 깔끔하게 배치한다
+const grouped=[];
+for(const t of teams){
+ const roomName=t.방||t.이름;
+ let g=grouped.find(x=>x.이름===roomName);
+ if(!g){g={이름:roomName,색:t.색||'#9edcec',층:t.층||1,teams:[],직원:[]};grouped.push(g)}
+ g.teams.push(t.이름);
+ for(const e of (t.직원||[]))if(e?.이름)g.직원.push(e);
+}
+const externals=(company?.외부전문가||[]).filter(e=>e?.이름);
+const rooms=[
+ {이름:'대표실',색:'#ffcd76',층:topFloor,직원:[{이름:company?.대표||'대표님'}]},
+ ...(coreStaff.length?[{이름:devBot?.이름?'비서·개발실':'비서실',색:'#69c6f5',층:topFloor,teams:['비서실'],직원:coreStaff}]:[]),
+ ...grouped,
+ ...externals.slice(0,2).map((e,idx)=>({이름:e.회사||e.이름,색:'#ff9f6b',층:1,외부:true,extSlot:idx,직원:[{이름:e.이름,역할:e.분야||'외부 전문가',옷:'#ff8a5b'}]}))
+];
 const uniforms=['#375bbd','#f6b348','#ef5953','#199983','#a36fe4','#e8ac36','#2797da','#e06bac','#adc443','#6e64ce','#f28a42','#28b7b2','#cc4579','#5693eb','#8bba60','#9e5949','#e284be','#16849d','#e9bc56','#885ea9','#77c58b','#df6951','#4674a4','#d59ae8','#c19942','#179eab','#b85160','#859ae2','#fc946c','#628e42','#be75c1','#4bafdb','#db7093'];
-const slots=[[0,0],[2,0],[4,0],[6,0],[0,4],[2,4],[4,4],[6,2],[6,4]]; // 위 4 · 아래 3 · 대표실 맞은편 1 · 마지막은 다음 팀 자리
-for(let row=6;row<depth;row+=2)for(let col=0;col<8;col+=2)slots.push([col,row]); // 열째 팀부터는 앞쪽으로 넓힌다
-let shirt=2;
-const ordered=rooms.slice(1).sort((a,b)=>Number(b.직원.length>3)-Number(a.직원.length>3));
+// 회사 방은 모두 넓은 2×2 큰 방만 사용 (중앙 복도는 순수 통행로). 남는 칸은 정원.
+const slots=[[0,0],[2,0],[4,0],[6,0],[0,4],[2,4],[4,4],[6,4]];
+const outside=Math.min(2,externals.length),extraRows=Math.max(0,Math.ceil((rooms.length-outside-slots.length+outside)/4));
+const cols=8,depth=6+2*extraRows,cell=5.2; // 건물 바닥: 가로 8칸 × 세로 6칸. 방이 더 많으면 앞쪽으로 넓힌다
+for(let row=6;row<depth;row+=2)for(let col=0;col<8;col+=2)slots.push([col,row]);
+const extSlots=[[7,4],[0,4]]; // 외부 전문가 우측 하단 절반 크기(1×2) 독립 사무실
+const extPairs=new Set(externals.slice(0,2).map((_,i)=>Math.floor(extSlots[i][0]/2)*2+','+extSlots[i][1]));
+const companySlots=slots.filter(([c,r])=>!extPairs.has(c+','+r));
+let shirt=2,slotIdx=0;
 rooms.forEach((r,id)=>{
- r.people=(r.직원||[]).filter(e=>e?.이름).map(e=>({...e,옷:uniforms[id?shirt++%uniforms.length:0]}));
- if(!id&&secretary)r.people.push({이름:secretary,옷:uniforms[1],머리:'#51392d'});
- r.w=r.people.length<=3?1:2;
- r.h=2;
- const [col,row]=id?slots[ordered.indexOf(r)]||[0,6+(id-slots.length-1)*2]:[0,2];
- r.col=row===2&&id?cols-r.w:col;r.row=row;
+ r.people=(r.직원||[]).filter(e=>e?.이름).map(e=>({...e,옷:e.옷||uniforms[id?shirt++%uniforms.length:0]}));
+ if(r.외부){
+  r.w=1;r.h=2;
+  const [col,row]=extSlots[r.extSlot]||[7,4];
+  r.col=col;r.row=row;
+ }else{
+  r.w=2;r.h=2;
+  const [col,row]=companySlots[slotIdx++];
+  r.col=col;r.row=row;
+ }
  r.x=(r.col+r.w/2-cols/2)*cell;
- r.z=(row+r.h/2-depth/2)*cell;
+ r.z=(r.row+r.h/2-depth/2)*cell;
 });
 const total=rooms.reduce((n,r)=>n+r.people.length,0);
 let selected=-1;

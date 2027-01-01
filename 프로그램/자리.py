@@ -168,9 +168,11 @@ def sec():
 
 def staff():
     """직원 이름 → (팀, 역할)"""
-    out, s = {}, company().get("비서")
+    out, s, b = {}, company().get("비서"), company().get("개발로봇")
     if isinstance(s, dict) and s.get("이름"):
         out[s["이름"]] = (SEC_TEAM, s.get("역할") or "비서")
+    if isinstance(b, dict) and b.get("이름"):
+        out[b["이름"]] = (SEC_TEAM, b.get("역할") or "3두뇌 코딩 로봇")
     for t in teams():
         for p in t["직원"]:
             out.setdefault(p["이름"], (t["이름"], (p.get("역할") or "") + ("" if not p.get("팀장") or "팀장" in (p.get("역할") or "") else " 팀장")))

@@ -19,8 +19,10 @@ function plan(){
  function paint(){
   if($('#flat').hidden)return;
   for(const {r,count,people,todo} of cards){
-   const list=planTodo[r.이름];
-   set(count,list?.n?'남은 일 '+list.n+'건':'');
+   const keys=r.teams?.length?[r.이름,...r.teams]:[r.이름];
+   const items=keys.flatMap(k=>planTodo[k]?.items||[]);
+   const n=keys.reduce((s,k)=>s+(planTodo[k]?.n||0),0);
+   set(count,n?'남은 일 '+n+'건':'');
    for(const {name,row,state,line} of people){
     const boss=name===rooms[0].people[0].이름,job=planWork?.find(j=>j.name===name),off=!job&&!dayCycle.present(name);
     const idea=!job&&!off&&!boss&&window.officeSuggestions?.lines?.find(l=>l[0]===name);
@@ -31,7 +33,7 @@ function plan(){
     row.idea=idea&&parent!==window&&['해 보고 싶은 일','대표 제안'].includes(idea[1])?idea:null;
     line.disabled=!row.idea;line.title=row.idea?'누르면 이 일로 명령할 수 있어요':''
    }
-   const texts=(list?.items||[]).map(t=>(t.마감?t.마감.slice(5).replace('-','/')+' · ':'')+t.일);
+   const texts=items.map(t=>(t.마감?t.마감.slice(5).replace('-','/')+' · ':'')+t.일);
    if(todo.dataset.now!==texts.join('\n')){
     todo.dataset.now=texts.join('\n');todo.replaceChildren();
     for(const t of texts)put('li','',todo).textContent=t

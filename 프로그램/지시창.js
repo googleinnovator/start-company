@@ -2,6 +2,7 @@
 // 보내기·저장은 이 컴퓨터의 도우미(프로그램/도우미.py, 127.0.0.1:8778)가 받는다. 설정은 메모리/두뇌설정.js 에 있다.
 (function () {
   const API = 'http://127.0.0.1:8778/';
+  const BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : '프로그램/';
   // 빈칸이면 그 AI 프로그램이 정한 기본 모델로 일한다. 다른 모델 이름은 직접 적어도 된다
   const AIS = { 클로드: ['', 'opus', 'sonnet', 'haiku'], 제미나이: [''], 챗GPT: [''] };
   const EFF = { 클로드: ['', 'low', 'medium', 'high', 'xhigh', 'max'], 제미나이: ['', 'low', 'medium', 'high', 'xhigh'], 챗GPT: ['', 'low', 'medium', 'high', 'xhigh'] };
@@ -36,9 +37,12 @@
     <button id="aiteam-chatbtn" title="그릴미처럼 여러 번 주고받는 대화">💬 대화</button>
     <div id="aiteam-box" class="aiteam-card">
       <div style="display:flex;align-items:center;gap:6px"><b>명령</b> <small style="flex:1">비서에게 · Enter 보내기 · Shift+Enter 줄바꿈</small><button id="aiteam-boxx" class="gray" style="padding:3px 8px">닫기</button></div>
+      <div id="aiteam-restart" style="display:none;padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐어요. <b>서버실행</b>을 다시 실행해 주세요.</div>
       <textarea id="aiteam-text" placeholder="예: 이번 주 블로그 글 주제 세 개를 뽑아 줘"></textarea>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer" title="큰 일일 때 임시 전문가 2~3명을 동시에 불러 빨리 끝내고 바로 해산해요"><input type="checkbox" id="aiteam-crunch" style="width:auto"> 🔥 알바 고용 (크런치 모드)</label>
       <div style="display:flex;gap:6px"><button id="aiteam-mic" title="계속 듣기 켜기/끄기 (크롬 음성 인식)">🎤 말하기</button><button id="aiteam-send" style="flex:1">보내기</button></div>
-      <button id="aiteam-brainbtn" class="gray" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 골라요">🧠 두뇌 바꾸기</button>
+      <div style="display:flex;gap:6px"><button id="aiteam-brainbtn" class="gray" style="flex:1" title="클로드·챗GPT·제미나이 중 무엇으로 일할지 골라요">🧠 두뇌 바꾸기</button><button id="aiteam-featbtn" class="gray" style="flex:1" title="구글 시트·드라이브·문서·슬라이드 등 연결 기능을 켜고 꺼요">🔧 기능·권한</button></div>
+      <button id="aiteam-flowbtn" class="gray" title="카드와 화살표로 업무 흐름을 그려 순서·병렬 실행해요">🔀 업무흐름도</button>
       <div id="aiteam-log"></div>
     </div>
     <div id="aiteam-edit" class="aiteam-card"></div>`);
@@ -64,21 +68,24 @@
   const label = b => b ? [SHORT[b.ai] || b.ai, b.모델, b.노력].filter(Boolean).join('·') : '';
 
   // ── 이름표에 두뇌 붙이기 (index.html이 이름표를 새로 만들 때마다)
+  let tagRaf = 0;
   function tagAll() {
     if (!B) return;
+    const map = people();
     document.querySelectorAll('.nametag').forEach(el => {
       const name = (el.dataset.aiName || el.firstChild?.textContent || '').replace(/\(.*\)$/, '').trim();
-      if (!people()[name]) return;
+      if (!map[name]) return;
       el.dataset.aiName = name;
       el.classList.add('aiteam-tag');
       let s = el.querySelector('.aiteam-brain');
       if (!s) { s = document.createElement('span'); s.className = 'aiteam-brain'; el.appendChild(s); el.onclick = e => { e.stopPropagation(); edit('직원', name); }; }
-      const t = label(resolve(name)[0]);
+      const [b, why] = resolve(name), t = label(b);
       if (s.textContent !== t) s.textContent = t; // 같으면 건드리지 않아야 감시가 끝없이 돌지 않는다
-      el.title = `${name} 두뇌: ${label(resolve(name)[0])} (${resolve(name)[1]}) — 눌러서 바꾸기`;
+      el.title = `${name} 두뇌: ${t} (${why}) — 눌러서 바꾸기`;
     });
   }
-  new MutationObserver(tagAll).observe(document.body, { childList: true, subtree: true });
+  const scheduleTagAll = () => { if (!tagRaf) tagRaf = requestAnimationFrame(() => { tagRaf = 0; tagAll(); }); };
+  new MutationObserver(scheduleTagAll).observe(document.body, { childList: true, subtree: true });
 
   // ── 두뇌 바꾸는 작은 창. kind: 직원|팀|회사
   function edit(kind, key) {
@@ -149,13 +156,15 @@
   async function sendOrder() {
     const text = $('aiteam-text').value.trim();
     if (!text) return;
+    const crunch = !!$('aiteam-crunch')?.checked;
     $('aiteam-text').value = ''; // 바로 비워야 이어서 다음 명령을 쓸 수 있다
     if (/^\s*\/?(grill[- ]?me|그릴\s?미)/i.test(text)) { window.aiteamChat(null, text); return; } // 이어지는 대화는 대화 창으로
     try {
       // text/plain 으로 보내야 브라우저가 미리 묻기(preflight) 없이 바로 보낸다
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ text }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(crunch ? { text, crunch: true } : { text }) });
       const j = await r.json();
       if (!r.ok) { $('aiteam-text').value = text; return show(j.error); }
+      if (crunch && $('aiteam-crunch')) $('aiteam-crunch').checked = false;
       poll();
     } catch (e) { $('aiteam-text').value = text; show(OFF); }
   }
@@ -224,10 +233,11 @@
     try {
       const s = await (await fetch(API)).json();
       B = s.brain; HAVE = s.설치; tagAll();
+      if ($('aiteam-restart')) $('aiteam-restart').style.display = s.needRestart ? 'block' : 'none';
       // 대표님 명령만 보여 준다(일하는 과정은 건물 화면과 기록에서 본다)
       const mark = { 대기: '⏳ 대기', '하는 중': '🔄 하는 중', 끝: '✅ 끝', '일부 실패': '⚠ 일부 실패', '멈추는 중': '⏹ 멈추는 중', 멈춤: '⏹ 멈춤', 끊김: '🔌 도우미가 꺼져서 끊김' };
       const act = x => !x.id ? '' : ['대기', '하는 중'].includes(x.상태) ? ` <button class="gray ord" data-do="stop" data-id="${esc(x.id)}">⏹ 멈춤</button>` : ['멈춤', '끊김'].includes(x.상태) ? ` <button class="ord" data-do="resume" data-id="${esc(x.id)}">${x.한도 ? '▶ 이번만 넘겨서 이어하기' : '▶ 이어하기'}</button>` : '';
-      const day = x => (x.스스로 ? '🌅 ' : '') + (x.날짜 && x.날짜 !== new Date().toLocaleDateString('sv') ? x.날짜.slice(5).replace('-', '/') + ' ' : '');
+      const day = x => (x.크런치 ? '🔥 ' : '') + (x.스스로 ? '🌅 ' : '') + (x.날짜 && x.날짜 !== new Date().toLocaleDateString('sv') ? x.날짜.slice(5).replace('-', '/') + ' ' : '');
       $('aiteam-log').innerHTML = (s.orders || []).slice().sort((a, b) => ((a.날짜 || '') + a.at).localeCompare((b.날짜 || '') + b.at)).reverse().map(x => `<div><small>${esc(day(x) + x.at)} · ${x.한도 ? '🔋 ' + esc(x.한도) + ' 오늘 한도를 다 써서 멈춤' : x.기다림 && x.상태 === '하는 중' ? '⏳ ' + esc(x.기다림) : mark[x.상태] || esc(x.상태)}${x.검수 ? ' · 🔍 ' + esc(x.검수) : ''}</small>${act(x)}\n${esc(x.text)}</div>`).join('<hr>') || '아직 보낸 명령이 없어요.';
       if (s.running) timer = setTimeout(poll, 3000);
     } catch (e) { show(OFF); }
@@ -364,31 +374,39 @@
   }
   // 대표실을 보고 있을 때만 보인다
   let W; // undefined = 읽는 중, null = 도우미 꺼짐, [] = 대기 중
+  let workOrders = [];
+  const workText = w => { // 도우미는 일 이름을 40자에서 자른다. 명령 원문 첫 줄을 찾아 더 길게 보여 준다
+    const o = workOrders.find(x => String(x.text || '').trim().startsWith(w.일)), t = o ? String(o.text).trim().split('\n')[0] : String(w.일 || '');
+    return t.length > 140 ? t.slice(0, 140) + '…' : t;
+  };
   function drawWorkMon() {
+    workMon.classList.toggle('idle', !W || !W.length);
     if (W === undefined) { workMon.innerHTML = '🖥 일하는 중<br><small>읽는 중…</small>'; return; }
     if (W === null) { workMon.innerHTML = '🖥 일하는 중<br><small>도우미 꺼짐<br>눌러서 켜기</small>'; return; }
     workMon.innerHTML = `🖥 일하는 중 (${W.length})` + (W.length
-      ? W.map(w => `<div class="wm-row"><b>${esc(w.직원)}</b> <small>${esc(w.팀)}</small><br>${esc(w.일)}</div>`).join('')
+      ? W.map(w => `<div class="wm-row"><b>${esc(w.직원)}</b> <small>${esc(w.팀)}</small><br>${esc(workText(w))}</div>`).join('')
       : '<br><small>지금 일하는 직원이 없어요</small>');
   }
   async function loadWork() {
-    try { const s = await (await fetch(API)).json(); W = s.working || []; if (String(HAVE) !== String(s.설치)) { HAVE = s.설치; drawMon(); } } catch (e) { W = null; }
+    try { const s = await (await fetch(API)).json(); W = s.working || []; workOrders = s.orders || []; if (String(HAVE) !== String(s.설치)) { HAVE = s.설치; drawMon(); } } catch (e) { W = null; }
     drawWorkMon();
   }
   workMon.onclick = e => { e.stopPropagation(); if (W === null) startHelper($('aiteam-usage')); else openBox(true); };
   setInterval(() => {
+    if (document.hidden) return;
     const stage = document.getElementById('iStage'); if (!stage) return;
     const st = stage.classList.contains('ty') && document.getElementById('office-mon') || stage; // 3D 블록·2D 평면도에서는 맨 위 줄로
     if (mon.parentNode !== st) st.appendChild(mon);
-    if (workMon.parentNode !== st) st.appendChild(workMon);
+    const ws = stage.classList.contains('ty') && stage.nextElementSibling || stage; // 누가 일하는지는 사무실 아래 줄에 잘리지 않게
+    if (workMon.parentNode !== ws) ws.appendChild(workMon);
     const on = /대표실/.test(document.title) && getComputedStyle(document.getElementById('inside') || st).display !== 'none';
     if (on && mon.style.display !== 'block') { if (U === undefined) drawMon(); loadUsage(); }
     if (on && workMon.style.display !== 'block') { if (W === undefined) drawWorkMon(); loadWork(); }
     mon.style.display = on ? 'block' : 'none';
     workMon.style.display = on ? 'block' : 'none';
   }, 1000);
-  setInterval(() => { if (mon.style.display === 'block') loadUsage(); }, 5 * 60 * 1000);
-  setInterval(() => { if (workMon.style.display === 'block') loadWork(); }, 2500);
+  setInterval(() => { if (!document.hidden && mon.style.display === 'block') loadUsage(); }, 5 * 60 * 1000);
+  setInterval(() => { if (!document.hidden && workMon.style.display === 'block') loadWork(); }, 2500);
 
   // ── 🧠 두뇌 바꾸기: 깔린 AI와 로그인 확인, 설치하는 법, 회사 기본 두뇌 고르기
   const HOW = {
@@ -454,6 +472,48 @@
     bx.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch (e) { b.textContent = '직접 복사해 주세요'; } });
   }
   window.openBrains = openBrains; $('aiteam-brainbtn').onclick = openBrains;
+
+  // ── 🔧 기능·권한 설정: 홈페이지에서 구글 시트·드라이브·문서·슬라이드 등 기능을 바로 켜고 끈다
+  const FEAT_INFO = [
+    ['구글시트', '📊 구글 시트 읽기·쓰기', '클로드·제미나이 직원이 시트를 읽고 행 추가·수정·수식을 입력해요(일괄 삭제는 차단).'],
+    ['구글드라이브', '📁 구글 드라이브 읽기·쓰기', '파일 검색·읽기·새 파일 생성·수정을 허용해요(휴지통 삭제·공유 변경은 차단).'],
+    ['구글문서', '📄 구글 문서 읽기·쓰기', '구글 문서(Docs)를 읽고 내용을 고칠 수 있어요.'],
+    ['구글슬라이드', '🎞️ 구글 슬라이드 읽기·쓰기', '구글 슬라이드(Slides)를 읽고 편집할 수 있어요.'],
+    ['제미나이_구글CLI', '✨ 제미나이(agy) 구글 CLI 허용', '제미나이 직원이 gsheets·gdrive·gdocs·gslides 명령을 배경 모드에서 직접 써요.'],
+    ['챗GPT_구글자동위임', '🔁 챗GPT 구글 쓰기 자동 위임', '읽기 전용인 챗GPT에게 구글 시트·드라이브 쓰기를 시키면 클로드가 대신 처리해요.'],
+    ['카카오조회', '🗺️ 카카오 PlayMCP 조회', '지도·기차·조달·유튜브 등 조회 도구를 허용해요(카톡 발송은 차단).'],
+  ];
+  document.body.insertAdjacentHTML('beforeend', '<div id="aiteam-feats" class="aiteam-card" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));box-sizing:border-box;z-index:10002"></div>');
+  const fx = $('aiteam-feats');
+  ['keydown', 'keyup', 'keypress'].forEach(t => fx.addEventListener(t, e => e.stopPropagation()));
+  async function openFeats() {
+    fx.style.display = 'flex';
+    fx.innerHTML = '<div><b>🔧 기능·권한 설정</b></div><div>설정을 불러오는 중이에요…</div>';
+    try {
+      const s = await (await fetch(API)).json();
+      const f = s.features || {};
+      const restartNote = s.needRestart ? '<div style="padding:6px 8px;border-radius:6px;background:#fff3cd;border:1px solid #f0ad4e;color:#664d03;font-size:12px">🔄 도우미 파일이 업데이트됐어요. <b>서버실행</b>을 다시 실행해 주세요.</div>' : '';
+      fx.innerHTML = `<div><b>🔧 기능·권한 설정</b><br><small>켜고 끄면 서버 재시작 없이 다음 명령부터 바로 적용돼요. 메일 발송·파일 삭제·공유 변경은 늘 차단돼요.</small></div>${restartNote}` +
+        FEAT_INFO.map(([k, title, desc]) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eee;cursor:pointer"><input type="checkbox" data-feat="${k}" style="width:auto;margin-top:3px" ${f[k] !== false ? 'checked' : ''}><span><b>${title}</b><br><small>${desc}</small></span></label>`).join('') +
+        '<small id="aiteam-feat-msg" role="status"></small><button id="aiteam-feats-x" class="gray">닫기</button>';
+      $('aiteam-feats-x').onclick = () => fx.style.display = 'none';
+      fx.querySelectorAll('input[data-feat]').forEach(cb => cb.onchange = async () => {
+        const msg = $('aiteam-feat-msg');
+        try {
+          const r = await fetch(API + 'brain', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ kind: '기능', value: { [cb.dataset.feat]: cb.checked } }) });
+          const j = await r.json();
+          if (!r.ok) throw Error(j.error);
+          B = j.brain || B;
+          msg.textContent = `✅ 저장했어요: ${cb.dataset.feat} → ${cb.checked ? '켬' : '끔'} (바로 적용돼요)`;
+        } catch (e) { cb.checked = !cb.checked; msg.textContent = e instanceof TypeError ? OFF : '⚠ ' + e.message; }
+      });
+    } catch (e) {
+      fx.innerHTML = `<div><b>🔧 기능·권한 설정</b></div><div>${esc(OFF)}</div><button id="aiteam-feats-x" class="gray">닫기</button>`;
+      $('aiteam-feats-x').onclick = () => fx.style.display = 'none';
+    }
+  }
+  window.openFeats = openFeats; $('aiteam-featbtn').onclick = openFeats;
+  $('aiteam-flowbtn').onclick = () => window.open(BASE + '흐름도.html', '_blank');
 
   // 처음: 두뇌설정.js 를 읽어 이름표에 표시 (도우미가 꺼져 있어도 보인다)
   const sc = document.createElement('script');

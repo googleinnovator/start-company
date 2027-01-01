@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔀 업무흐름도 — AI 회사</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--line:#e2e8f0;--ink:#1e293b;--muted:#64748b;--accent:#2563eb;--accent2:#1d4ed8;--card:#fff;--dot:#cbd5e1;--shadow:0 4px 14px rgba(15,23,42,.08);--sel:0 0 0 2.5px #2563eb,0 8px 22px rgba(37,99,235,.18);--ok:#16a34a;--warn:#d97706;--err:#dc2626;--wire:#64748b}
+body.dark{--bg:#0f172a;--panel:#1e293b;--line:#334155;--ink:#f1f5f9;--muted:#94a3b8;--accent:#3b82f6;--accent2:#60a5fa;--card:#1e293b;--dot:#334155;--shadow:0 4px 18px rgba(0,0,0,.35);--sel:0 0 0 2.5px #60a5fa,0 8px 22px rgba(59,130,246,.3);--wire:#94a3b8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:54px 1fr;grid-template-columns:224px 1fr 276px;height:100vh}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+.top .brand{font-weight:700;font-size:16px;white-space:nowrap}
+.top .flow-name{flex:1;max-width:340px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600}
+.top .sp{flex:1}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--accent2)}
+.btn.run{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}
+.btn.run:hover{background:#15803d}
+.btn.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+.btn.sm{padding:4px 8px;font-size:12px;border-radius:6px}
+.side,.insp{background:var(--panel);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.side{border-right:1px solid var(--line)}
+.insp{border-left:1px solid var(--line)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:var(--muted)}
+.flist{display:flex;flex-direction:column;gap:6px}
+.fitem{padding:9px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:3px}
+.fitem:hover{border-color:var(--accent)}
+.fitem.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.fitem .ft{font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fitem .fm{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600;white-space:nowrap;flex-shrink:0}
+.stage-wrap{position:relative;overflow:auto;background:radial-gradient(var(--dot) 1.2px,transparent 1.2px) 0 0/22px 22px var(--bg);touch-action:none}
+.stage-bar{position:sticky;top:10px;left:10px;z-index:6;display:inline-flex;flex-wrap:wrap;gap:6px;margin:10px;padding:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.canvas{position:relative;min-width:1120px;min-height:760px}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
+svg.wires .edge-hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer;pointer-events:stroke}
+svg.wires .edge-path{fill:none;stroke:var(--wire);stroke-width:2.3;pointer-events:none;transition:stroke .12s,stroke-width .12s}
+svg.wires .edge-g:hover .edge-path,svg.wires .edge-g.on .edge-path{stroke:var(--accent);stroke-width:3.2}
+svg.wires .wire-draft{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 5;pointer-events:none}
+.edge-pill{position:absolute;transform:translate(-50%,-50%);z-index:3;max-width:128px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.1)}
+.edge-pill:hover,.edge-pill.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));font-weight:600}
+.edge-pill.empty{color:var(--muted);opacity:.75}
+.node{position:absolute;width:204px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);cursor:grab;user-select:none;transition:box-shadow .12s,border-color .12s;z-index:2}
+.node:active{cursor:grabbing}
+.node.on{box-shadow:var(--sel);border-color:var(--accent);z-index:4}
+.node.drop-ok{box-shadow:0 0 0 3px #16a34a,0 8px 24px rgba(22,163,74,.25);border-color:#16a34a}
+.node .nh{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px 10px 0 0;color:#fff;font-weight:700;font-size:12.5px}
+.node .nh .par{margin-left:auto;background:rgba(0,0,0,.22);border-radius:6px;padding:1px 5px;font-size:11px}
+.node .nb{padding:9px 12px;display:flex;flex-direction:column;gap:5px}
+.node .nt{font-weight:700;font-size:14px;line-height:1.3;word-break:keep-all}
+.node .nw{font-size:12px;color:var(--muted)}
+.node .nd{font-size:12px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.node .nf{display:flex;justify-content:flex-end;gap:4px;padding:0 8px 7px}
+.node .nf button{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:1px 6px;font-size:11px;cursor:pointer}
+.node .nf button:hover{border-color:var(--accent)}
+.port{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--panel);border:2.5px solid var(--accent);cursor:crosshair;z-index:5;transition:transform .12s,background .12s}
+.port.in{left:-9px;border-color:var(--wire)}
+.port.out{right:-9px;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.port.out:hover{transform:scale(1.22);background:var(--accent2)}
+.port.in:hover,.node.drop-ok .port.in{transform:scale(1.22);border-color:#16a34a;background:#16a34a}
+.t-입력 .nh{background:#2563eb}.t-직원 .nh{background:#0d9488}.t-알바 .nh{background:#ea580c}.t-결재 .nh{background:#7c3aed}.t-보고 .nh{background:#16a34a}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.field textarea{min-height:92px;resize:vertical;line-height:1.45}
+.hint{font-size:12px;color:var(--muted);line-height:1.45}
+.pill-box{padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12.5px}
+.status{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.status.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.status.off{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:20;display:none;max-width:90vw}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.modal h3{margin:0;font-size:16px}
+.modal textarea{width:100%;min-height:110px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
+@media(max-width:960px){.app{grid-template-columns:210px 1fr 270px}}
+@media(max-width:720px){
+  html,body{overflow:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 460px auto;height:auto}
+  .top{flex-wrap:wrap;padding:8px 10px}
+  .side,.insp{border:0;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">🔀 업무흐름도</span>
+    <input id="flowName" class="flow-name" placeholder="흐름도 이름" aria-label="흐름도 이름">
+    <span id="helperStat" class="status off">도우미 확인 중…</span>
+    <span class="sp"></span>
+    <button id="btnTheme" class="btn" title="밝은/어두운 화면 전환">🌙</button>
+    <button id="btnSave" class="btn pri">💾 저장</button>
+    <button id="btnRun" class="btn run">▶ 이 흐름도로 일 시키기</button>
+    <button id="btnBack" class="btn">← 사무실로 돌아가기</button>
+  </header>
+
+  <aside class="side">
+    <div class="sec-h"><span>내 업무흐름도 목록</span><button id="btnNew" class="btn sm pri">＋ 새 흐름도</button></div>
+    <div id="flowList" class="flist"></div>
+    <div class="hint" style="margin-top:auto">
+      <b>💡 연결하는 법</b><br>
+      • 카드 오른쪽 <b>파란 점(●)</b>을 끌어 다른 카드에 놓으면 선이 이어져요.<br>
+      • 빈 곳에 놓으면 새 카드가 바로 생겨요.<br>
+      • 선을 누르면 <b>"넘길 때 지시"</b>를 적거나 끊을 수 있어요.
+    </div>
+  </aside>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage-bar">
+      <button id="btnAdd" class="btn sm pri">＋ 팀/직원 단계 추가</button>
+      <button id="btnAddPar" class="btn sm">🔥 알바(병렬) 추가</button>
+      <button id="btnLayout" class="btn sm">✨ 자동 정렬</button>
+    </div>
+    <div class="canvas" id="canvas">
+      <svg class="wires" id="wires"></svg>
+      <div id="edgePills"></div>
+    </div>
+  </main>
+
+  <aside class="insp" id="insp">
+    <div class="sec-h"><span id="inspTitle">단계 설정</span><span id="inspPos" class="hint"></span></div>
+    <div id="inspBody"></div>
+  </aside>
+</div>
+
+<div class="modal-bg" id="runModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>▶ 이 흐름도로 일 시키기</h3>
+    <div id="runSummary" class="hint"></div>
+    <div class="field">
+      <label for="runInput">입력 내용 / 주제 (비워 두면 흐름도 지시대로 실행해요)</label>
+      <textarea id="runInput" placeholder="예: 이번 주 고객 문의 정리해 줘 / 회의 메모 붙여넣기"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="runCancel" class="btn">취소</button>
+      <button id="runGo" class="btn run">▶ 지금 실행</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../메모리/회사설정.js"></script>
+<script>
+(function () {
+  const API = 'http://127.0.0.1:8778';
+  const LS_KEY = 'ai_company_flows_v2';
+  const KINDS = {
+    입력: { icon: '📥', label: '입력 (주제·자료 받기)' },
+    직원: { icon: '👤', label: '팀 · 직원 작업' },
+    알바: { icon: '🔥', label: '알바 병렬 (크런치)' },
+    결재: { icon: '✍️', label: '결재 · 검수 확인' },
+    보고: { icon: '✅', label: '최종 보고' }
+  };
+  const uid = p => (p || 'n') + Math.random().toString(36).slice(2, 9);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function templates() {
+    return [
+      {
+        id: 'tpl-research', 이름: '자료조사 → 초안 → 팀장 검수', 기본: true,
+        nodes: [
+          { id: 'n1', 제목: '주제·요청 입력', 종류: '입력', 팀: '', 직원: '', 지시: '실행할 때 입력한 주제와 조건을 다음 단계로 넘긴다.', x: 24, y: 150 },
+          { id: 'n2', 제목: '자료 조사', 종류: '직원', 팀: '', 직원: '', 지시: '{{이전결과}}를 바탕으로 핵심 사실·출처·참고 자료를 조사해 정리한다.', x: 304, y: 150 },
+          { id: 'n3', 제목: '초안 작성', 종류: '직원', 팀: '', 직원: '', 지시: '{{이전결과}}를 근거로 읽기 쉬운 한국어 초안을 작성한다.', x: 584, y: 150 },
+          { id: 'n4', 제목: '팀장 검수 · 보고', 종류: '결재', 팀: '', 직원: '', 지시: '{{이전결과}}의 사실·숫자·어색한 표현을 검수하고 최종본을 보고한다.', x: 864, y: 150 }
+        ],
+        edges: [
+          { id: 'e1', from: 'n1', to: 'n2', note: '핵심 근거·출처 위주로 조사' },
+          { id: 'e2', from: 'n2', to: 'n3', note: '조사 요약으로 초안 작성' },
+          { id: 'e3', from: 'n3', to: 'n4', note: '숫자·표현 최종 검수' }
+        ]
+      },
+      {
+        id: 'tpl-meeting', 이름: '회의 메모 → 회의록·할일 정리 → 답장 초안', 기본: true,
+        nodes: [
+          { id: 'n1', 제목: '회의 메모 입력', 종류: '입력', 팀: '', 직원: '', 지시: '대표님이 붙여 넣은 회의 메모·녹취를 다음 단계로 넘긴다.', x: 24, y: 150 },
+          { id: 'n2', 제목: '회의록 · 할 일 정리', 종류: '직원', 팀: '', 직원: '', 지시: '{{이전결과}}에서 결정사항, 할 일(담당·기한), 더 정할 것을 정리한다.', x: 304, y: 150 },
+          { id: 'n3', 제목: '공유 · 답장 초안', 종류: '직원', 팀: '', 직원: '', 지시: '{{이전결과}}를 바탕으로 정중하고 짧은 안내·답장 초안을 쓴다(보내지는 않는다).', x: 584, y: 150 },
+          { id: 'n4', 제목: '최종 보고', 종류: '보고', 팀: '', 직원: '', 지시: '{{이전결과}}의 회의록과 답장 초안을 한눈에 보고하고 확인을 요청한다.', x: 864, y: 150 }
+        ],
+        edges: [
+          { id: 'e1', from: 'n1', to: 'n2', note: '결정·할 일·기한 뽑기' },
+          { id: 'e2', from: 'n2', to: 'n3', note: '참석자 공유 메일 초안' },
+          { id: 'e3', from: 'n3', to: 'n4', note: '한눈에 최종 보고' }
+        ]
+      },
+      {
+        id: 'tpl-crunch', 이름: '큰 일 크런치(알바 2명 병렬 → 최종 합치기)', 기본: true,
+        nodes: [
+          { id: 'n1', 제목: '큰 일 목표 입력', 종류: '입력', 팀: '', 직원: '', 지시: '큰 일의 목표·마감·참고 자료를 양쪽 알바에게 동시에 전달한다.', x: 24, y: 185 },
+          { id: 'n2', 제목: '알바 1: 자료·근거 조사', 종류: '알바', 팀: '임시알바', 직원: '알바 1', 지시: '{{이전결과}}와 관련한 자료·사례·수치를 빠르게 조사해 정리한다.', x: 332, y: 65 },
+          { id: 'n3', 제목: '알바 2: 구성·초안 작성', 종류: '알바', 팀: '임시알바', 직원: '알바 2', 지시: '{{이전결과}}를 바탕으로 목차와 핵심 초안을 병렬로 작성한다.', x: 332, y: 305 },
+          { id: 'n4', 제목: '최종 합치기 · 보고', 종류: '보고', 팀: '', 직원: '', 지시: '{{이전결과}}(알바 1·2 결과)를 중복 없이 하나로 합쳐 최종 보고한다.', x: 640, y: 185 }
+        ],
+        edges: [
+          { id: 'e1', from: 'n1', to: 'n2', note: '자료·사례 파트 맡기기' },
+          { id: 'e2', from: 'n1', to: 'n3', note: '목차·초안 파트 맡기기' },
+          { id: 'e3', from: 'n2', to: 'n4', note: '조사 근거 합치기' },
+          { id: 'e4', from: 'n3', to: 'n4', note: '초안과 통합 다듬기' }
+        ]
+      }
+    ];
+  }
+
+  // 레거시 단계 배열 → nodes/edges 자동 변환
+  function normalizeFlow(raw) {
+    if (Array.isArray(raw.nodes)) {
+      raw.edges = Array.isArray(raw.edges) ? raw.edges : [];
+      return raw;
+    }
+    const steps = Array.isArray(raw.단계) ? raw.단계 : [];
+    const nodes = steps.map((s, i) => ({
+      id: s.id || ('n' + (i + 1)), 제목: s.제목 || '단계', 종류: s.종류 || '직원',
+      팀: s.팀 || (s.종류 === '알바' ? '임시알바' : ''), 직원: s.직원 || '', 지시: s.지시 || '',
+      x: typeof s.x === 'number' ? s.x : 40 + i * 300, y: typeof s.y === 'number' ? s.y : 150
+    }));
+    const edges = [];
+    for (let i = 0; i < nodes.length - 1; i++) edges.push({ id: uid('e'), from: nodes[i].id, to: nodes[i + 1].id, note: '' });
+    return { id: raw.id || uid('f'), 이름: raw.이름 || '업무흐름도', 기본: raw.기본, nodes, edges };
+  }
+
+  let flows = [], curId = '', selNodeId = '', selEdgeId = '', helperOn = false;
+  let teamList = [], staffByTeam = {}, allStaff = [];
+
+  function buildOrg() {
+    const C = window.COMPANY || {};
+    teamList = [{ value: '', label: '자동 (비서 배정)' }];
+    staffByTeam = { '': [] };
+    allStaff = [];
+    const add = (team, value, label) => {
+      (staffByTeam[team] = staffByTeam[team] || []).push({ value, label });
+      allStaff.push({ team, value, label });
+    };
+    if (C.비서?.이름 || C.개발로봇?.이름) {
+      teamList.push({ value: '비서실', label: C.개발로봇?.이름 ? '비서·개발실' : '비서실' });
+      if (C.비서?.이름) add('비서실', C.비서.이름, `${C.비서.이름} (${C.비서.역할 || '비서'})`);
+      if (C.개발로봇?.이름) add('비서실', C.개발로봇.이름, `🤖 ${C.개발로봇.이름} (${C.개발로봇.역할 || '개발로봇'})`);
+    }
+    (C.팀 || []).forEach(t => {
+      teamList.push({ value: t.이름, label: t.이름 });
+      (t.직원 || []).forEach(e => add(t.이름, e.이름, `${e.이름} (${e.역할 || '직원'})`));
+    });
+    teamList.push({ value: '임시알바', label: '🔥 임시 알바 (크런치)' });
+    ['알바 1', '알바 2', '알바 3'].forEach(a => add('임시알바', a, `🔥 ${a} (크런치)`));
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toast._tm); toast._tm = setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+
+  const curFlow = () => flows.find(f => f.id === curId) || flows[0];
+  const nodeById = (f, id) => (f?.nodes || []).find(n => n.id === id) || null;
+  const edgeById = (f, id) => (f?.edges || []).find(e => e.id === id) || null;
+
+  function hasPath(f, start, target) {
+    const seen = new Set([start]), q = [start];
+    while (q.length) {
+      const u = q.shift();
+      if (u === target) return true;
+      for (const e of f.edges) if (e.from === u && !seen.has(e.to)) { seen.add(e.to); q.push(e.to); }
+    }
+    return false;
+  }
+
+  function addEdge(f, fromId, toId, note) {
+    if (!fromId || !toId || fromId === toId) return null;
+    const dup = f.edges.find(e => e.from === fromId && e.to === toId);
+    if (dup) { toast('이미 연결된 선이에요.'); return dup; }
+    if (hasPath(f, toId, fromId)) { toast('순환(되돌아가는) 연결은 만들 수 없어요.'); return null; }
+    const e = { id: uid('e'), from: fromId, to: toId, note: note || '' };
+    f.edges.push(e);
+    return e;
+  }
+
+  function topoLevels(f) {
+    const indeg = {}, adj = {};
+    f.nodes.forEach(n => { indeg[n.id] = 0; adj[n.id] = []; });
+    f.edges.forEach(e => { if (indeg[e.to] !== undefined && adj[e.from]) { adj[e.from].push(e.to); indeg[e.to]++; } });
+    const levels = [];
+    let q = f.nodes.filter(n => indeg[n.id] === 0).map(n => n.id);
+    const placed = new Set();
+    while (q.length) {
+      levels.push(q);
+      const next = [];
+      for (const u of q) {
+        placed.add(u);
+        for (const v of adj[u]) { indeg[v]--; if (indeg[v] === 0) next.push(v); }
+      }
+      q = next;
+    }
+    const rest = f.nodes.filter(n => !placed.has(n.id)).map(n => n.id);
+    if (rest.length) levels.push(rest);
+    return levels;
+  }
+
+  function autoLayout(f) {
+    const lvls = topoLevels(f);
+    const maxH = Math.max(...lvls.map(g => g.length), 1);
+    const midY = Math.max(150, (maxH * 210) / 2);
+    lvls.forEach((g, gi) => {
+      const x = 24 + gi * 280;
+      const startY = midY - ((g.length - 1) * 215) / 2;
+      g.forEach((nid, si) => {
+        const n = nodeById(f, nid);
+        if (n) { n.x = x; n.y = Math.max(36, Math.round(startY + si * 215)); }
+      });
+    });
+  }
+
+  function renderList() {
+    const box = $('flowList');
+    box.innerHTML = flows.map(f => {
+      const lvls = topoLevels(f);
+      const hasPar = lvls.some(g => g.length > 1);
+      return `
+      <div class="fitem ${f.id === curId ? 'on' : ''}" data-fid="${esc(f.id)}">
+        <div class="ft"><span>${esc(f.이름 || '이름 없는 흐름도')}</span>${f.기본 ? '<span class="badge">기본</span>' : ''}</div>
+        <div class="fm">카드 ${f.nodes.length} · 연결 ${f.edges.length}${hasPar ? ' · 🔥 병렬' : ''}</div>
+        <div style="display:flex;gap:4px;margin-top:3px">
+          <button class="btn sm" data-dup="${esc(f.id)}">복제</button>
+          <button class="btn sm err" data-del="${esc(f.id)}">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('.fitem').forEach(el => el.onclick = e => {
+      if (e.target.closest('button')) return;
+      curId = el.dataset.fid; selEdgeId = ''; selNodeId = curFlow()?.nodes[0]?.id || '';
+      renderAll();
+    });
+    box.querySelectorAll('[data-dup]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const src = flows.find(x => x.id === b.dataset.dup); if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = uid('f'); copy.이름 = (copy.이름 || '흐름도') + ' (복사)'; delete copy.기본;
+      flows.unshift(copy); curId = copy.id; selEdgeId = ''; selNodeId = copy.nodes[0]?.id || '';
+      renderAll(); toast('흐름도를 복제했어요.');
+    });
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      if (flows.length <= 1) return toast('흐름도는 최소 1개 이상 있어야 해요.');
+      flows = flows.filter(x => x.id !== b.dataset.del);
+      if (!flows.some(x => x.id === curId)) curId = flows[0].id;
+      selEdgeId = ''; selNodeId = curFlow()?.nodes[0]?.id || '';
+      renderAll();
+    });
+  }
+
+  function portPos(n, side) {
+    const el = document.querySelector(`.node[data-nid="${n.id}"]`);
+    const w = el ? el.offsetWidth : 204, h = el ? el.offsetHeight : 124;
+    return { x: (n.x || 0) + (side === 'out' ? w : 0), y: (n.y || 0) + h / 2 };
+  }
+
+  function bezier(x1, y1, x2, y2) {
+    const dx = Math.max(54, Math.abs(x2 - x1) * 0.45);
+    return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+  }
+
+  function renderWires(draft) {
+    const f = curFlow(); if (!f) return;
+    const svg = $('wires'), pills = $('edgePills');
+    const defs = '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="currentColor"/></marker></defs>';
+    let gHtml = '', pHtml = '';
+    for (const e of f.edges) {
+      const a = nodeById(f, e.from), b = nodeById(f, e.to);
+      if (!a || !b) continue;
+      const p1 = portPos(a, 'out'), p2 = portPos(b, 'in');
+      const d = bezier(p1.x, p1.y, p2.x - 4, p2.y);
+      const on = e.id === selEdgeId ? ' on' : '';
+      gHtml += `<g class="edge-g${on}" data-eid="${esc(e.id)}" style="color:${e.id === selEdgeId ? 'var(--accent)' : 'var(--wire)'}"><path class="edge-hit" d="${d}"/><path class="edge-path" d="${d}" marker-end="url(#arr)"/></g>`;
+      const mx = Math.round((p1.x + p2.x) / 2), my = Math.round((p1.y + p2.y) / 2) - (Math.abs(p2.y - p1.y) < 36 ? 20 : 0);
+      const label = e.note ? e.note : '+ 지시 쓰기';
+      pHtml += `<div class="edge-pill${on}${e.note ? '' : ' empty'}" data-eid="${esc(e.id)}" style="left:${mx}px;top:${my}px" title="${esc(e.note || '눌러서 넘길 때 지시 적기')}">${esc(label)}</div>`;
+    }
+    if (draft) gHtml += `<path class="wire-draft" d="${bezier(draft.x1, draft.y1, draft.x2, draft.y2)}"/>`;
+    svg.innerHTML = defs + gHtml;
+    pills.innerHTML = pHtml;
+    const selectEdge = eid => { selEdgeId = eid; selNodeId = ''; renderAll(); const ta = $('inEdgeNote'); if (ta) ta.focus(); };
+    svg.querySelectorAll('.edge-g').forEach(g => g.onclick = ev => { ev.stopPropagation(); selectEdge(g.dataset.eid); });
+    pills.querySelectorAll('.edge-pill').forEach(p => p.onclick = ev => { ev.stopPropagation(); selectEdge(p.dataset.eid); });
+  }
+
+  function startWireDrag(fromNode, e) {
+    e.stopPropagation();
+    const f = curFlow(); if (!f) return;
+    const cv = $('canvas'), rect = () => cv.getBoundingClientRect();
+    const p1 = portPos(fromNode, 'out');
+    let hoverNode = null;
+    const clearHover = () => { if (hoverNode) { hoverNode.classList.remove('drop-ok'); hoverNode = null; } };
+    const onMove = ev => {
+      const r = rect();
+      renderWires({ x1: p1.x, y1: p1.y, x2: ev.clientX - r.left, y2: ev.clientY - r.top });
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.node');
+      clearHover();
+      if (el && el.dataset.nid !== fromNode.id) { hoverNode = el; el.classList.add('drop-ok'); }
+    };
+    const onUp = ev => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      const targetEl = hoverNode;
+      clearHover();
+      if (targetEl) {
+        const edge = addEdge(f, fromNode.id, targetEl.dataset.nid, '');
+        if (edge) { selEdgeId = edge.id; selNodeId = ''; renderAll(); const ta = $('inEdgeNote'); if (ta) ta.focus(); toast('연결했어요! 오른쪽에 넘길 때 지시를 적어 보세요.'); }
+        else renderWires();
+        return;
+      }
+      // 빈 캔버스에 놓으면 새 팀/직원 카드를 바로 만들고 연결!
+      const r = rect();
+      const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+      if (Math.hypot(dx - p1.x, dy - p1.y) < 28) { renderWires(); return; }
+      if (f.nodes.length >= 10) { renderWires(); return toast('카드는 최대 10개까지 만들 수 있어요.'); }
+      const nn = {
+        id: uid('n'), 제목: '새 팀 작업', 종류: '직원', 팀: '', 직원: '',
+        지시: '{{이전결과}}를 바탕으로 맡은 일을 처리한다.',
+        x: Math.max(20, Math.round(dx - 16)), y: Math.max(20, Math.round(dy - 58))
+      };
+      f.nodes.push(nn);
+      const edge = addEdge(f, fromNode.id, nn.id, '');
+      selNodeId = nn.id; selEdgeId = '';
+      renderAll();
+      toast('새 팀/직원 카드를 만들고 연결했어요! 오른쪽에서 팀과 지시를 고르세요.');
+      if (edge) renderWires();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  function renderCanvas() {
+    const f = curFlow(); if (!f) return;
+    $('flowName').value = f.이름 || '';
+    const cv = $('canvas');
+    cv.querySelectorAll('.node').forEach(n => n.remove());
+    let maxX = 1300, maxY = 760;
+    const outCnt = {};
+    f.edges.forEach(e => { outCnt[e.from] = (outCnt[e.from] || 0) + 1; });
+    f.nodes.forEach(n => {
+      maxX = Math.max(maxX, (n.x || 0) + 360);
+      maxY = Math.max(maxY, (n.y || 0) + 260);
+      const k = KINDS[n.종류] || KINDS.직원;
+      const whoLabel = [n.팀, n.직원].filter(Boolean).join(' · ') || '자동(비서 배정)';
+      const el = document.createElement('div');
+      el.className = `node t-${n.종류 || '직원'}${n.id === selNodeId ? ' on' : ''}`;
+      el.dataset.nid = n.id;
+      el.style.left = (n.x || 0) + 'px';
+      el.style.top = (n.y || 0) + 'px';
+      el.innerHTML = `
+        <div class="port in" title="앞 단계에서 들어오는 곳"></div>
+        <div class="port out" title="끌어서 다른 팀/직원 카드에 연결하거나 빈 곳에 놓아 새 카드 만들기"></div>
+        <div class="nh"><span>${k.icon} ${esc(n.종류 || '직원')}</span>${n.종류 === '알바' ? '<span class="par">🔥 크런치</span>' : outCnt[n.id] > 1 ? '<span class="par">분기 ' + outCnt[n.id] + '</span>' : ''}</div>
+        <div class="nb">
+          <div class="nt">${esc(n.제목 || '제목 없음')}</div>
+          <div class="nw">담당: ${esc(whoLabel)}</div>
+          <div class="nd">${esc(n.지시 || '지시 내용을 적어 주세요')}</div>
+        </div>
+        <div class="nf"><button data-rm="1" title="카드 삭제">✕ 삭제</button></div>`;
+      el.querySelector('.port.out').addEventListener('pointerdown', e => startWireDrag(n, e));
+      el.addEventListener('pointerdown', e => {
+        if (e.target.closest('button') || e.target.closest('.port')) return;
+        selNodeId = n.id; selEdgeId = '';
+        cv.querySelectorAll('.node').forEach(x => x.classList.toggle('on', x === el));
+        renderWires(); renderInspector();
+        const sx = e.clientX, sy = e.clientY, ox = n.x || 0, oy = n.y || 0;
+        el.setPointerCapture(e.pointerId);
+        const onMove = ev => {
+          n.x = Math.max(12, Math.round(ox + ev.clientX - sx));
+          n.y = Math.max(12, Math.round(oy + ev.clientY - sy));
+          el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+          renderWires();
+        };
+        const onUp = () => { el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+      el.querySelector('[data-rm]').onclick = e => { e.stopPropagation(); removeNode(n.id); };
+      cv.appendChild(el);
+    });
+    cv.style.minWidth = maxX + 'px';
+    cv.style.minHeight = maxY + 'px';
+    renderWires();
+  }
+
+  function renderInspector() {
+    const f = curFlow(), box = $('inspBody');
+    if (!f) return;
+    if (selEdgeId) {
+      const edge = edgeById(f, selEdgeId);
+      if (!edge) { selEdgeId = ''; return renderInspector(); }
+      const a = nodeById(f, edge.from), b = nodeById(f, edge.to);
+      $('inspTitle').textContent = '🔗 연결선 지시 설정';
+      $('inspPos').textContent = '넘길 때 지시';
+      box.innerHTML = `
+        <div class="pill-box"><b>${esc(a?.제목 || edge.from)}</b> → <b>${esc(b?.제목 || edge.to)}</b></div>
+        <div class="field">
+          <label for="inEdgeNote">어떻게 일할지 / 넘길 때 지시</label>
+          <textarea id="inEdgeNote" placeholder="예: 위 자료에서 핵심 숫자만 뽑아 카드뉴스 3장 초안으로 써 줘">${esc(edge.note || '')}</textarea>
+        </div>
+        <div class="hint">여기에 적은 지시는 앞 단계 결과와 함께 <b>${esc(b?.제목 || '다음 팀')}</b>에게 바로 전달돼요.</div>
+        <button id="btnDelEdge" class="btn err">🗑 선 끊기</button>`;
+      $('inEdgeNote').oninput = e => { edge.note = e.target.value; renderWires(); };
+      $('btnDelEdge').onclick = () => {
+        f.edges = f.edges.filter(x => x.id !== edge.id);
+        selEdgeId = ''; renderAll(); toast('연결선을 끊었어요.');
+      };
+      return;
+    }
+    const n = nodeById(f, selNodeId);
+    $('inspTitle').textContent = '단계 설정';
+    if (!n) {
+      $('inspPos').textContent = '';
+      box.innerHTML = '<div class="hint">카드나 연결선을 누르면 여기에서 팀·직원·지시를 고칠 수 있어요.</div>';
+      return;
+    }
+    const incoming = f.edges.filter(e => e.to === n.id);
+    const outgoing = f.edges.filter(e => e.from === n.id);
+    $('inspPos').textContent = `들어옴 ${incoming.length} · 나감 ${outgoing.length}`;
+    const staffChoices = n.팀 ? (staffByTeam[n.팀] || []) : allStaff;
+    const curStaff = n.직원 || '';
+    const hasStaff = !curStaff || staffChoices.some(o => o.value === curStaff);
+    const staffOpts = [{ value: '', label: n.팀 ? `${n.팀} 팀장/자동` : '자동 (비서 배정)' }, ...staffChoices, ...(hasStaff ? [] : [{ value: curStaff, label: curStaff }])];
+    box.innerHTML = `
+      <div class="field"><label>단계 제목</label><input id="inTitle" value="${esc(n.제목)}"></div>
+      <div class="field"><label>단계 종류</label>
+        <select id="inKind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${n.종류 === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>담당 팀</label>
+        <select id="inTeam">${teamList.map(t => `<option value="${esc(t.value)}" ${(n.팀 || '') === t.value ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>담당 직원</label>
+        <select id="inStaff">${staffOpts.map(o => `<option value="${esc(o.value)}" ${o.value === curStaff ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
+      </div>
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;align-items:center"><span>이 단계에서 할 일</span><button id="btnInsPrev" type="button" class="btn sm">+ {{이전결과}}</button></label>
+        <textarea id="inPrompt">${esc(n.지시)}</textarea>
+      </div>
+      ${incoming.length ? `<div class="pill-box"><b>들어오는 연결</b><br>${incoming.map(e => `• ${esc(nodeById(f, e.from)?.제목 || '')}${e.note ? ': ' + esc(e.note) : ''}`).join('<br>')}</div>` : ''}
+      <button id="btnDelNode" class="btn err">🗑 이 카드 삭제</button>`;
+    $('inTitle').oninput = e => { n.제목 = e.target.value; renderCanvas(); renderList(); };
+    $('inKind').onchange = e => {
+      n.종류 = e.target.value;
+      if (n.종류 === '알바' && !n.팀) { n.팀 = '임시알바'; n.직원 = '알바 1'; }
+      renderAll();
+    };
+    $('inTeam').onchange = e => { n.팀 = e.target.value; n.직원 = ''; renderAll(); };
+    $('inStaff').onchange = e => {
+      n.직원 = e.target.value;
+      const found = allStaff.find(x => x.value === n.직원);
+      if (found && !n.팀) n.팀 = found.team;
+      renderCanvas(); renderInspector();
+    };
+    $('inPrompt').oninput = e => { n.지시 = e.target.value; renderCanvas(); };
+    $('btnInsPrev').onclick = () => {
+      const ta = $('inPrompt'), v = ta.value, p = ta.selectionStart ?? v.length;
+      ta.value = v.slice(0, p) + '{{이전결과}}' + v.slice(p);
+      n.지시 = ta.value; renderCanvas(); ta.focus();
+    };
+    $('btnDelNode').onclick = () => removeNode(n.id);
+  }
+
+  function removeNode(id) {
+    const f = curFlow(); if (!f) return;
+    if (f.nodes.length <= 1) return toast('카드는 최소 1개 이상 있어야 해요.');
+    f.nodes = f.nodes.filter(n => n.id !== id);
+    f.edges = f.edges.filter(e => e.from !== id && e.to !== id);
+    if (selNodeId === id) selNodeId = f.nodes[0]?.id || '';
+    selEdgeId = ''; renderAll();
+  }
+
+  function addNode(isPar) {
+    const f = curFlow(); if (!f) return;
+    if (f.nodes.length >= 10) return toast('카드는 최대 10개까지 만들 수 있어요.');
+    const base = nodeById(f, selNodeId) || f.nodes[f.nodes.length - 1];
+    const nn = {
+      id: uid('n'),
+      제목: isPar ? '알바 병렬 작업' : '새 팀 작업',
+      종류: isPar ? '알바' : '직원',
+      팀: isPar ? '임시알바' : '',
+      직원: isPar ? '알바 1' : '',
+      지시: '{{이전결과}}를 바탕으로 맡은 일을 처리한다.',
+      x: (base ? base.x + 300 : 40),
+      y: (base ? base.y + (isPar ? 120 : 0) : 150)
+    };
+    f.nodes.push(nn);
+    if (base) addEdge(f, base.id, nn.id, '');
+    selNodeId = nn.id; selEdgeId = '';
+    renderAll();
+  }
+
+  function renderAll() { renderList(); renderCanvas(); renderInspector(); }
+
+  async function checkHelper() {
+    try { helperOn = (await fetch(API + '/', { cache: 'no-store' })).ok; } catch (_) { helperOn = false; }
+    const st = $('helperStat');
+    st.textContent = helperOn ? '🟢 도우미 연결됨' : '🟡 도우미 꺼짐 (브라우저 임시 저장)';
+    st.className = 'status ' + (helperOn ? 'ok' : 'off');
+  }
+
+  async function loadFlows() {
+    let loaded = null;
+    try {
+      const r = await fetch(API + '/flows', { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j.흐름도) && j.흐름도.length) loaded = j.흐름도; }
+    } catch (_) {}
+    if (!loaded) {
+      try { const raw = localStorage.getItem(LS_KEY); const parsed = raw && JSON.parse(raw); if (Array.isArray(parsed) && parsed.length) loaded = parsed; } catch (_) {}
+    }
+    flows = (loaded || templates()).map(normalizeFlow);
+    curId = flows[0].id; selNodeId = flows[0].nodes[0]?.id || ''; selEdgeId = '';
+    renderAll();
+  }
+
+  async function saveFlows() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(flows)); } catch (_) {}
+    try {
+      const r = await fetch(API + '/flows', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ 흐름도: flows }) });
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error || '저장 실패');
+      helperOn = true; checkHelper();
+      toast('💾 메모리/업무흐름도.json에 저장했어요.');
+    } catch (_) {
+      toast('🟡 도우미가 꺼져 있어 이 브라우저에만 임시 저장했어요. (서버실행.bat을 켜면 파일에 저장돼요)');
+    }
+  }
+
+  function openRunModal() {
+    const f = curFlow(); if (!f) return;
+    const lvls = topoLevels(f);
+    const txt = lvls.map(g => g.map(id => nodeById(f, id)?.제목 || id).join(' + ')).join(' → ');
+    $('runSummary').textContent = `「${f.이름 || '업무흐름도'}」 · ${txt}`;
+    $('runInput').value = '';
+    $('runModal').style.display = 'flex';
+    $('runInput').focus();
+  }
+
+  async function runFlow() {
+    const f = curFlow(); if (!f) return;
+    const payload = {
+      이름: f.이름 || '업무흐름도',
+      입력: $('runInput').value.trim(),
+      nodes: f.nodes.map(n => ({ id: n.id, 제목: n.제목, 종류: n.종류, 팀: n.팀 || '', 직원: n.직원 || '', 지시: n.지시 || '' })),
+      edges: f.edges.map(e => ({ from: e.from, to: e.to, note: e.note || '' }))
+    };
+    try {
+      const r = await fetch(API + '/flow-run', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error || '실행 실패');
+      $('runModal').style.display = 'none';
+      toast(`▶ 「${payload.이름}」 실행을 시작했어요! 사무실 명령 창에서 진행 상황을 볼 수 있어요.`);
+    } catch (e) {
+      toast(e instanceof TypeError ? '⚠ 도우미가 꺼져 있어요. 회사 폴더의 서버실행.bat을 먼저 켜 주세요.' : '⚠ ' + e.message);
+    }
+  }
+
+  $('canvas').onclick = e => { if (e.target === $('canvas') || e.target === $('wires')) { selEdgeId = ''; renderWires(); renderInspector(); } };
+  $('flowName').oninput = e => { const f = curFlow(); if (f) { f.이름 = e.target.value; renderList(); } };
+  $('btnNew').onclick = () => {
+    const n1 = uid('n'), n2 = uid('n'), n3 = uid('n');
+    const nf = {
+      id: uid('f'), 이름: '새 업무흐름도',
+      nodes: [
+        { id: n1, 제목: '요청 입력', 종류: '입력', 팀: '', 직원: '', 지시: '실행할 때 입력한 내용을 다음 단계로 넘긴다.', x: 24, y: 150 },
+        { id: n2, 제목: '팀 작업', 종류: '직원', 팀: '', 직원: '', 지시: '{{이전결과}}를 처리하고 결과를 정리한다.', x: 324, y: 150 },
+        { id: n3, 제목: '최종 보고', 종류: '보고', 팀: '', 직원: '', 지시: '{{이전결과}}를 알기 쉽게 요약해 보고한다.', x: 624, y: 150 }
+      ],
+      edges: [
+        { id: uid('e'), from: n1, to: n2, note: '' },
+        { id: uid('e'), from: n2, to: n3, note: '' }
+      ]
+    };
+    flows.unshift(nf); curId = nf.id; selNodeId = n1; selEdgeId = ''; renderAll();
+  };
+  $('btnAdd').onclick = () => addNode(false);
+  $('btnAddPar').onclick = () => addNode(true);
+  $('btnLayout').onclick = () => { const f = curFlow(); if (f) { autoLayout(f); renderCanvas(); } };
+  $('btnSave').onclick = saveFlows;
+  $('btnRun').onclick = openRunModal;
+  $('runCancel').onclick = () => { $('runModal').style.display = 'none'; };
+  $('runGo').onclick = runFlow;
+  $('runModal').onclick = e => { if (e.target === $('runModal')) $('runModal').style.display = 'none'; };
+  $('btnBack').onclick = () => { location.href = '../index.html'; };
+  $('btnTheme').onclick = () => {
+    document.body.classList.toggle('dark');
+    const dark = document.body.classList.contains('dark');
+    $('btnTheme').textContent = dark ? '☀️' : '🌙';
+    try { localStorage.setItem('ai_flow_theme', dark ? 'dark' : 'light'); } catch (_) {}
+  };
+  if (localStorage.getItem('ai_flow_theme') === 'dark') { document.body.classList.add('dark'); $('btnTheme').textContent = '☀️'; }
+
+  buildOrg();
+  checkHelper();
+  loadFlows();
+})();
+</script>
+</body>
+</html>

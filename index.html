@@ -220,6 +220,7 @@ function floorCount() {
   if (s.includes('빌딩')) { const mx = Math.max(0, ...(C.팀 || []).map(t => +(t && t.층) || 0)); return Math.min(6, Math.max(4, mx ? mx + 1 : n + 1)); }
   return n || isDone() ? Math.min(6, n + 1) : 0; // 규모를 안 정했으면 팀 수만큼
 }
+function botName() { return C.개발로봇 && C.개발로봇.이름 ? C.개발로봇.이름 : null; }
 function secName() { return C.비서 && C.비서.이름 ? C.비서.이름 : null; }
 function buildModel() {
   const teams = (C.팀 || []).filter(t => t && t.이름);
@@ -250,6 +251,7 @@ function buildModel() {
   };
   add('대표', { label: C.대표 || '대표님', boss: true, floor: bossF, shirt: '#d9a441', hair: '#2b1d12' });
   if (secName()) add(secName(), { label: secName() + '(비서)', sec: true, floor: bossF, 옷: C.비서.옷 || '#6b4fa0', 머리: C.비서.머리 || '#c9c9d1' });
+  if (botName()) add(botName(), { label: botName() + '(로봇)', floor: bossF, 옷: C.개발로봇.옷 || '#38bdf8', 머리: C.개발로봇.머리 || '#cbd5e1' });
   teams.forEach(t => (t.직원 || []).forEach(e => add(e.이름, { label: e.이름 + (e.팀장 ? '(팀장)' : ''), lead: !!e.팀장, team: t.이름, floor: teamFloor[t.이름] ?? -1, 성격: e.성격, 옷: e.옷, 머리: e.머리 })));
   // 손님: 브랜딩 전문가. 초대면 엘리베이터로 오는 손님, 방문이면 옆 건물 연구소에 있다.
   guestRoom = null;
@@ -259,7 +261,7 @@ function buildModel() {
     add(ex, { label: ex + '(브랜딩 전문가)', guestP: true, floor: guestRoom ? guestRoom.i : -1, 옷: B.전문가.옷 || '#1f2a44', 머리: B.전문가.머리 || '#111111' });
   }
 }
-function staffNames() { return (C.팀 || []).flatMap(t => (t.직원 || []).map(e => e.이름)).concat(secName() ? [secName()] : []); }
+function staffNames() { return (C.팀 || []).flatMap(t => (t.직원 || []).map(e => e.이름)).concat([secName(), botName()].filter(Boolean)); }
 function floorOfName(nm) { if (P[nm]) return P[nm].floor; if (nm in teamFloor) return teamFloor[nm]; if (guestRoom && (nm === guestRoom.name || /연구소/.test(nm || ''))) return guestRoom.i; if (/대표실|비서실|3층|대표층/.test(nm || '')) return bossF; return -1; }
 function lineFloor(m) {
   const s = floorOfName(m.누가), t = floorOfName(m.누구에게);
@@ -569,7 +571,7 @@ function drawFloorBox(f, i, g, hov) {
   }
   octx.restore();
 }
-function floorMembers(f) { const out = []; if (f.boss) { out.push('대표'); if (secName()) out.push(secName()); } f.teams.forEach(t => (t.직원 || []).forEach(e => out.push(e.이름))); return out; }
+function floorMembers(f) { const out = []; if (f.boss) { out.push('대표'); out.push(...[secName(), botName()].filter(Boolean)); } f.teams.forEach(t => (t.직원 || []).forEach(e => out.push(e.이름))); return out; }
 function drawBuilding() {
   const g = geom();
   if (!g.n) { // 아직 규모가 안 정해진 빈 땅
@@ -805,7 +807,8 @@ function layoutFloor(fi) {
   if (f.boss) {
     const z = { kind: 'boss', name: floors.length === 1 ? '대표 자리' : '대표실', color: '#d9a441', members: ['대표'], w: 1.5 };
     zones.push(z);
-    if (secName()) { if (floors.length === 1) z.members.push(secName()); else zones.push({ kind: 'sec', name: '비서실', color: '#9fd3ff', members: [secName()], w: 0.5 }); }
+    const core = [secName(), botName()].filter(Boolean);
+    if (core.length) { if (floors.length === 1) z.members.push(...core); else zones.push({ kind: 'sec', name: botName() ? '비서·개발실' : '비서실', color: '#9fd3ff', members: core, w: core.length / 2 }); }
   }
   f.teams.forEach(tm => zones.push({ kind: 'team', name: tm.이름, color: tm.색 || '#ffd36e', members: (tm.직원 || []).map(e => e.이름), w: Math.max(1, (tm.직원 || []).length / 2) }));
   if (!zones.length) zones.push({ kind: 'empty', name: '빈 층 (새 팀 자리)', color: '#8a8ca0', members: [], w: 1 });
@@ -1543,7 +1546,7 @@ if (flat()) { const i = roomNamed(Q.get('팀')); openOffice(i >= 0 ? i : bossF);
 requestAnimationFrame(loopMain);
 (async function start() {
   await pollLog(true); await pollTodo();
-  setInterval(() => document.hidden || pollCompany(), 2000); setInterval(() => pollLog(false), 3000); setInterval(() => document.hidden || pollTodo(), 5000);
+  setInterval(() => document.hidden || pollCompany(), 2000); setInterval(() => document.hidden || pollLog(false), 4500); setInterval(() => document.hidden || pollTodo(), 5000);
   // 열자마자 최근 5분 안에 오간 대화는 바로 재생 (화면을 늦게 열어도 놓치지 않게)
   const n = new Date(), pad = x => String(x).padStart(2, '0'), today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   const cut = n.getHours() * 60 + n.getMinutes() - 5, toMin = s => { const [h, m] = String(s || '').split(':').map(Number); return h * 60 + m; };
@@ -1675,7 +1678,8 @@ requestAnimationFrame(loopMain);
   ['todoBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => { box.classList.remove('open'); btn.classList.remove('on'); }));
   document.addEventListener('click', e => { if (!e.target.isConnected) return; if (e.target.closest('.todoX') || (!e.target.closest('#files, #filesBtn') && box.classList.contains('open'))) { if (!e.target.closest('#files') || e.target.closest('.todoX')) { box.classList.remove('open'); btn.classList.remove('on'); } } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { box.classList.remove('open'); btn.classList.remove('on'); } });
-  setTimeout(poll, 1500); setInterval(() => document.hidden || poll(), 15000);
+  let fileTick = 0;
+  setTimeout(poll, 1500); setInterval(() => { if (document.hidden) return; if (box.classList.contains('open') || ++fileTick % 4 === 0) poll(); }, 15000);
 })();
 </script>
 
@@ -1959,7 +1963,7 @@ requestAnimationFrame(loopMain);
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('showBg').classList.contains('open')) close(); });
   document.addEventListener('click', e => { if (!e.target.isConnected) return; if (cur && !e.target.closest('#cabinet, #teamBtns, #teamSel, #floorSel, .lbl.cabhot, .lbl.zone, #showBg')) close(); });
-  setTimeout(draw, 800); setInterval(draw, 3000);
+  setTimeout(draw, 800); setInterval(() => document.hidden || draw(), 3000);
 })();
 </script>
 <script>
@@ -2033,7 +2037,8 @@ requestAnimationFrame(loopMain);
   btn.onclick = async e => { e.stopPropagation(); if (box.classList.contains('open')) { close(); return; } B = await load(); last = JSON.stringify(B); render(); box.classList.add('open'); btn.classList.add('on'); };
   document.addEventListener('click', e => { if (!e.target.isConnected) return; if (box.classList.contains('open') && !e.target.closest('#briefing, #briefBtn, #showBg')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('showBg').classList.contains('open')) close(); });
-  setTimeout(poll, 1200); setInterval(() => document.hidden || poll(), 15000);
+  let briefTick = 0;
+  setTimeout(poll, 1200); setInterval(() => { if (document.hidden) return; if (box.classList.contains('open') || ++briefTick % 4 === 0) poll(); }, 15000);
 })();
 </script>
 <!-- 화면 정리: 층 버튼만 남김 · ⚙ 설정 메뉴 · 아이콘 줄 · 대화 한 줄 요약 · 안내 문장 숨김 · 라이트/다크 모드. 이전 판 _백업_2026-12-04_화면정리전/회사.html -->

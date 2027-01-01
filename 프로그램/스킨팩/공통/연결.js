@@ -45,8 +45,11 @@
  #office-mon br,#office-mon #aiteam-mon>small{display:none}
  #office-mon i{width:36px;margin:0}
  #office-mon .mon-conc{display:none}
- #office-mon #aiteam-workmon{max-width:300px}
- #office-mon .wm-row{margin:0;padding:0;border:0;word-break:normal}
+ .controls>#aiteam-workmon{position:static;flex:1 1 300px;width:auto;min-width:0;max-height:140px;border-width:1px;box-shadow:none;padding:5px 9px;font:13px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+ .controls>#aiteam-workmon.idle{display:none!important}
+ .controls>#aiteam-workmon br{display:none}
+ .controls>#aiteam-workmon .wm-row{margin:0;padding:0;border:0}
+ .controls>#aiteam-workmon small{margin-right:6px}
  `;
  // 화면을 넓게: 남는 높이를 모두 쓰고, 말풍선은 사무실 위에 겹쳐서 화면이 밀리지 않게
  style.textContent+=`
@@ -71,6 +74,7 @@
  }
  new ResizeObserver(fit).observe(document.querySelector('header'));
  new ResizeObserver(fit).observe(switcher);
+ if(stage.nextElementSibling)new ResizeObserver(fit).observe(stage.nextElementSibling);
  window.addEventListener('resize',fit);
  new ResizeObserver(fit).observe(document.getElementById('panel'));
 

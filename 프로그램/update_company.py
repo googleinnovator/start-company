@@ -1,22 +1,24 @@
-# 업데이트.bat 이 부른다: 1.0 · 1.1 · 1.2 로 만든 회사를 1.3으로 바꾼다.
+# 업데이트.bat 이 부른다: 1.0 ~ 1.3 으로 만든 회사를 1.4로 바꾼다.
 # 하는 일: ① 바꿀 파일을 먼저 백업 ② 맨 위에 흩어진 폴더를 AI팀/ · 메모리/ · 프로그램/ 로 옮기기 ③ 화면·프로그램·안내 틀을 새것으로
 # 대화기록·업무일지·결과물은 자리만 옮기고 내용은 고치지 않는다. 중간에 실패하면 저절로 되돌린다.
 # 쓰는 법: python update_company.py [회사 폴더] [--yes]        바꾸기 전으로: python update_company.py [회사 폴더] --undo
 import datetime, glob, hashlib, json, os, re, shutil, sys, urllib.parse, urllib.request
 import 옛자리, 자리
 
-VER = "1.3"
+VER = "1.4"
 NEW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["index.html", "서버실행.bat", "메모리/규칙/AI별_할수있는일.md", ".claude/launch.json", ".claude/serve.ps1"]
+FILES = ["index.html", "서버실행.bat", "메모리/규칙/AI별_할수있는일.md", "메모리/규칙/멀티AI_하네스.md", ".claude/launch.json", ".claude/serve.ps1"]
+ONCE = ["메모리/업무흐름도.json", ".claude/settings.json"]  # 없을 때만 넣는다. 쓰던 것은 그대로 둔다
 SKILLS = [".claude/skills", ".agents/skills"]
 RETIRED = ["humanize-korean-lite"]  # 더 나은 humanize-korean 으로 바뀌었다
 OLD_DOCS = ["README.md", "처음읽어주세요.txt", "업데이트.bat", "회사.html", "1.0에서_1.1로_업데이트.md", "1.0이나_1.1에서_1.2로_업데이트.md"]
 BOSS = "AI팀/비서실"
 KEEP = {"AI팀", "메모리", "프로그램", "_백업", "_보관", "_최종본", ".", ".."}
 # 배포본에 들어 있던 파일의 지문. 다르면 직접 고쳐 쓴 것이다
-SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776"]}
+SCREENS = {"회사.html": ["d5b6dad58f73fe47"], "index.html": ["1ccfc606b98d55a9", "9dcabc2f17c30776", "c71ca37bac8c03e0"]}
 DOORS = {"446ed95f96e61c65", "e81d74f27e399045", "afec76271a1c2753",  # 1.0
-         "5d9f74f4ea2093c2", "baa0d857deaae687", "863acc6457891e40"}  # 1.1, 1.2
+         "5d9f74f4ea2093c2", "baa0d857deaae687", "863acc6457891e40",  # 1.1, 1.2
+         "22a2123d28d67aff", "372f278b94f5d4d1", "fcaf8fe1365be5ad"}  # 1.3
 GO = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>회사 화면</title>
 <script>location.replace('index.html' + location.search + location.hash);</script>
 <noscript><meta http-equiv="refresh" content="0; url=index.html"></noscript></head>
@@ -53,6 +55,15 @@ RULE13 = "\n" + MARK13 + """
 __ROWS__
 - 새 팀은 `AI팀/<팀 이름>/`에 만들고, `메모리/회사설정.js`의 `폴더`에도 `AI팀/<팀 이름>`으로 적는다.
 - 새 파일이나 폴더를 맨 위에 만들지 않는다. 백업은 `_백업/YYYY-MM-DD/`, 안 쓰는 것은 `_보관/`에 둔다.
+"""
+
+MARK14 = "## 업무흐름도와 작업 틀"
+RULE14 = "\n" + MARK14 + """
+- 평소 일도 업무흐름도대로 한다. 일을 받으면 비서가 `메모리/업무흐름도.json`에서 일의 종류가 맞는 흐름도를 골라 그 단계와 순서대로 시킨다. 대표가 흐름도 이름을 말하면 그것을 쓴다. 맞는 것이 없거나 단순한 질문이면 비서가 직접 나눈다. 흐름도는 회사 화면의 「🔀 업무흐름도」에서 고친다.
+- 고정 직원은 적게 두고, 큰 일은 임시 알바로 나눈다. 여러 AI가 함께 지키는 작업 틀은 `메모리/규칙/멀티AI_하네스.md`에 있다.
+"""
+DOOR14 = """- 고정 직원은 적게, 큰 일은 임시 알바로 한다. 여러 AI가 함께 지키는 작업 틀: `메모리/규칙/멀티AI_하네스.md`
+- 코드·설정을 고친 뒤에는 `python 프로그램/자동검사.py <파일>`로 문법과 개인정보·API 키를 확인한다.
 """
 
 
@@ -220,9 +231,21 @@ def texts(old, m, moved, c):
     return out
 
 
+
+def add14(moved, out, fresh):
+    """입구 글과 회사규칙집 끝에 1.4 안내를 덧붙인다(이미 있으면 그대로)"""
+    now = dict(out)
+    for f, mark, add in (("CLAUDE.md", "멀티AI_하네스", DOOR14), ("AGENTS.md", "멀티AI_하네스", DOOR14), ("GEMINI.md", "멀티AI_하네스", DOOR14), ("메모리/규칙/회사규칙집.md", MARK14, RULE14)):
+        if f in moved and f not in fresh:
+            s = now.get(f) or rd(moved[f])
+            if mark not in s:
+                now[f] = s.rstrip() + "\n" + add
+    return list(now.items())
+
+
 def new_files(old, moved):
     """새 판에서 가져올 파일 [(자리, 새 파일)]"""
-    jobs = [(f, at(NEW, f)) for f in FILES]
+    jobs = [(f, at(NEW, f)) for f in FILES + [f for f in ONCE if f not in moved]]
     for r, ds, fs in os.walk(at(NEW, "프로그램")):
         ds[:] = [x for x in ds if x != "__pycache__"]
         jobs += [(os.path.relpath(os.path.join(r, f), NEW).replace(os.sep, "/"), os.path.join(r, f)) for f in fs]
@@ -355,7 +378,9 @@ def main():
         return p
     moved = {where(p): at(old, p) for p in before}
     jobs = new_files(old, moved)
-    text = texts(old, m, moved, c) if flat else []
+    if not flat:  # 1.3 회사는 안내와 업데이트 파일을 맨 위에 그대로 두고 쓴다
+        jobs += [(f, at(NEW, f)) for f in ("처음읽어주세요.txt", "업데이트.bat") if f in moved]
+    text = add14(moved, texts(old, m, moved, c) if flat else [], [d for d, _ in jobs])
     if flat:
         s = set_text(rd(at(old, conf)), m, boss)
         try:
@@ -370,7 +395,7 @@ def main():
     change = [d for d, _ in jobs] + [d for d, _ in text]
     print(f"\n회사: {c.get('이름') or '(이름 없음)'}\n폴더: {old}")
     if not change and not moves:
-        print(f"이미 {VER}이에요. 바꿀 것이 없어요.")
+        print(f"이미 {VER}예요. 바꿀 것이 없어요.")
         if ask and last_log(old)[0] and input("업데이트하기 전으로 되돌리려면 '되돌리기'라고 쓰고 Enter, 그냥 닫으려면 Enter: ").strip() == "되돌리기":
             run_undo(old, ask)
         return
@@ -385,7 +410,7 @@ def main():
                 print(f"  {a}  →  {b}")
     print(f"새로 넣거나 바꿀 파일 {len(change)}개 (화면, 프로그램, 안내 틀, 스킬, 글 속의 폴더 자리)")
     print("내용을 그대로 두는 것: 대화기록, 업무일지, 남은 일, 결과물 (자리만 옮겨요)")
-    mine = [f for f, hs in SCREENS.items() if os.path.exists(at(old, f)) and finger(at(old, f)) not in hs and rd(at(old, f)) != GO] if flat else []
+    mine = [f for f, hs in SCREENS.items() if os.path.exists(at(old, f)) and finger(at(old, f)) not in hs and rd(at(old, f)) != GO]
     if mine:
         print(f"⚠ {', '.join(mine)} 을(를) 직접 고쳐 쓰셨어요. {VER} 화면으로 바뀌면 직접 더한 기능은 화면에서 사라져요. 고친 파일은 백업이나 _보관 에 남아요.")
     if ask and input("\nAI 앱에서 이 폴더의 일이 끝났는지 확인하고 Enter를 눌러 주세요. 그만두려면 n 을 누르고 Enter: ").strip().lower().startswith("n"):
@@ -429,14 +454,16 @@ def main():
     diary = at(old, boss + "/작업/업무일지.md")
     if os.path.exists(diary):
         with open(diary, "a", encoding="utf-8") as f:
-            f.write(f"\n- {now:%Y-%m-%d} · AI 회사 {VER}으로 업데이트. 폴더 자리를 정리함 (바뀐 파일의 이전 판: `_백업/{now:%Y-%m-%d}/{stamp}/`)\n")
-    print(f"\n✅ {VER}으로 바꿨어요. 내용이 그대로인 파일 {same}개를 하나하나 확인했어요.")
+            f.write(f"\n- {now:%Y-%m-%d} · AI 회사 {VER}로 업데이트.{' 폴더 자리를 정리함' if flat else ''} (바뀐 파일의 이전 판: `_백업/{now:%Y-%m-%d}/{stamp}/`)\n")
+    print(f"\n✅ {VER}로 바꿨어요. 내용이 그대로인 파일 {same}개를 하나하나 확인했어요.")
     if odd:
         print("⚠ 바꾸지 않았는데 달라진 파일이 있어요(다른 프로그램이 쓰는 중일 수 있어요): " + ", ".join(odd[:5]))
-    tops = {"index.html", "서버실행.bat", "CLAUDE.md", "AGENTS.md", "GEMINI.md"} | KEEP
+    tops = {"index.html", "서버실행.bat", "CLAUDE.md", "AGENTS.md", "GEMINI.md", "처음읽어주세요.txt", "업데이트.bat"} | KEEP
     rest = [x for x in sorted(os.listdir(old)) if x not in tops and not x.startswith(".") and os.path.abspath(os.path.join(old, x)) != NEW and x.lower() not in ("desktop.ini", "thumbs.db")]
     if rest:
         print("맨 위에 그대로 둔 것(직접 만드신 것이라 옮기지 않았어요): " + ", ".join(rest))
+    if not c.get("개발로봇"):
+        print("🤖 코딩 로봇 트리봇을 들이고 싶으면 AI에게 \"프로그램/업데이트_안내.md 읽고 트리봇 들여 줘\"라고 하세요. 지금 직원은 그대로예요.")
     print(f"이전 파일은 여기 있어요: {back}")
     print("이제 회사 폴더의 「서버실행」을 더블클릭하세요. 마음에 안 들면 「업데이트」를 다시 눌러 같은 폴더를 고르고 '되돌리기'라고 쓰면 돼요.")
 

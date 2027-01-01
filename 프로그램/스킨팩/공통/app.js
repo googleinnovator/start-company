@@ -27,13 +27,10 @@ function choose(i,notify=true){
  if(r)for(const person of r.people){
   const name=document.createElement('button');name.textContent=person.이름;name.className='staff-name';name.dataset.person=person.이름;name.onclick=()=>staffStatus.pick(person.이름);
   name.style.cssText='border-left:7px solid '+person.옷+';padding-left:4px';info.append(name);
-  const puff=document.createElement('button'),paint=()=>{const on=smokers.has(person.이름);puff.textContent=on?'🚬 켬':'🚬';puff.style.opacity=on?1:.6;puff.setAttribute('aria-pressed',on);puff.title=person.이름+(on?' · 쉴 때 담배를 피워요. 누르면 꺼요':' · 담배 안 피워요. 누르면 켜요')};
-  puff.className='staff-name';paint();
-  puff.onclick=()=>setSmoke(person.이름,!smokers.has(person.이름)).then(paint,()=>{$('#info').dataset.note='1';out.textContent='담배 설정을 저장하지 못했어요. 서버실행이 켜져 있는지 봐 주세요';setTimeout(()=>{delete $('#info').dataset.note},4000)});
-  info.append(puff)
+  if(!person.로봇){const puff=document.createElement('button'),paint=()=>{const on=smokers.has(person.이름);puff.textContent=on?'🚬 켬':'🚬';puff.style.opacity=on?1:.6;puff.setAttribute('aria-pressed',on);puff.title=person.이름+(on?' · 쉴 때 담배를 피워요. 누르면 꺼요':' · 담배 안 피워요. 누르면 켜요')};puff.className='staff-name';paint();puff.onclick=()=>setSmoke(person.이름,!smokers.has(person.이름)).then(paint,()=>{$('#info').dataset.note='1';out.textContent='담배 설정을 저장하지 못했어요. 서버실행이 켜져 있는지 봐 주세요';setTimeout(()=>{delete $('#info').dataset.note},4000)});info.append(puff)}
  }
  if(r&&notify&&parent!==window)parent.postMessage({type:'tycoon-room',room:r.이름},'*');
- if(r&&live&&parent===window){let a=document.createElement('a');a.href='../../index.html?팀='+encodeURIComponent(r.이름);a.textContent='기존 업무 열기';info.append(a)}
+ if(r&&!r.외부&&live&&parent===window){let a=document.createElement('a');a.href='../../index.html?팀='+encodeURIComponent(r.teams?.[0]||r.이름);a.textContent='기존 업무 열기';info.append(a)}
  if(!$('#flat').hidden)$('#flat').children[Math.max(0,i)]?.scrollIntoView({block:'start',behavior:'smooth'});
  dirty=true
 }
@@ -100,7 +97,7 @@ new ResizeObserver(()=>{
  if(!manualTilt&&canvas.clientWidth&&canvas.clientHeight)tilt=fitTilt();
  dirty=true
 }).observe(canvas);
-let last=0,active=true,officeBusy=parent!==window;
+let last=0,active=true,officeBusy=parent!==window,chatW=0,chatH=0;
 const chatter=document.createElement('div');chatter.id='chatter';tags.append(chatter);
 chatter.onclick=()=>{if(chatter.classList.contains('order'))parent.postMessage({type:'lounge-command',round:dialogue.round},'*')};
 let dialogue=null;
@@ -110,7 +107,8 @@ function place(el,p){
 function frame(now){
  requestAnimationFrame(frame);
  if(!active||document.hidden||canvas.hidden){last=now;return}
- if(now-last<40)return;
+ const movingCam=drag||Math.abs(x-gx)+Math.abs(z-gz)+Math.abs(zoom-gzoom)+Math.abs(angle-targetAngle)>.001;
+ if(now-last<(movingCam?40:66))return;
  const dt=Math.min(.15,(now-last)/1000);last=now;
  const move=Math.abs(x-gx)+Math.abs(z-gz)+Math.abs(zoom-gzoom)+Math.abs(angle-targetAngle)>.001;
  if(!dirty&&!move&&!render?.moving)return;
@@ -135,12 +133,12 @@ function frame(now){
   const flip=dialogue.first===1;
   const [cx,cy]=project(flip?-chat.x:chat.x,2.1,flip?-chat.z:chat.z);
   const text=dialogue.names[flip?1-chat.side:chat.side]+' · '+dialogue.lines[chat.side];
-  if(chatter.textContent!==text)chatter.textContent=text;
-  const pad=chatter.offsetWidth/2+6;
+  if(chatter.textContent!==text||!chatW){chatter.textContent=text;chatW=chatter.offsetWidth;chatH=chatter.offsetHeight}
+  const pad=chatW/2+6;
   const anchor=Math.max(pad,Math.min(canvas.clientWidth-pad,cx));
   chatter.hidden=cx<0||cx>canvas.clientWidth||cy<0||cy>canvas.clientHeight;
   chatter.style.setProperty('--tip',(cx-anchor)+'px');
-  place(chatter,[anchor,Math.max(chatter.offsetHeight+5,cy)])
+  place(chatter,[anchor,Math.max(chatH+5,cy)])
  }
  staffStatus.show(render.staff,project,selected,!chatter.hidden||eduMeeting.active,now);
  if(!$('#info').dataset.note)out.textContent='';
@@ -157,7 +155,7 @@ window.addEventListener('message',e=>{
    if(skin.value!==e.data.skin)parent.postMessage({type:'tycoon-fallback'},'*')
   }
  }
- if(e.data?.type==='tycoon-floor'&&selected>=0&&rooms[selected]?.이름!==e.data.room)choose(rooms.findIndex(r=>r.이름===e.data.room),false);
+ if(e.data?.type==='tycoon-floor'&&selected>=0&&rooms[selected]?.이름!==e.data.room)choose(rooms.findIndex(r=>r.이름===e.data.room||r.teams?.includes(e.data.room)),false);
  if(e.data?.type==='tycoon-home')$('#home').click()
 });
 if(parent!==window)parent.postMessage({type:'tycoon-ready'},'*');

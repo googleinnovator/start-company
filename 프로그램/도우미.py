@@ -4,10 +4,11 @@
 # 결과는 대표실 기록(AI팀/비서실/작업/대화기록.js·업무일지.md, 맨 아래 덧붙이기)과 AI팀/비서실/작업/명령기록/ 파일에 남긴다.
 # 오류 원문은 대화기록에 쓰지 않고 AI팀/비서실/작업/오류기록.md 에만 남긴다. 한 AI가 실패하면 이 컴퓨터에 깔린 다른 AI가 대신한다.
 # 이 PC 안(127.0.0.1)에서 온 요청만 받는다. 켜기: 회사 폴더 맨 위의 서버실행.bat
-import itertools, json, os, re, signal, subprocess, sys, tempfile, threading, time, datetime, uuid
+import concurrent.futures, itertools, json, os, re, signal, subprocess, sys, tempfile, threading, time, datetime, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BOOT_MTIME = os.path.getmtime(__file__)
 sys.path.insert(0, HERE)
 import 결재함, 공휴일, 메모리정리, 스스로, 월간기록, 자리, 정기업무, 팀한도  # 같은 폴더의 .py 파일들
 from 자리 import sec as SEC
@@ -54,7 +55,7 @@ STATE_FILE = os.path.join(자리.DATA, "명령상태", 자리.PC + ".json")
 here = threading.local()      # 지금 이 스레드가 하고 있는 명령(here.o)
 procs = {}                    # 명령 번호 → 돌고 있는 AI 프로그램들
 save_lock = threading.Lock()
-SHOW = ("id", "text", "at", "날짜", "상태", "담당", "결재", "검수", "한도", "스스로", "기다림")  # 화면에 보내는 것
+SHOW = ("id", "text", "at", "날짜", "상태", "담당", "결재", "검수", "한도", "스스로", "기다림", "크런치")  # 화면에 보내는 것
 
 
 class Stopped(Exception):
@@ -131,6 +132,9 @@ AGY_READ = "\n이번 일은 읽기만 하는 일이다. 파일을 만들거나 �
 AGY_MAX = 30000  # 윈도우는 명령 한 줄이 32,767자까지다. agy 에는 글을 그 한 줄에 실어 보낸다
 
 
+_recent_cache = {}  # (team, dirs) → (ts, text) · 30초 TTL 캐시
+
+
 def recent_files(text, room):
     """제미나이는 폴더 목록과 고친 날짜를 직접 못 본다. 그래서 도우미가 이름과 날짜만 미리 뽑아 준다."""
     room = min(room, 7000)
@@ -139,6 +143,10 @@ def recent_files(text, room):
     team = getattr(here, "team", "") or ""
     dirs = [d for d in todo_dirs() if "/" in d and (d.split("/")[-2] in text or d.split("/")[-2] == team)]
     dirs.sort(key=lambda d: d.split("/")[-2] != team)
+    ckey = (team, tuple(dirs[:3]))
+    cached = _recent_cache.get(ckey)
+    if cached and time.time() - cached[0] < 30:
+        return cached[1][:room]
     ls = lambda d: " · ".join(sorted(e.name for e in os.scandir(d) if e.is_dir() and e.name[0] not in "._"))
     out = "\n\n[회사 폴더 목록: 도우미가 방금 뽑음. 이름과 고친 때만 있으니 내용은 파일을 열어 확인한다]\n맨 위 폴더: " + ls(ROOT)
     if os.path.isdir(os.path.join(ROOT, "AI팀")):
@@ -163,6 +171,9 @@ def recent_files(text, room):
                 break
             part, n = part + line, n + 1
         out += part + (f"\n- (더 오래된 {len(got) - n}개는 줄임)" if n < len(got) else "")
+    if len(_recent_cache) > 20:
+        _recent_cache.clear()
+    _recent_cache[ckey] = (time.time(), out)
     return out[:room]
 
 
@@ -273,7 +284,18 @@ HEAD = """// 직원 두뇌 설정. 회사 화면의 🧠 두뇌 바꾸기에서 
 """
 
 
+_brain_cache = {"sig": None, "raw": None}
+_staff_cache = {"sig": None, "data": None}
+
+
 def read_brain():
+    try:
+        st = os.stat(BRAIN_FILE)
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+    if sig is not None and _brain_cache["sig"] == sig and _brain_cache["raw"] is not None:
+        return json.loads(_brain_cache["raw"])
     try:
         b = 자리.js_load(BRAIN_FILE, "BRAIN", {}) or {}
     except ValueError as e:
@@ -282,6 +304,8 @@ def read_brain():
     b = {"동시처리": {a: 1 for a in 자리.EXE}, "팀기본값": {}, "역할규칙": [], "직원": {}, **b}
     if not b.get("회사기본값"):  # 아직 고르지 않았으면 이 컴퓨터에 깔린 AI를 쓴다
         b["회사기본값"] = {"ai": (자리.installed() or ["클로드"])[0], **BLANK, "자동": True}
+    if sig is not None:
+        _brain_cache.update(sig=sig, raw=json.dumps(b, ensure_ascii=False))
     return b
 
 
@@ -291,10 +315,22 @@ def save_brain(brain):
     os.makedirs(자리.SET, exist_ok=True)
     with open(BRAIN_FILE, "w", encoding="utf-8") as f:
         f.write(HEAD + "window.BRAIN = " + json.dumps(brain, ensure_ascii=False, indent=1) + ";\n")
+    _brain_cache["sig"] = None
 
 
 def staff():
-    return 자리.staff()
+    cfg = os.path.join(자리.SET, "회사설정.js")
+    try:
+        st = os.stat(cfg)
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+    if sig is not None and _staff_cache["sig"] == sig and _staff_cache["data"] is not None:
+        return dict(_staff_cache["data"])
+    data = 자리.staff()
+    if sig is not None:
+        _staff_cache.update(sig=sig, data=data)
+    return dict(data)
 
 
 def resolve(brain, name, team, role):
@@ -364,16 +400,100 @@ def brain_label(b):
 
 CODEX_WRITES = not 자리.cloud_drive()  # 구글 드라이브 폴더에서는 코덱스가 파일을 못 쓴다. 그때는 다른 AI가 대신 저장한다
 
+# 카카오 PlayMCP의 조회 도구만 허용(카톡 발송은 차단)
+PLAY = [f"mcp__claude_ai_PlayMCP__{x}-*" for x in ("KakaoMap", "koreaRail", "koreaProcurement", "YouTubeData", "koreaStock", "hiddenBenefit", "moneyfit", "youthjupjup")]
+# 구글 시트·드라이브·문서·슬라이드 읽기/쓰기 허용. 삭제·공유·시트 일괄지우기·메일 발송은 계속 차단.
+GWS_TOOLS = {
+    "구글시트": (
+        ["mcp__claude_ai_Google_Sheets__get_spreadsheet", "mcp__claude_ai_Google_Sheets__get_values"],
+        ["mcp__claude_ai_Google_Sheets__append_values", "mcp__claude_ai_Google_Sheets__update_values",
+         "mcp__claude_ai_Google_Sheets__update_formulas", "mcp__claude_ai_Google_Sheets__update_spreadsheet",
+         "mcp__claude_ai_Google_Sheets__insert_dimension", "mcp__claude_ai_Google_Sheets__copy_sheet_to_another_spreadsheet"],
+        "gsheets",
+    ),
+    "구글드라이브": (
+        ["mcp__claude_ai_Google_Drive__search_files", "mcp__claude_ai_Google_Drive__get_file_metadata",
+         "mcp__claude_ai_Google_Drive__get_file_permissions", "mcp__claude_ai_Google_Drive__list_recent_files",
+         "mcp__claude_ai_Google_Drive__list_shared_drives", "mcp__claude_ai_Google_Drive__read_file_content",
+         "mcp__claude_ai_Google_Drive__download_file_content"],
+        ["mcp__claude_ai_Google_Drive__create_file", "mcp__claude_ai_Google_Drive__copy_file",
+         "mcp__claude_ai_Google_Drive__update_file"],
+        "gdrive",
+    ),
+    "구글문서": (
+        ["mcp__claude_ai_Google_Docs__read_doc"],
+        ["mcp__claude_ai_Google_Docs__update_doc"],
+        "gdocs",
+    ),
+    "구글슬라이드": (
+        ["mcp__claude_ai_Google_Slides__read_presentation", "mcp__claude_ai_Google_Slides__read_slide_page"],
+        ["mcp__claude_ai_Google_Slides__update_presentation"],
+        "gslides",
+    ),
+}
+# 처음에는 모두 꺼 둔다. 쓰는 사람이 🔧 기능·권한에서 직접 켠다
+DEFAULT_FEATURES = {
+    "구글시트": False,
+    "구글드라이브": False,
+    "구글문서": False,
+    "구글슬라이드": False,
+    "제미나이_구글CLI": False,
+    "챗GPT_구글자동위임": False,
+    "카카오조회": False,
+}
+GWS_MENTION = re.compile(r"(docs|sheets|drive)\.google\.com|구글\s?(시트|드라이브|문서|슬라이드|스프레드시트)")
+NO_SEND = [
+    "--disallowedTools",
+    "mcp__claude_ai_PlayMCP__KakaotalkChat-MemoChat",
+    "mcp__claude_ai_Gmail__send_message", "mcp__claude_ai_Gmail__reply", "mcp__claude_ai_Gmail__forward",
+    "mcp__claude_ai_Google_Drive__trash_file", "mcp__claude_ai_Google_Drive__share_file",
+    "mcp__claude_ai_Google_Sheets__batch_clear_values",
+]
+
+
+def features(brain=None):
+    """두뇌설정.js 의 기능·권한 설정(없으면 기본값). 서버 재시작 없이 바로 반영된다."""
+    try:
+        b = brain if isinstance(brain, dict) else read_brain()
+    except Exception:
+        b = {}
+    saved = b.get("기능") if isinstance(b.get("기능"), dict) else {}
+    return {k: bool(saved.get(k, v)) for k, v in DEFAULT_FEATURES.items()}
+
+
+def claude_extra_tools(plan_only, feat):
+    """현재 켜진 기능에 맞는 클로드 허용 도구 목록."""
+    out = []
+    for k, (rd, wr, _) in GWS_TOOLS.items():
+        if feat.get(k):
+            out += rd if plan_only else rd + wr
+    if not plan_only and feat.get("카카오조회"):
+        out += PLAY
+    return out
+
+
+def agy_gws_clis(feat):
+    """제미나이(agy) 배경 모드에서 허용할 구글 CLI 목록."""
+    if not feat.get("제미나이_구글CLI"):
+        return []
+    return [cli for k, (_, _, cli) in GWS_TOOLS.items() if feat.get(k)]
+
 
 def run(b, prompt, plan_only=False, again=False):
     """두뇌 b(ai·모델·노력)로 프롬프트를 실행한다. (성공 여부, 답 또는 오류 원문)"""
+    feat = features()
     ai, model, effort = b.get("ai"), b.get("모델"), b.get("노력")
     orig = prompt
+    # 챗GPT(codex)는 구글 시트·드라이브 쓰기가 필요한 일은 클로드가 깔려 있으면 자동 위임한다
+    if ai == "챗GPT" and not plan_only and feat.get("챗GPT_구글자동위임") and GWS_MENTION.search(orig) and 자리.exe("클로드"):
+        return run({"ai": "클로드", **BLANK}, orig, plan_only=plan_only, again=again)
     prompt += 공휴일.line()
     stdin = prompt
     if ai == "제미나이":
         # 제미나이는 Antigravity CLI(agy). 프롬프트는 -p 로 넘긴다.
-        prompt += AGY_NOTE + (" 방금 이 규칙을 어겨서 실패했다. 이번에는 터미널을 절대 부르지 마라." if again else "")
+        gclis = agy_gws_clis(feat)
+        gcli_note = (f" 단, 구글 작업용 명령({', '.join(gclis)})은 허용되어 있으니 구글 시트·드라이브·문서·슬라이드 읽기/쓰기에 직접 써도 된다." if gclis and not again else "")
+        prompt += AGY_NOTE + gcli_note + (" 방금 이 규칙을 어겨서 실패했다. 이번에는 터미널을 절대 부르지 마라." if again else "")
         o = getattr(here, "o", None) or {}
         read = getattr(here, "read", False)
         prompt += AGY_READ if read else ""
@@ -384,6 +504,8 @@ def run(b, prompt, plan_only=False, again=False):
         if len(prompt) > AGY_MAX:
             return False, "글이 너무 길어서 제미나이에 한 번에 줄 수 없음"
         cmd = ["agy", "-p", prompt, "--mode", "plan" if plan_only or read else "accept-edits", "--print-timeout", "30m"]
+        if gclis and not again:
+            cmd += ["--settings", json.dumps({"permissions": {"allow": [f"command({c}*)" for c in gclis]}}, ensure_ascii=False)]
         if model: cmd += ["--model", model]
         if effort and not re.search(r"(?:-(low|medium|high|xhigh)$|orchestrator)", model or ""):  # 모델 이름에 노력이나 orchestrator가 들어 있으면 --effort를 주지 않는다
             cmd += ["--effort", effort]
@@ -396,8 +518,13 @@ def run(b, prompt, plan_only=False, again=False):
         cmd += ["-"]
     else:
         cmd = ["claude", "-p", "--permission-mode", "plan" if plan_only else "acceptEdits"]
-        if not plan_only:  # 회사 폴더 안 쓰기·고치기와 검색만 허락한다
-            cmd += ["--allowedTools", "Write(/**)", "Edit(/**)", "MultiEdit(/**)", "WebSearch", "WebFetch"]
+        extra = claude_extra_tools(plan_only, feat)
+        if plan_only:
+            if extra:
+                cmd += ["--allowedTools"] + extra
+        else:  # 회사 폴더 안 쓰기·고치기와 검색만 허락한다
+            cmd += ["--allowedTools", "Write(/**)", "Edit(/**)", "MultiEdit(/**)", "WebSearch", "WebFetch"] + extra
+        cmd += NO_SEND
         if model: cmd += ["--model", model]
         if effort: cmd += ["--effort", effort]
     key = ai if ai in busy else "클로드"
@@ -516,12 +643,27 @@ def attach(paths):
     return ("\n\n[참고 파일 내용]" + out) if out else ""
 
 
-def memory_rebuild():  # 메모리/(회사 위키)의 남은 일·최근 기록 칸을 다시 채운다. 실패해도 일은 계속.
+_mem_lock = threading.Lock()
+_mem_again = False
+
+
+def memory_rebuild():  # 메모리/(회사 위키)의 남은 일·최근 기록 칸을 다시 채운다. 중복 호출은 합쳐서 1번만 돌린다.
+    global _mem_again
+    if not _mem_lock.acquire(blocking=False):
+        _mem_again = True
+        return
     try:
-        with file_lock:
-            메모리정리.main()
-    except Exception as e:
-        log_error("메모리 정리", "도우미", {}, repr(e))
+        while True:
+            _mem_again = False
+            try:
+                with file_lock:
+                    메모리정리.main()
+            except Exception as e:
+                log_error("메모리 정리", "도우미", {}, repr(e))
+            if not _mem_again:
+                break
+    finally:
+        _mem_lock.release()
 
 
 def memory_add(src, m):  # 회사 화면 🧠 단추: 대화 한 줄을 그 팀 메모리 ⭐ 칸 맨 아래에 덧붙인다
@@ -609,6 +751,59 @@ def approve(i, ver, act, words):
     return ""
 
 
+def run_crunch_slices(slices, worker_fn, max_workers=3):
+    """🔥 크런치 모드: 임시 알바 조각(2~3개)을 ThreadPoolExecutor로 병렬 실행하고 원래 순서대로 결과를 돌려준다."""
+    if not slices:
+        return []
+    n = max(1, min(int(max_workers or 3), len(slices)))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=n) as pool:
+        futs = [pool.submit(worker_fn, tk) for tk in slices]
+        return [f.result() for f in futs]
+
+
+MAX_STEPS = 10  # 명령 하나의 최대 단계 수. 흐름도 화면의 카드 최대 수(10)와 같게 둔다
+
+
+def draft_temps(tasks):
+    """비서가 나눈 일 가운데 "시안 A~D"는 임시 시안 알바로 표시한다. 디자인 직원이 한 명이거나 없어도 시안이 여러 장 나온다."""
+    for tk in tasks:
+        m = re.match(r"(?:🔥\s*)?시안\s*([A-D])\b", str(tk.get("직원") or "")) if isinstance(tk, dict) else None
+        if m:
+            tk.update({"직원": f"🔥 시안 {m.group(1)}", "임시": True, "동시": True})
+    return tasks
+
+
+def flow_menu(flows):
+    """저장된 업무흐름도를 비서가 고를 수 있게 번호·이름·단계로 짧게 보여 준다."""
+    out = []
+    for i, f in enumerate(flows[:50], 1):
+        steps = f.get("nodes") or f.get("단계") or [] if isinstance(f, dict) else []
+        if steps:
+            out.append(f"{i}. {str(f.get('이름') or '')[:60]}: " + " → ".join(
+                f"[{n.get('id', '')}] {str(n.get('제목') or '')[:30]}" + (f"({n.get('직원') or n.get('팀')})" if n.get("직원") or n.get("팀") else "")
+                for n in steps[:MAX_STEPS] if isinstance(n, dict)))
+    return "\n".join(out)
+
+
+def flow_pick(plan, flows, order):
+    """비서가 고른 흐름도(번호)를 그 순서 그대로 계획으로 바꾼다. 안 골랐거나 못 쓰는 흐름도면 None."""
+    try:
+        f = flows[int((plan or {}).get("흐름도") or 0) - 1] if int((plan or {}).get("흐름도") or 0) > 0 else None
+    except (TypeError, ValueError, IndexError):
+        f = None
+    if not isinstance(f, dict):
+        return None
+    who = plan.get("담당") if isinstance(plan.get("담당"), dict) else {}
+    key = "nodes" if f.get("nodes") else "단계"
+    steps = [dict(n, 직원=who.get(str(n.get("id"))) or "") if isinstance(n, dict) and not n.get("직원") and not n.get("팀") else n for n in f.get(key) or []]
+    _, made, err = build_flow_plan(dict(f, **{key: steps}, 입력=order))
+    if err:
+        log_error(str(f.get("이름")), "업무흐름도", {}, err)
+        return None
+    made["계획"] = f"🔀 업무흐름도 「{str(f.get('이름') or '')[:60]}」 순서대로 해요. {plan.get('계획') or ''}".strip()
+    return made
+
+
 def job(o):
     """명령 하나. 한 걸음 끝날 때마다 o 에 적어 두어, 멈추거나 꺼져도 다음 걸음부터 이어서 한다.
     o["계획"]: 나눈 일 · o["걸음"]: 끝낸 일 수 · o["결과"]: 직원들 답 · o["주소"]: 일을 시작하기 전 회사 기록에 있던 메일 주소"""
@@ -628,7 +823,7 @@ def job(o):
     try:
         brain, people = read_brain(), staff()
         roles = {n: v[1] for n, v in people.items()}
-        bof = lambda n: resolve(brain, n, *people.get(n, ("", "")))
+        bof = lambda n: resolve(brain, n, *people.get(n, ("", n if n.startswith("🔥 시안") else "")))
         if o.get("스스로") and not again:  # 직원이 스스로 시작한 일은 대표님 말로 적지 않는다
             log_chat(title, o["스스로"], SEC(), "전화", "🌅 남은 일을 이어서 할게요. " + order.splitlines()[0])
         else:
@@ -636,23 +831,38 @@ def job(o):
         # 1. 비서: 누구에게 무슨 일을 줄지 빠르게 정한다 (이미 나눈 명령이면 건너뛴다)
         if not o.get("계획"):
             boss = pick(bof(SEC()))
-            members = [f"- {n} ({t_} {roles[n]}) 두뇌: {brain_label(bof(n))}" for n, (t_, r) in people.items()]
             pwid = f"plan-{o['id']}"
             with lock:
-                working[pwid] = {"직원": SEC(), "팀": "비서실", "일": title, "시각": now().strftime("%H:%M")}
+                working[pwid] = {"직원": SEC(), "팀": "비서실", "일": ("🔥 " if o.get("크런치") else "") + title, "시각": now().strftime("%H:%M")}
             try:
-                ok, out, used = run_safe(title, "비서(일 나누기)", boss, RULES() +
-                    WHO() + " 직접 일하지 말고 빨리 나누기만 한다. 대표가 지정한 직원을 우선하고, 지정하지 않았다면 역할을 살펴 이 명령에 꼭 필요한 사람만 골라(보통 1~3명, 시안 만들기는 시안 담당 여럿+팀장) 순서대로 일을 줘라. "
-                    "앞 사람 결과는 다음 사람에게 넘어간다. 단순한 질문이면 " + SEC() + " 한 명에게 답하게 한다. "
-                    "금액·날짜·받는 사람 검수와 결재함에 올리기는 저절로 되니 따로 일을 만들지 않는다.\n"
-                    "로고·포스터·표지처럼 시안을 고르는 일은: 역할에 '시안'이나 '디자인'이 들어간 직원이 여럿이면 각자 한 장씩 맡기고 그 일들에 \"동시\": true 를 붙인다. 각자 <그 팀 폴더>/작업/<날짜>_<제목>/시안_<이름>.html 로 저장하게 하고, "
-                    "마지막에 그 팀 팀장에게 모든 시안을 같은 폴더의 비교.html 에 나란히 놓고 추천안 하나에 ★추천 표시를 하게 한다.\n"
-                    "팀 폴더: " + ", ".join(f"{t['이름']} = {t['폴더']}/" for t in 자리.teams()) + "\n"
-                    + "\n".join(members) + "\n"
-                    "읽어야 할 파일이 있는 일에는 누구 일이든 그 파일 경로(회사 폴더 기준)를 '파일' 목록에 꼭 넣어라.\n"
-                    "찾아보고 답만 하면 되는 일, 곧 파일을 하나도 만들거나 고치지 않아도 되는 일에만 \"읽기만\": true 를 붙인다. 문서·표·시안을 만들거나 기록을 남겨야 하면 false 로 둔다. 헷갈리면 false.\n"
-                    '\n\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장","일":[{"직원":"이름","일":"구체적 지시","파일":["필요하면 경로"],"동시":false,"읽기만":false}]}\n\n명령: ' + order,
-                    plan_only=True)
+                if o.get("크런치"):
+                    ok, out, used = run_safe(title, "비서(크런치 나누기)", boss, RULES() +
+                        WHO() + " 지금은 🔥 알바 고용(크런치 모드)이다. "
+                        "고정 직원을 늘리지 않고 임시 전문가 알바 2~3명(알바1·알바2·알바3)을 동시에 불러 빨리 끝내고 바로 해산한다. "
+                        "명령을 서로 겹치지 않는 2~3개 독립 조각으로 나눠라(같은 파일을 두 알바가 동시에 고치지 않게). "
+                        "읽어야 할 파일이 있으면 '파일' 목록에 회사 폴더 기준 경로를 넣어라. 파일을 만들거나 고치지 않고 조사·분석만 하면 \"읽기만\": true.\n"
+                        '\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장","조각":[{"이름":"알바1(역할)","일":"구체적 지시","파일":["필요하면 경로"],"읽기만":false}]}\n\n명령: ' + order,
+                        plan_only=True)
+                else:
+                    flows = load_flows()
+                    menu = flow_menu(flows)
+                    members = [f"- {n} ({t_} {roles[n]}) 두뇌: {brain_label(bof(n))}" for n, (t_, r) in people.items()]
+                    ok, out, used = run_safe(title, "비서(일 나누기)", boss, RULES() +
+                        WHO() + " 직접 일하지 말고 빨리 나누기만 한다. 대표가 지정한 직원을 우선하고, 지정하지 않았다면 역할을 살펴 이 명령에 꼭 필요한 사람만 골라(보통 1~3명, 시안 만들기는 아래 방법대로) 순서대로 일을 줘라. "
+                        "앞 사람 결과는 다음 사람에게 넘어간다. 단순한 질문이면 " + SEC() + " 한 명에게 답하게 한다. "
+                        "금액·날짜·받는 사람 검수와 결재함에 올리기는 저절로 되니 따로 일을 만들지 않는다.\n"
+                        "로고·포스터·표지처럼 시안을 고르는 일은: 역할에 '시안'이나 '디자인'이 들어간 직원이 2명 이상이면 각자 한 장씩 맡긴다. 1명이거나 없으면 임시 시안 알바(직원 이름은 꼭 \"시안 A\", \"시안 B\", \"시안 C\", \"시안 D\", 대표가 장수를 정하면 그 수만큼, 최대 4명)에게 서로 다른 방향으로 한 장씩 맡긴다. 그 일들에는 \"동시\": true 를 붙인다. "
+                        "저장 자리는 <디자인하는 팀 폴더>/작업/<날짜>_<제목>/시안_<이름>.html 이고, 그런 팀이 없으면 " + 자리.boss_dir() + "/<날짜>_<제목>/ 을 쓴다. "
+                        "마지막에 그 팀 팀장(없으면 " + SEC() + ")에게 모든 시안을 같은 폴더의 비교.html 에 나란히 놓고 추천안 하나에 ★추천 표시를 하게 한다.\n"
+                        "팀 폴더: " + ", ".join(f"{t['이름']} = {t['폴더']}/" for t in 자리.teams()) + "\n"
+                        + "\n".join(members) + "\n"
+                        "읽어야 할 파일이 있는 일에는 누구 일이든 그 파일 경로(회사 폴더 기준)를 '파일' 목록에 꼭 넣어라.\n"
+                        "찾아보고 답만 하면 되는 일, 곧 파일을 하나도 만들거나 고치지 않아도 되는 일에만 \"읽기만\": true 를 붙인다. 문서·표·시안을 만들거나 기록을 남겨야 하면 false 로 둔다. 헷갈리면 false.\n"
+                        + (f"[저장된 업무흐름도]\n{menu}\n회사 일은 흐름도대로 하는 것이 기본이다. 먼저 이 명령과 일의 종류가 맞는 흐름도를 하나 골라 \"흐름도\"에 번호를 쓴다(대표가 흐름도 이름을 말하면 그것). "
+                           "고르면 단계와 순서는 그대로 따르니 \"일\"은 빈 목록으로 두고, 담당이 비어 있는 단계는 \"담당\"에 {\"단계 id\":\"직원 이름\"}으로 알맞은 직원을 정한다. "
+                           "맞는 것이 없거나 단순한 질문이면 \"흐름도\"를 0으로 두고 위 방법대로 \"일\"을 나눈다.\n" if menu else "") +
+                        '\n\nJSON 한 개만 출력: {"계획":"쉬운 말 1~2문장",' + ('"흐름도":0,"담당":{},' if menu else '') + '"일":[{"직원":"이름","일":"구체적 지시","파일":["필요하면 경로"],"동시":false,"읽기만":false}]}\n\n명령: ' + order,
+                        plan_only=True)
             finally:
                 with lock:
                     working.pop(pwid, None)
@@ -661,17 +871,37 @@ def job(o):
                 plan = json.loads(m.group(0)) if m else None
             except ValueError:
                 plan = None
-            if not plan or not plan.get("일"):  # 나누기가 안 되면 비서가 직접 맡는다
+            if not o.get("크런치"):
+                plan = flow_pick(plan, flows, order) or plan
+            if o.get("크런치"):
+                raw_slices = [s for s in ((plan or {}).get("조각") or (plan or {}).get("일") or []) if isinstance(s, dict) and s.get("일")][:3]
+                if not raw_slices:
+                    raw_slices = [{"이름": "알바1(분석)", "일": order, "파일": [], "읽기만": False}]
+                crunch_tasks = []
+                for idx, s in enumerate(raw_slices):
+                    nm = str(s.get("이름") or s.get("직원") or f"알바{idx + 1}").strip()
+                    if not nm.startswith("🔥"):
+                        nm = "🔥 " + nm
+                    crunch_tasks.append({"직원": nm, "일": str(s.get("일", "")), "파일": s.get("파일") or [], "읽기만": bool(s.get("읽기만")), "임시": True})
+                summary = (plan or {}).get("계획") or f"임시 전문가 알바를 동시에 투입해 처리 후 {SEC()}가 종합"
+                plan = {
+                    "계획": summary,
+                    "크런치": True,
+                    "일": crunch_tasks + [{"직원": SEC(), "일": "위 임시 알바들이 병렬로 끝낸 결과를 하나로 깔끔하게 종합해 대표님께 최종 보고하라. 겹치거나 빠진 점이 있으면 정리하고, 임시 알바는 보고와 함께 즉시 해산한다."}],
+                }
+                log_chat(title, SEC(), "대표", "전화", f"🔥 크런치 모드: {summary} (" + ", ".join(x["직원"] for x in crunch_tasks) + " 동시 투입)")
+            elif not plan or not plan.get("일"):  # 나누기가 안 되면 비서가 직접 맡는다
                 plan = {"계획": "비서가 직접 처리", "일": [{"직원": SEC(), "일": order}]}
             else:
                 log_chat(title, SEC(), "대표", "전화", plan["계획"] + " (" + ", ".join(x.get("직원", "") for x in plan["일"]) + ")")
             report.append(f"## 비서 나누기 [{brain_label(used)}]\n{plan['계획']}\n" + "\n".join(f"- {x.get('직원')}: {x.get('일')}" for x in plan["일"]) + "\n")
+            draft_temps(plan["일"])
             o["계획"] = plan
         plan = o["계획"]
         with lock:
             o["담당"] = list(dict.fromkeys(
-                task.get("직원") for task in plan["일"][:8]
-                if isinstance(task, dict) and task.get("직원") in people
+                task.get("직원") for task in plan["일"][:MAX_STEPS]
+                if isinstance(task, dict) and (task.get("직원") in people or task.get("임시"))
             ))
         if gather:
             gather.join(60)
@@ -681,16 +911,18 @@ def job(o):
         # 2. 맡은 직원이 차례로 자기 두뇌로 일한다. "동시": true 인 일들은 같이 한다(디자인 시안 등)
         def work(task, prev, resumed=False):
             who = task.get("직원", SEC())
-            if who not in people:
+            temp = bool(task.get("임시"))
+            if not temp and who not in people:
                 who = SEC()
             b = pick(bof(who))
-            team = people.get(who, ("", ""))[0]
-            here.team, here.read = team, task.get("읽기만") is True
+            team = "임시알바" if temp else people.get(who, ("", ""))[0]
+            here.team, here.read = ("" if temp else team), task.get("읽기만") is True
             wid = f"{who}-{threading.get_ident()}"
             with lock:
                 working[wid] = {"직원": who, "팀": team, "일": title, "시각": now().strftime("%H:%M")}
             try:
-                ok, out, used = run_safe(title, who, b, RULES() + 결재함.GUIDE + 결재함.reasons(team) + f"너는 {who}({roles.get(who, '')})다.\n대표님 명령: {order}\n비서 계획: {plan['계획']}\n"
+                role_desc = "임시 전문가 알바 · 작업 후 즉시 해산" if temp else roles.get(who, "")
+                ok, out, used = run_safe(title, who, b, RULES() + 결재함.GUIDE + 결재함.reasons("" if temp else team) + f"너는 {who}({role_desc})다.\n대표님 명령: {order}\n비서 계획: {plan['계획']}\n"
                               + (f"앞 사람 결과:\n{prev[:6000]}\n" if prev else "")
                               + ("이 일은 하다가 멈췄던 것이다. 이미 만들었거나 적어 둔 것이 있는지 먼저 보고, 같은 것을 두 번 적거나 만들지 말고 이어서 한다.\n" if resumed else "") + f"\n네 일: {task.get('일', '')}",
                               for_codex=attach(task.get("파일")) + "\n\n파일은 직접 고치지 못한다(읽기 전용). 바꿀 파일마다 '파일: 경로'를 쓰고 그 아래 코드 블록에 새 전체 내용(또는 정확히 바꿀 부분)을 적어라.")
@@ -713,14 +945,51 @@ def job(o):
                 with lock:
                     working.pop(wid, None)
 
-        tasks, i = plan["일"][:8], o.get("걸음", 0)
+        tasks, i = plan["일"][:MAX_STEPS], o.get("걸음", 0)
         prev = "\n\n".join(f"[{x['누가']}]\n{x['답']}" for x in results if x["걸음"] == i)
+        if plan.get("크런치") and i == 0 and any(tk.get("임시") for tk in tasks):
+            check_stop()
+            slices = [tk for tk in tasks if tk.get("임시")]
+            def crunch_one(tk):
+                here.o = o
+                try:
+                    check_stop()
+                    return work(tk, "", again)
+                except Stopped:
+                    return None
+                except Exception as e:
+                    log_error(title, str(tk.get("직원")), {}, repr(e))
+                    return (tk.get("직원", "🔥 알바"), False, repr(e), {})
+            got = run_crunch_slices(slices, crunch_one, max_workers=min(3, len(slices)))
+            check_stop()
+            again = False
+            i = len(slices)
+            new = []
+            for item in got:
+                if not item:
+                    continue
+                who, ok, out, used = item
+                if not ok:
+                    failed.append(who)
+                    reason = why(out)
+                    report.append(f"## {who} — 끝내지 못함 (오류는 AI팀/비서실/작업/오류기록.md)\n")
+                    continue
+                new.append({"누가": who, "ai": used.get("ai"), "답": out, "걸음": i})
+                report.append(f"## {who} 결과 [{brain_label(used)}]\n{out}\n")
+                log_chat(title, who, SEC(), "전화", 결재함.parse(out)[1])
+            if new:
+                prev = "\n\n".join(f"[{x['누가']}]\n{x['답']}" for x in new)
+            results += new
+            o["걸음"] = i
+            save_orders()
         while i < len(tasks):
             check_stop()
             group = [tasks[i]]
-            while tasks[i].get("동시") and i + len(group) < len(tasks) and tasks[i + len(group)].get("동시"):
+            while tasks[i].get("동시") and i + len(group) < len(tasks) and tasks[i + len(group)].get("동시") and tasks[i].get("그룹") == tasks[i + len(group)].get("그룹"):
                 group.append(tasks[i + len(group)])
             for tk in group:  # 팀별 한도: 다 쓴 팀의 일은 시작하지 않는다. 하던 일을 중간에 끊지는 않는다
+                if tk.get("임시"):
+                    continue
                 team = people.get(tk.get("직원"), ("비서실",))[0]
                 if not o.get("한도넘김") and 팀한도.over(team):
                     o["한도"] = team
@@ -834,7 +1103,7 @@ def job(o):
             log_chat(title, SEC(), "대표", "전화", f"{', '.join(dict.fromkeys(failed))} 일을 못 끝냈어요. {reason}")
     except Stopped:
         stopped = True
-        n, all_ = o.get("걸음", 0), len((o.get("계획") or {}).get("일", [])[:8])
+        n, all_ = o.get("걸음", 0), len((o.get("계획") or {}).get("일", [])[:MAX_STEPS])
         full = o.get("한도")
         report.append(f"## ⏹ {full + ' 오늘 한도를 다 써서' if full else '대표님이'} 멈춤 ({n}/{all_ or '?'} 끝낸 뒤)\n")
         if full:
@@ -848,7 +1117,7 @@ def job(o):
     if o.get("결재") and not o.get("결재끝"):
         결재함.change(o["결재"], 상태="대기", 메모="고치다가 멈췄어요. 아래는 고치기 전 글이에요.")
     append_text(os.path.join(WORK, name), "\n".join(report))
-    memory_rebuild()
+    threading.Thread(target=memory_rebuild, daemon=True).start()
     end = "멈춤" if stopped else "일부 실패" if failed else "끝"
     append_text(자리.path(자리.boss_dir() + "/업무일지.md"), f"| {t:%Y-%m-%d} | 비서 | 명령 '{title}' — {(o['한도'] + ' 한도로 멈춤' if o.get('한도') else '대표님이 멈춤') if stopped else '일부 못 끝냄(' + ','.join(failed) + ')' if failed else '끝'}. `AI팀/비서실/작업/명령기록/{name}` |\n")
     if not stopped:  # 끝난 명령은 가볍게(이어할 일이 없다)
@@ -1337,7 +1606,7 @@ usage_lock = threading.Lock()  # 사용량 확인은 한 번에 하나만 (화�
 
 def usage():
     """AI별 남은 사용량. 확인에 몇십 초가 걸릴 수 있어, 저장해 둔 값이 있으면 바로 주고 새 값은 뒤에서 확인한다."""
-    old = not _usage["at"] or (now() - _usage["at"]).total_seconds() >= 60
+    old = not _usage["at"] or (now() - _usage["at"]).total_seconds() >= 180
     if old and _usage["data"]:
         threading.Thread(target=usage_check, daemon=True).start()
     return _usage["data"] or usage_check()
@@ -1347,7 +1616,7 @@ def usage_check():
     if _usage["data"] and usage_lock.locked():
         return _usage["data"]
     with usage_lock:
-        if _usage["at"] and (now() - _usage["at"]).total_seconds() < 60:
+        if _usage["at"] and (now() - _usage["at"]).total_seconds() < 180:
             return _usage["data"]
         return usage_read()
 
@@ -1467,6 +1736,127 @@ def final_list():
     return out
 
 
+# ── 🔀 업무흐름도 (Google Opal 스타일 시각 흐름도 저장·실행)
+FLOWS_FILE = os.path.join(자리.SET, "업무흐름도.json")
+
+
+def load_flows():
+    try:
+        data = json.load(open(FLOWS_FILE, encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (FileNotFoundError, OSError, ValueError):
+        return []
+
+
+def save_flows(flows):
+    """메모리/업무흐름도.json 원자적 저장 (UTF-8)."""
+    if not isinstance(flows, list):
+        return "흐름도 목록 형식이 맞지 않아요"
+    with file_lock:
+        os.makedirs(os.path.dirname(FLOWS_FILE), exist_ok=True)
+        tmp = FLOWS_FILE + ".새"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(flows[:50], f, ensure_ascii=False, indent=1)
+        os.replace(tmp, FLOWS_FILE)
+    return ""
+
+
+def build_flow_plan(data):
+    """업무흐름도({이름, 입력, nodes, edges} 또는 레거시 단계 목록) → (order_text, plan, err).
+    DAG 위상 정렬로 레벨별 순차·병렬 실행 계획(계획)을 바로 만든다."""
+    name = str(data.get("이름") or "업무흐름도").strip()[:80]
+    user_in = str(data.get("입력") or "").strip()[:4000]
+    people = staff()
+    team_lead = {}
+    for who, (tm, role) in people.items():
+        if tm not in team_lead or "팀장" in role:
+            team_lead[tm] = who
+
+    def pick_who(node):
+        who = str(node.get("직원") or "").strip()
+        tm = str(node.get("팀") or "").strip()
+        kind = str(node.get("종류") or "직원").strip()
+        is_temp = kind == "알바" or tm == "임시알바" or who.startswith(("알바", "🔥"))
+        if is_temp:
+            nm = who or "알바"
+            return (nm if nm.startswith("🔥") else "🔥 " + nm), True
+        if who in people:
+            return who, False
+        if tm and tm in team_lead:
+            return team_lead[tm], False
+        return SEC(), False
+
+    if len(data.get("nodes") or data.get("단계") or []) > MAX_STEPS:
+        return "", None, f"카드는 최대 {MAX_STEPS}개까지 실행할 수 있어요. 흐름도를 둘로 나눠 주세요."
+    if isinstance(data.get("nodes"), list) and data["nodes"]:
+        nodes = {str(n.get("id")): n for n in data["nodes"] if isinstance(n, dict) and n.get("id")}
+        if not nodes:
+            return "", None, "실행할 단계가 없어요"
+        edges = [e for e in (data.get("edges") or []) if isinstance(e, dict) and str(e.get("from")) in nodes and str(e.get("to")) in nodes and e["from"] != e["to"]]
+        indeg = {nid: 0 for nid in nodes}
+        adj = {nid: [] for nid in nodes}
+        inc = {nid: [] for nid in nodes}
+        for e in edges:
+            u, v = str(e["from"]), str(e["to"])
+            adj[u].append(v)
+            inc[v].append((u, str(e.get("note") or "").strip()[:500]))
+            indeg[v] += 1
+        q = [nid for nid in nodes if indeg[nid] == 0]
+        levels, seen = [], 0
+        while q:
+            levels.append(q)
+            seen += len(q)
+            nxt = []
+            for u in q:
+                for v in adj[u]:
+                    indeg[v] -= 1
+                    if indeg[v] == 0:
+                        nxt.append(v)
+            q = nxt
+        if seen < len(nodes):
+            return "", None, "흐름도에 되돌아가는 순환 연결이 있어요. 선을 확인해 주세요."
+        input_ids = {nid for nid, n in nodes.items() if str(n.get("종류")) == "입력"}
+        tasks = []
+        for gidx, lvl in enumerate(levels, 1):
+            exec_ids = [nid for nid in lvl if nid not in input_ids]
+            if not exec_ids:
+                continue
+            par = len(exec_ids) > 1
+            for nid in exec_ids:
+                n = nodes[nid]
+                who, temp = pick_who(n)
+                notes = []
+                for u, note in inc[nid]:
+                    src_title = str(nodes[u].get("제목") or u)
+                    if note:
+                        notes.append(f"- [{src_title} → {n.get('제목') or nid}] {note}")
+                prompt = f"[단계: {n.get('제목') or '작업'}]\n"
+                if user_in and (any(u in input_ids for u, _ in inc[nid]) or not inc[nid]):
+                    prompt += f"[대표님 입력]\n{user_in}\n\n"
+                if notes:
+                    prompt += "[앞 단계에서 넘긴 지시]\n" + "\n".join(notes) + "\n\n"
+                prompt += str(n.get("지시") or "").strip() or "맡은 단계를 처리하고 결과를 정리한다."
+                tasks.append({"직원": who, "일": prompt, "동시": par, "그룹": gidx, **({"임시": True} if temp else {})})
+    elif isinstance(data.get("단계"), list) and data["단계"]:
+        tasks = []
+        for idx, s in enumerate(data["단계"][:MAX_STEPS], 1):
+            if not isinstance(s, dict) or str(s.get("종류")) == "입력":
+                continue
+            who, temp = pick_who(s)
+            prompt = f"[단계: {s.get('제목') or '작업'}]\n"
+            if user_in and idx <= 2:
+                prompt += f"[대표님 입력]\n{user_in}\n\n"
+            prompt += str(s.get("지시") or "").strip() or "맡은 단계를 처리하고 결과를 정리한다."
+            tasks.append({"직원": who, "일": prompt, "동시": bool(s.get("병렬")), **({"임시": True} if temp else {})})
+    else:
+        return "", None, "실행할 단계가 없어요"
+    if not tasks:
+        return "", None, "입력 외에 실행할 작업 단계를 1개 이상 넣어 주세요"
+    order_text = f"🔀 {name}" + (f"\n{user_in}" if user_in else "")
+    plan = {"계획": f"업무흐름도 「{name}」 ({len(tasks)}단계) 실행", "일": tasks}
+    return order_text, plan, ""
+
+
 class H(BaseHTTPRequestHandler):
     def cors(self):
         o = self.headers.get("Origin")
@@ -1530,9 +1920,16 @@ class H(BaseHTTPRequestHandler):
             return self.reply(200, 팀한도.board(dict.fromkeys(["비서실"] + [t for t, _ in staff().values()])))
         if self.path.startswith("/final"):
             return self.reply(200, final_list())
+        if self.path.startswith("/flows"):  # 🔀 업무흐름도 목록
+            return self.reply(200, {"흐름도": load_flows()})
         with lock:
             snap = {"running": state["running"], "orders": [{k: x[k] for k in SHOW if k in x} for x in state["orders"]], "working": list(working.values())}
-        self.reply(200, dict(snap, brain=read_brain(), 완공=자리.done(), 설치=자리.installed()))
+        b = read_brain()
+        try:
+            need_restart = os.path.getmtime(__file__) > BOOT_MTIME + 0.5
+        except OSError:
+            need_restart = False
+        self.reply(200, dict(snap, brain=b, features=features(b), needRestart=need_restart, 완공=자리.done(), 설치=자리.installed()))
 
     def do_POST(self):
         o = self.headers.get("Origin")
@@ -1600,9 +1997,20 @@ class H(BaseHTTPRequestHandler):
             except OSError as e:
                 log_error("휴게 설정", "도우미", {}, repr(e))
                 return self.reply(500, {"error": "저장하지 못했어요"})
-        if self.path.startswith("/brain"):  # 두뇌 바꾸기: kind 직원|팀|회사, key 이름, value {ai,모델,노력} 또는 null(자동으로 되돌리기)
+        if self.path.startswith("/brain"):  # 두뇌 바꾸기: kind 직원|팀|회사|동시|기능
             kind, key, v = data.get("kind"), str(data.get("key", "")), data.get("value")
             brain = read_brain()
+            if kind == "기능":  # 홈페이지 기능·권한 설정
+                d = data.get("value") or {}
+                if not isinstance(d, dict):
+                    return self.reply(400, {"error": "기능 설정 값이 맞지 않아요"})
+                cur = features(brain)
+                for k, val in d.items():
+                    if k in DEFAULT_FEATURES:
+                        cur[k] = bool(val)
+                brain["기능"] = cur
+                save_brain(brain)
+                return self.reply(200, {"ok": True, "brain": brain, "features": cur})
             if v is not None and kind != "동시":
                 if not isinstance(v, dict) or v.get("ai") not in AIS:
                     return self.reply(400, {"error": "AI 이름이 맞지 않아요"})
@@ -1633,6 +2041,15 @@ class H(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": "말이 비었어요"})
             cid = chat_say(str(data.get("id") or ""), text)
             return self.reply(200, {"ok": True, "id": cid}) if cid else self.reply(409, {"error": "아직 답하는 중이에요"})
+        if self.path.startswith("/flow-run"):  # 🔀 업무흐름도 바로 실행 (비서 계획 단계 생략)
+            order_text, plan, err = build_flow_plan(data)
+            if err:
+                return self.reply(400, {"error": err})
+            o = add_order(order_text, 계획=plan)
+            return self.reply(200, {"ok": True, "id": o["id"], "단계수": len(plan["일"])})
+        if self.path.startswith("/flows"):  # 🔀 업무흐름도 저장
+            err = save_flows(data.get("흐름도"))
+            return self.reply(400, {"error": err}) if err else self.reply(200, {"ok": True})
         if self.path.startswith("/openfinal"):  # 🏁 최종본 바로가기 열기: {팀, 이름} → 그 .lnk를 윈도우 기본 프로그램으로 연다
             team, name = os.path.basename(str(data.get("팀", ""))), os.path.basename(str(data.get("이름", "")))
             p = os.path.join(FINAL, team, name + ".lnk")
@@ -1676,7 +2093,7 @@ class H(BaseHTTPRequestHandler):
             return self.reply(400, {"error": "지시가 비었어요"})
         if not 자리.done():
             return self.reply(409, {"error": "아직 회사를 차리기 전이에요. 💬 대화에서 먼저 회사를 차려 주세요."})
-        add_order(order)
+        add_order(order, **({"크런치": True} if data.get("crunch") else {}))
         self.reply(200, {"ok": True})
 
     def log_message(self, *a):

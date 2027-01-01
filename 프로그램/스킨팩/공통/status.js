@@ -24,7 +24,7 @@ const staffStatus=(()=>{
   e.preventDefault();e.stopPropagation();
   if(!e.repeat)bubble.click()
  };
- let jobs=null,picked='',until=0,points=[],down=null,serial=0,change=0,autoName='',idea=null;
+ let jobs=null,picked='',until=0,points=[],down=null,serial=0,change=0,autoName='',idea=null,bubW=0,bubH=0;
  const people=()=>[];
  const pick=name=>{picked=name;until=performance.now()+8500};
  const scene=document.querySelector('#scene');
@@ -70,7 +70,8 @@ const staffStatus=(()=>{
   const caption=p.name+' · '+status+'';
   const message=support?(support==='브리핑 지원'?'팀 기록을 확인할 수 있도록 대기 중이에요.':'담당 업무가 시작되면 여기에 표시됩니다.'):dayCycle.all&&!job&&!suggestion?'출근했습니다. 업무 배정을 기다리고 있어요.':called?'대표님, 부르셨나요? 출근 브리핑을 확인해 주세요.':job?job.task||'업무 진행 중':suggestion?suggestion[1]+' · '+suggestion[2]:!jobs?'도우미 연결을 확인해 주세요.':p.atDesk?'지금은 배정된 일이 없어요.':'잠시 라운지에 다녀올게요.';
   const actionable=parent!==window&&!job&&!called&&!support&&suggestion&&['해 보고 싶은 일','대표 제안'].includes(suggestion[1]);
-  if(head.textContent!==caption||line.textContent!==message||!!draft!==!!actionable){
+  const changed=head.textContent!==caption||line.textContent!==message||!!draft!==!!actionable;
+  if(changed){
    head.textContent=caption;line.textContent=message;
    bubble.dataset.mode=job?'work':actionable?'idea':'idle';
    draft=actionable?{name:p.name,kind:suggestion[1],text:suggestion[2],room:selected}:null;
@@ -83,14 +84,16 @@ const staffStatus=(()=>{
     bubble.removeAttribute('tabindex');bubble.removeAttribute('role');bubble.removeAttribute('aria-label')
    }
   }
+  const wasHidden=bubble.hidden;
   bubble.hidden=false;
-  const half=bubble.offsetWidth/2+4;
+  if(changed||wasHidden||!bubW){bubW=bubble.offsetWidth;bubH=bubble.offsetHeight}
+  const half=bubW/2+4;
   const left=Math.max(half,Math.min(W-half,p.cx));
-  const below=p.cy<bubble.offsetHeight+scene.worldScale+12;
+  const below=p.cy<bubH+scene.worldScale+12;
   bubble.classList.toggle('below',below);
   bubble.style.left=left+'px';
   bubble.style.top=(p.cy+(below?1:-1)*(.78*scene.worldScale+7))+'px';
-  bubble.style.setProperty('--tip',Math.max(10,Math.min(bubble.offsetWidth-10,p.cx-left+bubble.offsetWidth/2))+'px')
+  bubble.style.setProperty('--tip',Math.max(10,Math.min(bubW-10,p.cx-left+bubW/2))+'px')
  }
  return {show,pick,update}
 })();

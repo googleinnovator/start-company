@@ -107,7 +107,7 @@
  flow.onclick=()=>document.getElementById('aiteam-flowbtn')?.click();talk.after(flow);
  // 2D 도트에는 오락실 방이 없고, 방이 가득 찬 회사에는 3D에도 없어서 단추로도 연다
  const arcade=document.createElement('button');arcade.textContent='🕹️ 오락실';arcade.title='무료로 공개된 게임과 오픈소스 게임';
- arcade.onclick=()=>window.open('프로그램/스킨팩/오락실/오락실.html','_blank');flow.after(arcade);
+ arcade.onclick=()=>window.open('프로그램/확장팩/오락실/오락실.html','_blank');flow.after(arcade);
  // 사무실 하나에 모두 모으거나, 팀마다 층(건물)·방(평면도, 3D)으로 나눈다
  const layout=document.createElement('select');layout.setAttribute('aria-label','사무실 배치');toggle.after(layout);
  layout.onchange=()=>{officeLayout(toggle.value==='1',layout.value);window.setOneFloor?.(on,true);last=-1;if(toggle.value!=='1')load();sync()};

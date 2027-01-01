@@ -24,7 +24,7 @@ function showArcade(on){
  if(!arcadeBox){
   if(!on)return;
   arcadeBox=document.createElement('div');arcadeBox.id='arcade-box';
-  const list=document.createElement('iframe');list.title='오락실 게임 목록';list.src='오락실/오락실.html?v='+Date.now();
+  const list=document.createElement('iframe');list.title='오락실 게임 목록';list.src='../확장팩/오락실/오락실.html?v='+Date.now();
   btn('✕ 닫기',()=>showArcade(false),arcadeBox);arcadeBox.append(list);$('#view').append(arcadeBox)
  }
  arcadeBox.hidden=!on
